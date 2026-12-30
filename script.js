@@ -947,7 +947,6 @@ function generatePlayerCards() {
                     <div class="player-card-front-stats">
                         <p>🏏 ${player.runs} Runs</p>
                         <p>🎯 ${player.wickets} Wickets</p>
-                        <p>🧤 ${player.catches} Catches</p>
                     </div>
 
                 </div>
@@ -958,7 +957,53 @@ function generatePlayerCards() {
 
 }
 
-function openPlayer(name) {
+function openMVPProfile() {
+    const mvpNameElement = document.getElementById("mvpName");
+    const mvpName = mvpNameElement ? mvpNameElement.textContent.trim() : "";
+    if (!mvpName || mvpName === "Loading...") return;
+    openPlayer(mvpName, true);
+}
+
+function stopAllProfileSongs() {
+    ["songKarthick", "songSanjay", "songPranesh", "songMVP"].forEach(function(id) {
+        const audio = document.getElementById(id);
+        if (audio) {
+            audio.pause();
+            audio.currentTime = 0;
+        }
+    });
+}
+
+function playPlayerProfileSong(playerName, isMVP) {
+    stopAllProfileSongs();
+
+    let audioId = "";
+    if (isMVP) {
+        audioId = "songMVP";
+    } else {
+        const normalizedName = String(playerName || "").trim().toLowerCase();
+        if (normalizedName === "karthick") audioId = "songKarthick";
+        else if (normalizedName === "sanjay") audioId = "songSanjay";
+        else if (normalizedName === "pranesh") audioId = "songPranesh";
+    }
+
+    const audio = audioId ? document.getElementById(audioId) : null;
+    if (!audio) return;
+
+    try {
+        audio.currentTime = 0;
+        const result = audio.play();
+        if (result && typeof result.catch === "function") {
+            result.catch(function(error) {
+                console.warn("Profile song playback was blocked:", error);
+            });
+        }
+    } catch (error) {
+        console.warn("Profile song could not be played:", error);
+    }
+}
+
+function openPlayer(name, isMVP = false) {
 
     /* =========================================
        GET ALL RECORDS FOR SELECTED PLAYER
@@ -1265,17 +1310,6 @@ function openPlayer(name) {
 
         showFireworks("#ff9800");
 
-        const sound =
-            document.getElementById("fireworkSound");
-
-        if (sound) {
-
-            sound.currentTime = 0;
-
-            sound.play().catch(function() {});
-
-        }
-
     }
 
 
@@ -1290,23 +1324,15 @@ function openPlayer(name) {
 
         showFireworks("#9c27b0");
 
-        const sound =
-            document.getElementById("fireworkSound");
-
-        if (sound) {
-
-            sound.currentTime = 0;
-
-            sound.play().catch(function() {});
-
-        }
-
     }
 
 
     /* =========================================
        SHOW MODAL
        ========================================= */
+
+    // Play the existing profile song whenever any player dialog opens.
+    playPlayerProfileSong(name, isMVP);
 
     const modal =
         document.getElementById("playerModal");
@@ -2956,17 +2982,6 @@ function generateAwardHistory() {
 
 }
 
-function openAwardHistoryInline(container, trigger, type, html) {
-    // Place the expanded history directly under the award card that was clicked.
-    container.innerHTML = html;
-    container.dataset.type = type;
-    container.setAttribute("aria-hidden", "false");
-    trigger.insertAdjacentElement("afterend", container);
-    requestAnimationFrame(function () {
-        container.classList.add("award-open");
-    });
-}
-
 function showBestBatsmanHistory() {
 
     const container =
@@ -3137,8 +3152,19 @@ function showBestBatsmanHistory() {
     html += `</div>`;
 
 
-    const trigger = document.querySelector(".batting-award");
-    if (trigger) openAwardHistoryInline(container, trigger, "batsman", html);
+    /* Replace previous results */
+
+    container.innerHTML = html;
+
+    container.dataset.type = "batsman";
+
+    /* Force animation */
+
+    requestAnimationFrame(function() {
+
+        container.classList.add("award-open");
+
+    });
 
 }
 
@@ -3323,8 +3349,16 @@ function showBestBowlerHistory() {
     html += `</div>`;
 
 
-    const trigger = document.querySelector(".bowling-award");
-    if (trigger) openAwardHistoryInline(container, trigger, "bowler", html);
+    container.innerHTML = html;
+
+    container.dataset.type = "bowler";
+
+
+    requestAnimationFrame(function() {
+
+        container.classList.add("award-open");
+
+    });
 
 }
 /* =========================================================
@@ -3345,6 +3379,8 @@ function closeModal() {
             "none";
 
     }
+
+    stopAllProfileSongs();
 
 }
 
@@ -4231,19 +4267,31 @@ function closeAwardHistory() {
     panel.setAttribute('aria-hidden', 'false');
 }
 
-// Keep the expanded records open while the user reads them. They close
-// automatically only when the final daily record has scrolled completely above
-// the viewport. The close button remains available at all times.
+document.addEventListener('click', event => {
+    const panel = document.getElementById('awardHistory');
+    if (!panel || !panel.classList.contains('award-open')) return;
+    if (event.target.closest('.award-card') || event.target.closest('#awardHistory')) return;
+    closeAwardHistory();
+});
+
+// Close daily batting/bowling history only after scrolling DOWN past its final match row.
+// Do not close merely because the opened panel is initially below the viewport.
 (function setupAwardAutoCollapse() {
     const panel = document.getElementById('awardHistory');
     if (!panel) return;
+    let previousY = window.scrollY || 0;
     let scheduled = false;
     const checkPanelExit = () => {
         scheduled = false;
-        if (!panel.classList.contains('award-open')) return;
-        const rows = panel.querySelectorAll('.daily-award-card');
-        const lastRow = rows.length ? rows[rows.length - 1] : null;
-        if (lastRow && lastRow.getBoundingClientRect().bottom < 0) closeAwardHistory();
+        const currentY = window.scrollY || 0;
+        const scrollingDown = currentY > previousY;
+        previousY = currentY;
+        if (!scrollingDown || !panel.classList.contains('award-open')) return;
+        const rows = panel.querySelectorAll('.daily-award-card, .award-card');
+        const lastRow = rows.length ? rows[rows.length - 1] : panel.lastElementChild;
+        if (!lastRow) return;
+        // Close when the last displayed match record has completely passed above the screen.
+        if (lastRow.getBoundingClientRect().bottom < 0) closeAwardHistory();
     };
     window.addEventListener('scroll', () => {
         if (scheduled) return;
