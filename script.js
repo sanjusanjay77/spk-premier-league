@@ -944,27 +944,10 @@ function generatePlayerCards() {
                         ${escapeHTML(player.name)}
                     </h3>
 
-                    <p>
-                        🏏 ${player.runs} Runs
-                    </p>
-
-                    <p>
-                        🎯 ${player.wickets} Wickets
-                    </p>
-
-                    <p>
-                        💥 ${player.sixes} Sixes
-                    </p>
-
-                    <p>
-                        🦆 ${player.ducks} Ducks
-                    </p>
-
-                    <p>🧤 ${player.catches} Catches</p>
-                    <p>🥊 Adichu (A): ${player.modeAdichu}</p>
-                    <p>🎯 Bowled (B): ${player.modeBowled}</p>
-                    <p>🧤 Catched (C): ${player.modeCatched}</p>
-                    <p>🎮 ${player.matches} Matches</p>
+                    <div class="player-card-front-stats">
+                        <p>🏏 ${player.runs} Runs</p>
+                        <p>🎯 ${player.wickets} Wickets</p>
+                    </div>
 
                 </div>
 
@@ -4262,26 +4245,30 @@ document.addEventListener('click', event => {
     closeAwardHistory();
 });
 
-// Close the expanded daily results automatically once the user scrolls past
-// the final result row (or leaves the award-results panel in either direction).
+// Close daily batting/bowling history only after scrolling DOWN past its final match row.
+// Do not close merely because the opened panel is initially below the viewport.
 (function setupAwardAutoCollapse() {
     const panel = document.getElementById('awardHistory');
     if (!panel) return;
+    let previousY = window.scrollY || 0;
     let scheduled = false;
     const checkPanelExit = () => {
         scheduled = false;
-        if (!panel.classList.contains('award-open')) return;
-        const rect = panel.getBoundingClientRect();
-        const viewportBottom = window.innerHeight || document.documentElement.clientHeight;
-        // When the panel's last row has moved above the visible viewport, close it.
-        if (rect.bottom < 8 || rect.top > viewportBottom - 8) closeAwardHistory();
+        const currentY = window.scrollY || 0;
+        const scrollingDown = currentY > previousY;
+        previousY = currentY;
+        if (!scrollingDown || !panel.classList.contains('award-open')) return;
+        const rows = panel.querySelectorAll('.daily-award-card, .award-card');
+        const lastRow = rows.length ? rows[rows.length - 1] : panel.lastElementChild;
+        if (!lastRow) return;
+        // Close when the last displayed match record has completely passed above the screen.
+        if (lastRow.getBoundingClientRect().bottom < 0) closeAwardHistory();
     };
     window.addEventListener('scroll', () => {
         if (scheduled) return;
         scheduled = true;
         window.requestAnimationFrame(checkPanelExit);
     }, { passive: true });
-    window.addEventListener('resize', checkPanelExit, { passive: true });
 })();
 
 // Lightweight, one-shot falling sparkles when Top In Board enters the viewport.
