@@ -944,27 +944,10 @@ function generatePlayerCards() {
                         ${escapeHTML(player.name)}
                     </h3>
 
-                    <p>
-                        🏏 ${player.runs} Runs
-                    </p>
-
-                    <p>
-                        🎯 ${player.wickets} Wickets
-                    </p>
-
-                    <p>
-                        💥 ${player.sixes} Sixes
-                    </p>
-
-                    <p>
-                        🦆 ${player.ducks} Ducks
-                    </p>
-
-                    <p>🧤 ${player.catches} Catches</p>
-                    <p>🥊 Adichu (A): ${player.modeAdichu}</p>
-                    <p>🎯 Bowled (B): ${player.modeBowled}</p>
-                    <p>🧤 Catched (C): ${player.modeCatched}</p>
-                    <p>🎮 ${player.matches} Matches</p>
+                    <div class="player-card-front-stats">
+                        <p>🏏 ${player.runs} Runs</p>
+                        <p>🎯 ${player.wickets} Wickets</p>
+                    </div>
 
                 </div>
 
@@ -4251,12 +4234,8 @@ function closeAwardHistory() {
     panel.classList.remove('award-open');
     panel.dataset.type = '';
     panel.setAttribute('aria-hidden', 'true');
-    window.setTimeout(() => {
-        if (!panel.classList.contains('award-open')) {
-            panel.innerHTML = '';
-            panel.setAttribute('aria-hidden', 'false');
-        }
-    }, 320);
+    panel.innerHTML = '';
+    panel.setAttribute('aria-hidden', 'false');
 }
 
 document.addEventListener('click', event => {
@@ -4266,18 +4245,30 @@ document.addEventListener('click', event => {
     closeAwardHistory();
 });
 
-// Scrolling beyond the Daily Performance section closes its expanded results automatically.
+// Close daily batting/bowling history only after scrolling DOWN past its final match row.
+// Do not close merely because the opened panel is initially below the viewport.
 (function setupAwardAutoCollapse() {
-    const section = document.querySelector('.mvp-section');
-    if (!section || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting && document.getElementById('awardHistory')?.classList.contains('award-open')) {
-                closeAwardHistory();
-            }
-        });
-    }, { threshold: 0.04 });
-    observer.observe(section);
+    const panel = document.getElementById('awardHistory');
+    if (!panel) return;
+    let previousY = window.scrollY || 0;
+    let scheduled = false;
+    const checkPanelExit = () => {
+        scheduled = false;
+        const currentY = window.scrollY || 0;
+        const scrollingDown = currentY > previousY;
+        previousY = currentY;
+        if (!scrollingDown || !panel.classList.contains('award-open')) return;
+        const rows = panel.querySelectorAll('.daily-award-card, .award-card');
+        const lastRow = rows.length ? rows[rows.length - 1] : panel.lastElementChild;
+        if (!lastRow) return;
+        // Close when the last displayed match record has completely passed above the screen.
+        if (lastRow.getBoundingClientRect().bottom < 0) closeAwardHistory();
+    };
+    window.addEventListener('scroll', () => {
+        if (scheduled) return;
+        scheduled = true;
+        window.requestAnimationFrame(checkPanelExit);
+    }, { passive: true });
 })();
 
 // Lightweight, one-shot falling sparkles when Top In Board enters the viewport.
