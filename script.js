@@ -2974,9 +2974,27 @@ function generateAwardHistory() {
 
 function showBestBatsmanHistory() {
 
-    const container = ensureAwardHistory('batsman');
+    const container =
+        document.getElementById("awardHistory");
 
     if (!container) return;
+
+    /* If batsman results are already open,
+       close them */
+    if (
+        container.classList.contains("award-open") &&
+        container.dataset.type === "batsman"
+    ) {
+
+        container.classList.remove("award-open");
+        container.dataset.type = "";
+
+        setTimeout(function() {
+            container.innerHTML = "";
+        }, 350);
+
+        return;
+    }
 
 
     const dailyData = {};
@@ -3129,7 +3147,6 @@ function showBestBatsmanHistory() {
     container.innerHTML = html;
 
     container.dataset.type = "batsman";
-    container.setAttribute('aria-hidden', 'false');
 
     /* Force animation */
 
@@ -3143,10 +3160,29 @@ function showBestBatsmanHistory() {
 
 function showBestBowlerHistory() {
 
-    const container = ensureAwardHistory('bowler');
+    const container =
+        document.getElementById("awardHistory");
 
     if (!container) return;
 
+
+    /* If bowler results are already open,
+       close them */
+
+    if (
+        container.classList.contains("award-open") &&
+        container.dataset.type === "bowler"
+    ) {
+
+        container.classList.remove("award-open");
+        container.dataset.type = "";
+
+        setTimeout(function() {
+            container.innerHTML = "";
+        }, 350);
+
+        return;
+    }
 
 
     const dailyData = {};
@@ -3306,7 +3342,6 @@ function showBestBowlerHistory() {
     container.innerHTML = html;
 
     container.dataset.type = "bowler";
-    container.setAttribute('aria-hidden', 'false');
 
 
     requestAnimationFrame(function() {
@@ -4209,7 +4244,7 @@ function renderConsistencyPlayerDetail(player) {
         </div>`;
 }
 
-// Close the inline award panel only after the final match record has been scrolled past.
+// Close daily award records cleanly when another field is opened or the user leaves the award area.
 function closeAwardHistory() {
     const panel = document.getElementById('awardHistory');
     if (!panel || !panel.classList.contains('award-open')) return;
@@ -4217,26 +4252,36 @@ function closeAwardHistory() {
     panel.dataset.type = '';
     panel.setAttribute('aria-hidden', 'true');
     panel.innerHTML = '';
+    panel.setAttribute('aria-hidden', 'false');
 }
 
-(function setupAwardLastRecordAutoClose() {
-    let ticking = false;
-    function checkLastAwardRecord() {
-        ticking = false;
-        const panel = document.getElementById('awardHistory');
-        if (!panel || !panel.classList.contains('award-open')) return;
-        const records = panel.querySelectorAll('.daily-award-card');
-        const lastRecord = records[records.length - 1];
-        if (!lastRecord) return;
-        // Natural page scrolling: close only after the final date card has moved above the viewport.
-        if (lastRecord.getBoundingClientRect().bottom < -8) closeAwardHistory();
-    }
-    window.addEventListener('scroll', function() {
-        if (!ticking) {
-            ticking = true;
-            window.requestAnimationFrame(checkLastAwardRecord);
-        }
+document.addEventListener('click', event => {
+    const panel = document.getElementById('awardHistory');
+    if (!panel || !panel.classList.contains('award-open')) return;
+    if (event.target.closest('.award-card') || event.target.closest('#awardHistory')) return;
+    closeAwardHistory();
+});
+
+// Close the expanded daily results automatically once the user scrolls past
+// the final result row (or leaves the award-results panel in either direction).
+(function setupAwardAutoCollapse() {
+    const panel = document.getElementById('awardHistory');
+    if (!panel) return;
+    let scheduled = false;
+    const checkPanelExit = () => {
+        scheduled = false;
+        if (!panel.classList.contains('award-open')) return;
+        const rect = panel.getBoundingClientRect();
+        const viewportBottom = window.innerHeight || document.documentElement.clientHeight;
+        // When the panel's last row has moved above the visible viewport, close it.
+        if (rect.bottom < 8 || rect.top > viewportBottom - 8) closeAwardHistory();
+    };
+    window.addEventListener('scroll', () => {
+        if (scheduled) return;
+        scheduled = true;
+        window.requestAnimationFrame(checkPanelExit);
     }, { passive: true });
+    window.addEventListener('resize', checkPanelExit, { passive: true });
 })();
 
 // Lightweight, one-shot falling sparkles when Top In Board enters the viewport.
