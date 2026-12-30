@@ -4251,12 +4251,8 @@ function closeAwardHistory() {
     panel.classList.remove('award-open');
     panel.dataset.type = '';
     panel.setAttribute('aria-hidden', 'true');
-    window.setTimeout(() => {
-        if (!panel.classList.contains('award-open')) {
-            panel.innerHTML = '';
-            panel.setAttribute('aria-hidden', 'false');
-        }
-    }, 320);
+    panel.innerHTML = '';
+    panel.setAttribute('aria-hidden', 'false');
 }
 
 document.addEventListener('click', event => {
@@ -4266,18 +4262,26 @@ document.addEventListener('click', event => {
     closeAwardHistory();
 });
 
-// Scrolling beyond the Daily Performance section closes its expanded results automatically.
+// Close the expanded daily results automatically once the user scrolls past
+// the final result row (or leaves the award-results panel in either direction).
 (function setupAwardAutoCollapse() {
-    const section = document.querySelector('.mvp-section');
-    if (!section || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting && document.getElementById('awardHistory')?.classList.contains('award-open')) {
-                closeAwardHistory();
-            }
-        });
-    }, { threshold: 0.04 });
-    observer.observe(section);
+    const panel = document.getElementById('awardHistory');
+    if (!panel) return;
+    let scheduled = false;
+    const checkPanelExit = () => {
+        scheduled = false;
+        if (!panel.classList.contains('award-open')) return;
+        const rect = panel.getBoundingClientRect();
+        const viewportBottom = window.innerHeight || document.documentElement.clientHeight;
+        // When the panel's last row has moved above the visible viewport, close it.
+        if (rect.bottom < 8 || rect.top > viewportBottom - 8) closeAwardHistory();
+    };
+    window.addEventListener('scroll', () => {
+        if (scheduled) return;
+        scheduled = true;
+        window.requestAnimationFrame(checkPanelExit);
+    }, { passive: true });
+    window.addEventListener('resize', checkPanelExit, { passive: true });
 })();
 
 // Lightweight, one-shot falling sparkles when Top In Board enters the viewport.
