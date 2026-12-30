@@ -3043,6 +3043,7 @@ function showBestBatsmanHistory() {
             <p>
                 Highest runs from each full match day
             </p>
+            <button type="button" class="award-history-close" aria-label="Close daily batting records" onclick="closeAwardHistory()">✕ Close</button>
 
         </div>
 
@@ -3231,6 +3232,7 @@ function showBestBowlerHistory() {
             <p>
                 Highest wickets from each full match day
             </p>
+            <button type="button" class="award-history-close" aria-label="Close daily bowling records" onclick="closeAwardHistory()">✕ Close</button>
 
         </div>
 
@@ -4236,21 +4238,47 @@ function renderConsistencyPlayerDetail(player) {
             <article><span>🧤 Fielding consistency</span><strong>${player.fielding.toFixed(1)}%</strong><small>${player.fieldingSuccess}/${rows.length} matches with catches</small></article>
         </div>
         <div class="consistency-stat-columns">
-            <section><h4>🏏 Batting totals</h4><div class="consistency-stat-list"><span>Runs <b>${totalRuns}</b></span><span>Balls faced <b>${totalBalls}</b></span><span>Average <b>${battingAverage}</b></span><span>Strike rate <b>${strikeRate}</b></span><span>Fours <b>${totalFours}</b></span><span>Sixes <b>${totalSixes}</b></span></div></section>
+            <section><h4>🏏 Batting totals</h4><div class="consistency-stat-list"><span>Runs <b>${totalRuns}</b></span><span>Balls faced <b>${totalBalls}</b></span><span>Strike rate <b>${strikeRate}</b></span><span>Fours <b>${totalFours}</b></span><span>Sixes <b>${totalSixes}</b></span></div></section>
             <section><h4>🎯 Bowling totals</h4><div class="consistency-stat-list"><span>Wickets <b>${totalWickets}</b></span><span>Balls bowled <b>${totalBowled}</b></span><span>Overs <b>${consistencyOvers(totalBowled)}</b></span><span>Runs conceded <b>${totalConceded}</b></span><span>Economy <b>${economy}</b></span><span>Adichu / Bowled / Catched <b>${wicketModes.A} / ${wicketModes.B} / ${wicketModes.C}</b></span></div></section>
             <section><h4>🧤 Fielding totals</h4><div class="consistency-stat-list"><span>Catches <b>${totalCatches}</b></span><span>Matches played <b>${rows.length}</b></span><span>Fours + Sixes <b>${totalFours + totalSixes}</b></span></div><small class="consistency-note">Catches are the dedicated fielding statistic in the current Google Sheet. No extra columns are needed.</small></section>
         </div>`;
 }
 
-// Close the expandable daily award panel whenever the visitor moves to another section.
+// Close daily award records cleanly when another field is opened or the user leaves the award area.
+function closeAwardHistory() {
+    const panel = document.getElementById('awardHistory');
+    if (!panel || !panel.classList.contains('award-open')) return;
+    panel.classList.remove('award-open');
+    panel.dataset.type = '';
+    panel.setAttribute('aria-hidden', 'true');
+    window.setTimeout(() => {
+        if (!panel.classList.contains('award-open')) {
+            panel.innerHTML = '';
+            panel.setAttribute('aria-hidden', 'false');
+        }
+    }, 320);
+}
+
 document.addEventListener('click', event => {
     const panel = document.getElementById('awardHistory');
     if (!panel || !panel.classList.contains('award-open')) return;
     if (event.target.closest('.award-card') || event.target.closest('#awardHistory')) return;
-    panel.classList.remove('award-open');
-    panel.dataset.type = '';
-    window.setTimeout(() => { if (!panel.classList.contains('award-open')) panel.innerHTML = ''; }, 360);
+    closeAwardHistory();
 });
+
+// Scrolling beyond the Daily Performance section closes its expanded results automatically.
+(function setupAwardAutoCollapse() {
+    const section = document.querySelector('.mvp-section');
+    if (!section || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting && document.getElementById('awardHistory')?.classList.contains('award-open')) {
+                closeAwardHistory();
+            }
+        });
+    }, { threshold: 0.04 });
+    observer.observe(section);
+})();
 
 // Lightweight, one-shot falling sparkles when Top In Board enters the viewport.
 function setupTopBoardFireworks() {
@@ -4263,7 +4291,7 @@ function setupTopBoardFireworks() {
             if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const layer = document.createElement('div');
             layer.className = 'top-board-sparkles';
-            for (let i = 0; i < 18; i++) {
+            for (let i = 0; i < 28; i++) {
                 const spark = document.createElement('i');
                 spark.style.left = `${(i * 37 + 11) % 100}%`;
                 spark.style.animationDelay = `${(i % 6) * 0.16}s`;
@@ -4279,6 +4307,20 @@ function setupTopBoardFireworks() {
 }
 
 setupTopBoardFireworks();
+
+// Light one-time entrance motion for the visual sections as they enter view.
+(function setupSectionEntranceEffects() {
+    if (!('IntersectionObserver' in window)) return;
+    const sections = document.querySelectorAll('.hall-of-fame, .cap-section, .win-section, .trophy-section, .date-performance-section, .consistency-section');
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('spk-section-visible');
+            observer.unobserve(entry.target);
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+    sections.forEach(section => observer.observe(section));
+})();
 
 
 /* =========================================================
