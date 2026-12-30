@@ -132,9 +132,16 @@ function parseCSVLine(line) {
 
 async function loadPlayers() {
 
+    // Prevent a stalled Google Sheets request from leaving the page loading forever.
+    const controller = new AbortController();
+    const requestTimeout = setTimeout(() => controller.abort(), 20000);
+
     try {
 
-        const response = await fetch(SHEET_URL);
+        const response = await fetch(SHEET_URL, {
+            signal: controller.signal,
+            cache: "no-cache"
+        });
 
         if (!response.ok) {
             throw new Error(
@@ -144,6 +151,7 @@ async function loadPlayers() {
         }
 
         const csv = await response.text();
+        clearTimeout(requestTimeout);
 
         if (!csv.trim()) {
             console.warn("Google Sheet is empty.");
@@ -151,12 +159,12 @@ async function loadPlayers() {
             return;
         }
 
-        const rows = csv
-            .trim()
-            .split(/\r?\n/);
+        // Ignore empty lines before parsing; this avoids creating useless player rows.
+        const rows = csv.trim().split(/\r?\n/);
 
         players = rows
             .slice(1)
+            .filter(row => row.trim())
             .map(function(row) {
 
                 const cols = parseCSVLine(row);
@@ -215,7 +223,10 @@ async function loadPlayers() {
             .filter(function(player) {
                 return player.name;
             })
-            .sort((a, b) => dateSortValue(a.date) - dateSortValue(b.date));
+            // Calculate the date key once per record instead of reparsing during every sort comparison.
+            .map(player => ({ player, sortDate: dateSortValue(player.date) }))
+            .sort((a, b) => a.sortDate - b.sortDate)
+            .map(item => item.player);
 
 
         console.log(
@@ -242,7 +253,8 @@ async function loadPlayers() {
     generateCharts,
     updateTrophyCabinet,
     loadDateSelector,
-    renderTopInBoard
+    renderTopInBoard,
+    renderConsistencyChampion
 
 ];
 
@@ -262,31 +274,19 @@ async function loadPlayers() {
             }
 
 
-            try {
-
-                if (
-                    typeof tasks[index] ===
-                    "function"
-                ) {
-                    tasks[index]();
+            // Render a small batch per frame: quicker initial completion without one
+            // long synchronous burst that blocks scrolling and clicks.
+            const frameEnd = Math.min(index + 2, tasks.length);
+            while (index < frameEnd) {
+                try {
+                    if (typeof tasks[index] === "function") tasks[index]();
+                } catch (error) {
+                    console.error("Dashboard section error:", error);
                 }
-
-            }
-            catch (error) {
-
-                console.error(
-                    "Dashboard section error:",
-                    error
-                );
-
+                index++;
             }
 
-
-            index++;
-
-            requestAnimationFrame(
-                runNextTask
-            );
+            if (index < tasks.length) requestAnimationFrame(runNextTask);
 
         }
 
@@ -298,8 +298,9 @@ async function loadPlayers() {
     }
     catch (error) {
 
+        clearTimeout(requestTimeout);
         console.error(
-            "Google Sheet loading error:",
+            error.name === "AbortError" ? "Google Sheet request timed out after 20 seconds." : "Google Sheet loading error:",
             error
         );
 
@@ -4388,6 +4389,187 @@ function renderTopInBoard() {
     }).join("");
 
     container.innerHTML = cards || '<p class="date-empty">No match records available yet.</p>';
+}
+
+
+
+
+/* =========================================================
+   CONSISTENCY CHAMPION
+   Uses existing Google Sheet columns A-N only:
+   A Match No, B Date, C Player, D Runs, E Balls Faced,
+   F Fours, G Sixes, H Wickets, I Balls Bowled,
+   J Runs Conceded, L IsOut, M Catches, N Wicket Mode.
+   No new spreadsheet columns are required.
+   ========================================================= */
+function getConsistencyMatchRows() {
+    const grouped = new Map();
+    players.forEach((p) => {
+        const date = String(p.date || '').trim();
+        const name = String(p.name || '').trim();
+        if (!date || !name || !dateSortValue(date)) return;
+        const matchNo = String(p.matchNo || '').trim();
+        const key = `${date}||${matchNo}||${name.toLowerCase()}`;
+        if (!grouped.has(key)) {
+            grouped.set(key, {
+                date, dateValue: dateSortValue(date), matchNo, name,
+                runs: 0, ballsFaced: 0, fours: 0, sixes: 0,
+                wickets: 0, ballsBowled: 0, runsConceded: 0,
+                catches: 0, dismissals: 0, wicketModes: { A: 0, B: 0, C: 0 },
+                hasBattingRecord: false, hasBowlingRecord: false
+            });
+        }
+        const row = grouped.get(key);
+        row.runs += num(p.runs);
+        row.ballsFaced += num(p.ballsFaced);
+        row.fours += num(p.fours);
+        row.sixes += num(p.sixes);
+        row.wickets += num(p.wickets);
+        row.ballsBowled += num(p.ballsBowled);
+        row.runsConceded += num(p.runsConceded);
+        row.catches += num(p.catches);
+        if (isDismissed(p.isOut)) row.dismissals += 1;
+        const mode = String(p.wicketMode || '').trim().toUpperCase();
+        if (Object.prototype.hasOwnProperty.call(row.wicketModes, mode)) row.wicketModes[mode] += 1;
+        if (num(p.ballsFaced) > 0 || num(p.runs) > 0 || num(p.fours) > 0 || num(p.sixes) > 0 || isDismissed(p.isOut)) row.hasBattingRecord = true;
+        if (num(p.ballsBowled) > 0 || num(p.wickets) > 0 || num(p.runsConceded) > 0) row.hasBowlingRecord = true;
+    });
+    const allPlayerRows = [...grouped.values()];
+    // In the three-player format, treat a match as completed only after
+    // records for at least three distinct players exist for that date/match number.
+    const participantsByMatch = new Map();
+    allPlayerRows.forEach(row => {
+        const matchKey = `${row.date}||${row.matchNo}`;
+        if (!participantsByMatch.has(matchKey)) participantsByMatch.set(matchKey, new Set());
+        participantsByMatch.get(matchKey).add(row.name.toLowerCase());
+    });
+    return allPlayerRows
+        .filter(row => (participantsByMatch.get(`${row.date}||${row.matchNo}`)?.size || 0) >= 3)
+        .sort((a, b) => a.dateValue - b.dateValue || a.matchNo.localeCompare(b.matchNo, undefined, { numeric: true }));
+}
+
+function consistencyOvers(balls) {
+    const n = num(balls);
+    return `${Math.floor(n / 6)}.${n % 6}`;
+}
+
+function consistencyPct(success, total) {
+    return total ? (success / total) * 100 : 0;
+}
+
+function renderConsistencyChampion() {
+    const leaderboard = document.getElementById('consistencyLeaderboard');
+    const latestLabel = document.getElementById('consistencyLatestDate');
+    const detail = document.getElementById('consistencyPlayerDetail');
+    if (!leaderboard || !latestLabel || !detail) return;
+
+    const matchRows = getConsistencyMatchRows();
+    if (!matchRows.length) {
+        latestLabel.textContent = 'No completed match records found yet.';
+        leaderboard.innerHTML = '<div class="consistency-empty">Add match records to your existing Google Sheet to calculate consistency.</div>';
+        detail.innerHTML = '';
+        return;
+    }
+
+    const latestValue = Math.max(...matchRows.map(r => r.dateValue));
+    const latestDateRows = matchRows.filter(r => r.dateValue === latestValue);
+    const latestDate = latestDateRows[0].date;
+    const eligibleRows = matchRows.filter(r => r.dateValue <= latestValue);
+    latestLabel.textContent = `Statistics updated through latest completed match day: ${latestDate}`;
+
+    const byPlayer = new Map();
+    eligibleRows.forEach(row => {
+        const key = row.name.toLowerCase();
+        if (!byPlayer.has(key)) byPlayer.set(key, { name: row.name, matches: [] });
+        byPlayer.get(key).matches.push(row);
+    });
+
+    const rankings = [...byPlayer.values()].map(player => {
+        const rows = player.matches;
+        const battingRows = rows;
+        const bowlingRows = rows.filter(r => r.hasBowlingRecord);
+        const battingSuccess = battingRows.filter(r => r.runs >= 10).length;
+        const bowlingSuccess = bowlingRows.filter(r => r.wickets >= 1 || (r.ballsBowled >= 6 && (r.runsConceded / (r.ballsBowled / 6)) <= 6)).length;
+        const fieldingSuccess = rows.filter(r => r.catches >= 1).length;
+        const batting = consistencyPct(battingSuccess, battingRows.length);
+        const bowling = consistencyPct(bowlingSuccess, bowlingRows.length);
+        const fielding = consistencyPct(fieldingSuccess, rows.length);
+        const activeScores = [];
+        if (battingRows.length) activeScores.push(batting);
+        if (bowlingRows.length) activeScores.push(bowling);
+        // Fielding is measured across all recorded player-match appearances, including matches with zero catches.
+        if (rows.length) activeScores.push(fielding);
+        const overall = activeScores.length ? activeScores.reduce((a, b) => a + b, 0) / activeScores.length : 0;
+        return { ...player, batting, bowling, fielding, overall, battingSuccess, bowlingSuccess, fieldingSuccess,
+            totalRuns: rows.reduce((s, r) => s + r.runs, 0),
+            totalWickets: rows.reduce((s, r) => s + r.wickets, 0),
+            totalCatches: rows.reduce((s, r) => s + r.catches, 0) };
+    }).sort((a, b) => b.overall - a.overall || b.totalRuns - a.totalRuns || b.totalWickets - a.totalWickets || b.totalCatches - a.totalCatches || a.name.localeCompare(b.name));
+
+    leaderboard.innerHTML = rankings.map((p, index) => `
+        <button type="button" class="consistency-player ${index === 0 ? 'is-champion' : ''}" data-consistency-player="${escapeHTML(p.name)}" aria-label="View ${escapeHTML(p.name)} complete consistency report">
+            <span class="consistency-rank">${index === 0 ? '🏆' : `#${index + 1}`}</span>
+            <span class="consistency-player-main">
+                <strong>${escapeHTML(p.name)}</strong>
+                <small>${p.matches.length} match${p.matches.length === 1 ? '' : 'es'} · ${p.totalRuns} runs · ${p.totalWickets} wickets · ${p.totalCatches} catches</small>
+            </span>
+            <span class="consistency-score">${p.overall.toFixed(1)}%</span>
+            <span class="consistency-open">View report ↗</span>
+        </button>`).join('');
+
+    leaderboard.querySelectorAll('[data-consistency-player]').forEach(button => {
+        button.addEventListener('click', () => {
+            const player = rankings.find(p => p.name === button.dataset.consistencyPlayer);
+            if (player) renderConsistencyPlayerDetail(player);
+        });
+    });
+
+    // Open the current champion's report by default so the section is useful immediately.
+    if (rankings.length) renderConsistencyPlayerDetail(rankings[0]);
+}
+
+function renderConsistencyPlayerDetail(player) {
+    const detail = document.getElementById('consistencyPlayerDetail');
+    if (!detail || !player) return;
+    const rows = [...player.matches].sort((a, b) => b.dateValue - a.dateValue || b.matchNo.localeCompare(a.matchNo, undefined, { numeric: true }));
+    const totalRuns = rows.reduce((s, r) => s + r.runs, 0);
+    const totalBalls = rows.reduce((s, r) => s + r.ballsFaced, 0);
+    const totalDismissals = rows.reduce((s, r) => s + r.dismissals, 0);
+    const totalWickets = rows.reduce((s, r) => s + r.wickets, 0);
+    const totalBowled = rows.reduce((s, r) => s + r.ballsBowled, 0);
+    const totalConceded = rows.reduce((s, r) => s + r.runsConceded, 0);
+    const totalCatches = rows.reduce((s, r) => s + r.catches, 0);
+    const totalFours = rows.reduce((s, r) => s + r.fours, 0);
+    const totalSixes = rows.reduce((s, r) => s + r.sixes, 0);
+    const battingAverage = totalDismissals ? (totalRuns / totalDismissals).toFixed(2) : (totalRuns ? totalRuns.toFixed(2) : '—');
+    const strikeRate = totalBalls ? ((totalRuns / totalBalls) * 100).toFixed(2) : '—';
+    const economy = totalBowled ? (totalConceded / (totalBowled / 6)).toFixed(2) : '—';
+    const wicketModes = rows.reduce((sum, r) => ({ A: sum.A + r.wicketModes.A, B: sum.B + r.wicketModes.B, C: sum.C + r.wicketModes.C }), { A: 0, B: 0, C: 0 });
+
+    detail.innerHTML = `
+        <div class="consistency-detail-heading">
+            <div><span class="consistency-kicker">PLAYER PERFORMANCE REPORT</span><h3>${escapeHTML(player.name)}</h3><p>All recorded matches through the latest match day</p></div>
+            <div class="consistency-overall"><strong>${player.overall.toFixed(1)}%</strong><span>Overall consistency</span></div>
+        </div>
+        <div class="consistency-metric-grid">
+            <article><span>🏏 Batting consistency</span><strong>${player.batting.toFixed(1)}%</strong><small>${player.battingSuccess} qualifying matches</small></article>
+            <article><span>🎯 Bowling consistency</span><strong>${player.bowling.toFixed(1)}%</strong><small>${player.bowlingSuccess} qualifying matches</small></article>
+            <article><span>🧤 Fielding consistency</span><strong>${player.fielding.toFixed(1)}%</strong><small>${player.fieldingSuccess} matches with catches</small></article>
+        </div>
+        <div class="consistency-stat-columns">
+            <section><h4>🏏 Batting totals</h4><div class="consistency-stat-list">
+                <span>Runs <b>${totalRuns}</b></span><span>Balls faced <b>${totalBalls}</b></span><span>Average <b>${battingAverage}</b></span><span>Strike rate <b>${strikeRate}</b></span><span>Fours <b>${totalFours}</b></span><span>Sixes <b>${totalSixes}</b></span>
+            </div></section>
+            <section><h4>🎯 Bowling totals</h4><div class="consistency-stat-list">
+                <span>Wickets <b>${totalWickets}</b></span><span>Overs <b>${consistencyOvers(totalBowled)}</b></span><span>Runs conceded <b>${totalConceded}</b></span><span>Economy <b>${economy}</b></span><span>Adichu mode (A) <b>${wicketModes.A}</b></span><span>Bowled mode (B) <b>${wicketModes.B}</b></span>
+            </div></section>
+            <section><h4>🧤 Fielding totals</h4><div class="consistency-stat-list">
+                <span>Catches <b>${totalCatches}</b></span><span>Matches played <b>${rows.length}</b></span><span>Catched mode (C) <b>${wicketModes.C}</b></span>
+            </div><small class="consistency-note">Only catches are available as a dedicated fielding statistic in the current sheet. Run-outs and stumpings are not separately stored.</small></section>
+        </div>
+        <div class="consistency-history-wrap"><h4>📅 Match-by-match performance</h4><div class="consistency-table-scroll"><table class="consistency-history-table"><thead><tr><th>Date</th><th>Match</th><th>Runs</th><th>Balls</th><th>4s</th><th>6s</th><th>Wkts</th><th>Overs</th><th>Conceded</th><th>Catches</th><th>Wicket mode</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.matchNo || '—')}</td><td>${r.runs}</td><td>${r.ballsFaced}</td><td>${r.fours}</td><td>${r.sixes}</td><td>${r.wickets}</td><td>${consistencyOvers(r.ballsBowled)}</td><td>${r.runsConceded}</td><td>${r.catches}</td><td>${['A','B','C'].filter(m => r.wicketModes[m]).map(m => `${m}: ${r.wicketModes[m]}`).join(', ') || '—'}</td></tr>`).join('')}
+        </tbody></table></div></div>`;
 }
 
 
