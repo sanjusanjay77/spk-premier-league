@@ -947,6 +947,7 @@ function generatePlayerCards() {
                     <div class="player-card-front-stats">
                         <p>🏏 ${player.runs} Runs</p>
                         <p>🎯 ${player.wickets} Wickets</p>
+                        <p>🧤 ${player.catches} Catches</p>
                     </div>
 
                 </div>
@@ -2955,6 +2956,17 @@ function generateAwardHistory() {
 
 }
 
+function openAwardHistoryInline(container, trigger, type, html) {
+    // Place the expanded history directly under the award card that was clicked.
+    container.innerHTML = html;
+    container.dataset.type = type;
+    container.setAttribute("aria-hidden", "false");
+    trigger.insertAdjacentElement("afterend", container);
+    requestAnimationFrame(function () {
+        container.classList.add("award-open");
+    });
+}
+
 function showBestBatsmanHistory() {
 
     const container =
@@ -3125,19 +3137,8 @@ function showBestBatsmanHistory() {
     html += `</div>`;
 
 
-    /* Replace previous results */
-
-    container.innerHTML = html;
-
-    container.dataset.type = "batsman";
-
-    /* Force animation */
-
-    requestAnimationFrame(function() {
-
-        container.classList.add("award-open");
-
-    });
+    const trigger = document.querySelector(".batting-award");
+    if (trigger) openAwardHistoryInline(container, trigger, "batsman", html);
 
 }
 
@@ -3322,16 +3323,8 @@ function showBestBowlerHistory() {
     html += `</div>`;
 
 
-    container.innerHTML = html;
-
-    container.dataset.type = "bowler";
-
-
-    requestAnimationFrame(function() {
-
-        container.classList.add("award-open");
-
-    });
+    const trigger = document.querySelector(".bowling-award");
+    if (trigger) openAwardHistoryInline(container, trigger, "bowler", html);
 
 }
 /* =========================================================
@@ -4238,31 +4231,19 @@ function closeAwardHistory() {
     panel.setAttribute('aria-hidden', 'false');
 }
 
-document.addEventListener('click', event => {
-    const panel = document.getElementById('awardHistory');
-    if (!panel || !panel.classList.contains('award-open')) return;
-    if (event.target.closest('.award-card') || event.target.closest('#awardHistory')) return;
-    closeAwardHistory();
-});
-
-// Close daily batting/bowling history only after scrolling DOWN past its final match row.
-// Do not close merely because the opened panel is initially below the viewport.
+// Keep the expanded records open while the user reads them. They close
+// automatically only when the final daily record has scrolled completely above
+// the viewport. The close button remains available at all times.
 (function setupAwardAutoCollapse() {
     const panel = document.getElementById('awardHistory');
     if (!panel) return;
-    let previousY = window.scrollY || 0;
     let scheduled = false;
     const checkPanelExit = () => {
         scheduled = false;
-        const currentY = window.scrollY || 0;
-        const scrollingDown = currentY > previousY;
-        previousY = currentY;
-        if (!scrollingDown || !panel.classList.contains('award-open')) return;
-        const rows = panel.querySelectorAll('.daily-award-card, .award-card');
-        const lastRow = rows.length ? rows[rows.length - 1] : panel.lastElementChild;
-        if (!lastRow) return;
-        // Close when the last displayed match record has completely passed above the screen.
-        if (lastRow.getBoundingClientRect().bottom < 0) closeAwardHistory();
+        if (!panel.classList.contains('award-open')) return;
+        const rows = panel.querySelectorAll('.daily-award-card');
+        const lastRow = rows.length ? rows[rows.length - 1] : null;
+        if (lastRow && lastRow.getBoundingClientRect().bottom < 0) closeAwardHistory();
     };
     window.addEventListener('scroll', () => {
         if (scheduled) return;
