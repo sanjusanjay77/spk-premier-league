@@ -4782,3 +4782,156 @@ html {
 .spk-section-visible .cap-card:nth-child(3),.spk-section-visible .hof-card:nth-child(3),.spk-section-visible .consistency-player:nth-child(3) { animation-delay:.12s; }
 @keyframes spkSectionReveal { from { opacity:0; transform:translateY(13px); } to { opacity:1; transform:translateY(0); } }
 @media (prefers-reduced-motion:reduce) { .spk-section-visible .hof-card,.spk-section-visible .cap-card,.spk-section-visible #winPercentageContainer > *,.spk-section-visible .trophy-table-container,.spk-section-visible #datePerformanceContainer > *,.spk-section-visible .consistency-player { animation:none!important; } }
+
+/* =========================================================
+   SPK REQUESTED FINISH — DISTINCT COLOURED BOX OUTLINES
+   Additive styling: preserves existing layout and behaviour.
+   ========================================================= */
+:root {
+  --spk-radius-card: 22px;
+}
+
+/* Give each visible information box a rounded, category-coloured edge. */
+.records-grid .record-card,
+.hof-card,
+.cap-card,
+.dashboard .stat-card,
+#winPercentageContainer > *,
+.trophy-table-container,
+#datePerformanceContainer > *,
+.top-board-card,
+.consistency-player,
+.consistency-detail,
+.consistency-metric-grid article,
+.consistency-stat-columns section,
+.daily-award-card,
+.daily-winner {
+  border-radius: var(--spk-radius-card);
+  border-style: solid;
+  border-width: 1.5px;
+}
+
+/* Dashboard: every statistic is its own individual rectangle. */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.dashboard .stat-card {
+  min-width: 0;
+  min-height: 112px;
+  padding: 18px 12px;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.dashboard .stat-card:hover { transform: translateY(-3px); }
+.dashboard .stat-card.gold {
+  border-color: #e9bd4f;
+  background: linear-gradient(145deg,rgba(233,189,79,.19),rgba(30,25,13,.7));
+  box-shadow: inset 0 0 0 1px rgba(233,189,79,.08), 0 10px 24px rgba(0,0,0,.2);
+}
+.dashboard .stat-card.blue {
+  border-color: #58aaff;
+  background: linear-gradient(145deg,rgba(55,145,255,.2),rgba(10,27,53,.72));
+  box-shadow: inset 0 0 0 1px rgba(88,170,255,.08), 0 10px 24px rgba(0,0,0,.2);
+}
+.dashboard .stat-card.purple {
+  border-color: #b783ff;
+  background: linear-gradient(145deg,rgba(161,104,255,.2),rgba(31,17,55,.72));
+  box-shadow: inset 0 0 0 1px rgba(183,131,255,.08), 0 10px 24px rgba(0,0,0,.2);
+}
+.dashboard .stat-card.orange {
+  border-color: #ff9b45;
+  background: linear-gradient(145deg,rgba(255,139,49,.22),rgba(55,27,10,.72));
+  box-shadow: inset 0 0 0 1px rgba(255,155,69,.08), 0 10px 24px rgba(0,0,0,.2);
+}
+.dashboard .stat-card.teal {
+  border-color: #48dfcf;
+  background: linear-gradient(145deg,rgba(44,210,192,.2),rgba(8,43,48,.72));
+  box-shadow: inset 0 0 0 1px rgba(72,223,207,.08), 0 10px 24px rgba(0,0,0,.2);
+}
+.dashboard .stat-card.green {
+  border-color: #70d98a;
+  background: linear-gradient(145deg,rgba(75,200,112,.2),rgba(12,43,25,.72));
+  box-shadow: inset 0 0 0 1px rgba(112,217,138,.08), 0 10px 24px rgba(0,0,0,.2);
+}
+.dashboard .stat-card.gold:hover { box-shadow: 0 13px 26px rgba(233,189,79,.13); }
+.dashboard .stat-card.blue:hover { box-shadow: 0 13px 26px rgba(88,170,255,.14); }
+.dashboard .stat-card.purple:hover { box-shadow: 0 13px 26px rgba(183,131,255,.14); }
+.dashboard .stat-card.orange:hover { box-shadow: 0 13px 26px rgba(255,155,69,.14); }
+.dashboard .stat-card.teal:hover { box-shadow: 0 13px 26px rgba(72,223,207,.14); }
+.dashboard .stat-card.green:hover { box-shadow: 0 13px 26px rgba(112,217,138,.14); }
+
+/* Cap Holders: unmistakable orange and purple identities. */
+.cap-section .caps-container { gap: 22px; }
+.cap-section .cap-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 280px;
+  padding: 25px 20px;
+  border-radius: 26px;
+  transition: transform .24s ease, box-shadow .24s ease;
+}
+.cap-section .cap-card.orange-card {
+  border: 2px solid #ff9b38;
+  background: radial-gradient(circle at 50% 0,rgba(255,168,63,.28),transparent 58%),linear-gradient(145deg,#39200d,#17111a 76%);
+  box-shadow: 0 14px 34px rgba(0,0,0,.28), inset 0 0 28px rgba(255,143,38,.08);
+}
+.cap-section .cap-card.purple-card {
+  border: 2px solid #ae79ff;
+  background: radial-gradient(circle at 50% 0,rgba(174,121,255,.3),transparent 58%),linear-gradient(145deg,#28143f,#12101d 76%);
+  box-shadow: 0 14px 34px rgba(0,0,0,.28), inset 0 0 28px rgba(174,121,255,.09);
+}
+.cap-section .cap-card.orange-card::before {
+  background: linear-gradient(90deg,#ff8b27,#ffd078,#ff9b38);
+  box-shadow: 0 0 16px rgba(255,155,56,.55);
+}
+.cap-section .cap-card.purple-card::before {
+  background: linear-gradient(90deg,#8745e8,#e1bdff,#ae79ff);
+  box-shadow: 0 0 16px rgba(174,121,255,.55);
+}
+.cap-section .cap-card.orange-card h3,
+.cap-section .cap-card.orange-card h4,
+.cap-section .cap-card.orange-card p { color: #ffc078; }
+.cap-section .cap-card.purple-card h3,
+.cap-section .cap-card.purple-card h4,
+.cap-section .cap-card.purple-card p { color: #d7b6ff; }
+.cap-section .cap-card.orange-card img { border-color: #ffad52; box-shadow: 0 0 0 5px rgba(255,155,56,.13),0 10px 25px rgba(0,0,0,.35); }
+.cap-section .cap-card.purple-card img { border-color: #bd91ff; box-shadow: 0 0 0 5px rgba(174,121,255,.14),0 10px 25px rgba(0,0,0,.35); }
+.cap-section .cap-card:hover { transform: translateY(-5px); }
+.cap-section .cap-card.orange-card:hover { box-shadow: 0 18px 38px rgba(0,0,0,.32),0 0 25px rgba(255,155,56,.19); }
+.cap-section .cap-card.purple-card:hover { box-shadow: 0 18px 38px rgba(0,0,0,.32),0 0 25px rgba(174,121,255,.2); }
+
+/* Different border colours for record groups and player/stat tiles. */
+.records-grid .record-card.runs { border-color: rgba(255,190,77,.62); }
+.records-grid .record-card.wickets { border-color: rgba(83,165,255,.62); }
+.records-grid .record-card.catches-record { border-color: rgba(76,220,185,.62); }
+.records-grid .record-card.sixes { border-color: rgba(255,112,112,.62); }
+.records-grid .record-card.economy { border-color: rgba(126,220,139,.62); }
+.records-grid .record-card.sr { border-color: rgba(185,139,255,.62); }
+.records-grid .record-card.fours { border-color: rgba(255,151,76,.62); }
+.records-grid .record-card.ducks { border-color: rgba(130,190,255,.62); }
+
+.hof-card:nth-child(1) { border-color: rgba(255,190,77,.55); }
+.hof-card:nth-child(2) { border-color: rgba(83,165,255,.55); }
+.hof-card:nth-child(3) { border-color: rgba(255,112,112,.55); }
+.hof-card:nth-child(4) { border-color: rgba(185,139,255,.55); }
+
+@media (max-width: 700px) {
+  .dashboard { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .dashboard .stat-card { min-height: 100px; padding: 14px 8px; }
+  .cap-section .caps-container { gap: 14px; }
+  .cap-section .cap-card { min-height: 250px; padding: 20px 12px; }
+}
+@media (max-width: 390px) {
+  .dashboard { grid-template-columns: 1fr 1fr; }
+  .dashboard .stat-card p { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard .stat-card,.cap-section .cap-card { transition: none !important; }
+}
