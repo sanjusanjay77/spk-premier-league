@@ -4638,3 +4638,147 @@ html {
 @keyframes spkFall { 0% { transform: translate3d(0,-12px,0) rotate(0); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate3d(var(--spark-drift),520px,0) rotate(540deg); opacity: 0; } }
 @media (max-width: 700px) { .dashboard { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; } .dashboard .stat-card { min-width: 0; } .top-in-board-section,.consistency-section { padding-left: 12px; padding-right: 12px; } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* =========================================================
+   SPK PREMIER LEAGUE — PREMIUM VISUAL FINISH (ADDITIVE)
+   Existing site styles remain intact; only targeted sections
+   receive these refinements. Animations use transform/opacity
+   to keep scrolling responsive on mobile devices.
+   ========================================================= */
+
+/* Live-weather area stats: fours and balls stay directly below venue/weather. */
+.dashboard { position:relative; margin-top:18px; }
+.dashboard .stat-card { min-height:118px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; border-radius:20px 20px 12px 12px; border:1px solid rgba(255,255,255,.18); box-shadow:0 10px 24px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.12); }
+.dashboard .stat-card h2 { font-family:'Poppins',sans-serif; font-size:clamp(25px,3vw,36px); font-weight:800; letter-spacing:.5px; text-shadow:0 3px 16px currentColor; }
+.dashboard .stat-card p { font-family:'Poppins',sans-serif; font-weight:700; letter-spacing:.45px; }
+.dashboard .stat-card.orange { background:linear-gradient(145deg,rgba(255,122,37,.30),rgba(107,48,18,.22)); border-color:rgba(255,153,74,.55); }
+.dashboard .stat-card.teal { background:linear-gradient(145deg,rgba(26,213,194,.27),rgba(8,77,85,.24)); border-color:rgba(67,235,218,.55); }
+.dashboard .stat-card.orange h2 { color:#ffb16d; }
+.dashboard .stat-card.teal h2 { color:#7df6e7; }
+.dashboard .stat-card.gold h2 { color:#ffe28b; }
+.dashboard .stat-card.blue h2 { color:#8bc8ff; }
+.dashboard .stat-card.purple h2 { color:#d6a4ff; }
+.dashboard .stat-card.green h2 { color:#9cf2a8; }
+
+/* Tournament records: curved, layered front edge and category-colour accents. */
+.records-grid .record-card { border-radius:23px 23px 15px 15px; padding-top:23px; background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(8,16,31,.48)); box-shadow:0 12px 28px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.13); }
+.records-grid .record-card::before { content:""; position:absolute; left:12%; right:12%; top:0; height:5px; border-radius:0 0 14px 14px; background:linear-gradient(90deg,#30d5ff,#8a72ff,#ff69ad,#ffc857); box-shadow:0 0 17px rgba(110,170,255,.36); }
+.records-grid .record-card::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:radial-gradient(ellipse at 50% -20%,rgba(255,255,255,.13),transparent 60%); }
+.records-grid .record-card h3 { color:#f6f1ff; font-size:clamp(15px,1.4vw,19px); letter-spacing:.6px; }
+.records-grid .record-card p { font-size:clamp(22px,2.2vw,30px); font-weight:900; background:linear-gradient(90deg,#fff0a8,#ffb9df,#9feaff); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.records-grid .record-card:hover { transform:translateY(-5px); box-shadow:0 16px 34px rgba(0,0,0,.28),0 0 0 1px rgba(150,190,255,.25),0 0 22px rgba(130,100,255,.13); }
+
+/* Hall of Fame and cap holders animate into view without continuous heavy effects. */
+.hall-of-fame,.cap-section { position:relative; isolation:isolate; }
+.hall-of-fame::before,.cap-section::before { content:""; position:absolute; z-index:-1; inset:8px 2% auto; height:78%; border-radius:34px; background:radial-gradient(ellipse at 50% 0,rgba(255,199,75,.13),transparent 68%); pointer-events:none; }
+.hof-card { position:relative; overflow:hidden; border-radius:22px 22px 14px 14px; background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(10,18,35,.55)); border:1px solid rgba(255,210,100,.26); box-shadow:0 12px 28px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.1); }
+.hof-card::before { content:""; position:absolute; top:0; left:14%; right:14%; height:4px; border-radius:0 0 12px 12px; background:linear-gradient(90deg,#f7bd4c,#fff0a6,#d69cff); }
+.hof-card h3 { color:#ffe6a0; font-family:'Poppins',sans-serif; font-weight:800; letter-spacing:.35px; }
+.hof-card p { color:#fff; font-family:'Poppins',sans-serif; font-size:clamp(15px,1.5vw,20px); font-weight:800; text-shadow:0 0 15px rgba(255,208,95,.24); }
+.cap-card { border-radius:26px 26px 15px 15px; padding:24px 18px; border:1px solid rgba(255,255,255,.2); background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(8,16,31,.65)); box-shadow:0 15px 32px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.13); }
+.cap-card::before { content:""; position:absolute; top:0; left:15%; right:15%; height:5px; border-radius:0 0 14px 14px; background:linear-gradient(90deg,#ffd45c,#fff1b4,#e8a5ff); }
+.cap-card.orange-card { border-color:rgba(255,167,65,.5); background:radial-gradient(ellipse at 50% 0,rgba(255,151,45,.2),transparent 60%),linear-gradient(150deg,rgba(255,255,255,.1),rgba(44,23,9,.55)); }
+.cap-card.purple-card { border-color:rgba(183,125,255,.5); background:radial-gradient(ellipse at 50% 0,rgba(166,100,255,.2),transparent 60%),linear-gradient(150deg,rgba(255,255,255,.1),rgba(25,12,48,.55)); }
+.cap-card h3 { font-family:'Poppins',sans-serif; font-weight:900; letter-spacing:.8px; text-shadow:0 2px 14px rgba(255,255,255,.14); }
+.cap-card h4 { color:#fff2c6; font-family:'Poppins',sans-serif; font-size:clamp(17px,1.7vw,23px); font-weight:900; text-shadow:0 0 16px rgba(255,201,92,.28); }
+.cap-card p { font-weight:800; letter-spacing:.45px; }
+.cap-card img { border:3px solid rgba(255,221,140,.7); box-shadow:0 0 0 6px rgba(255,211,113,.08),0 12px 25px rgba(0,0,0,.3); }
+.cap-card:hover { transform:translateY(-6px); }
+
+/* Win percentage: vivid progress tracks and responsive score emphasis. */
+.win-section #winPercentageContainer > * { position:relative; overflow:hidden; border-radius:20px 20px 13px 13px; border:1px solid rgba(104,210,255,.25); background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(10,20,38,.48)); box-shadow:0 12px 26px rgba(0,0,0,.2); }
+.win-section #winPercentageContainer > *:hover { transform:translateY(-4px); border-color:rgba(255,218,112,.65); box-shadow:0 16px 32px rgba(0,0,0,.27),0 0 20px rgba(255,207,91,.13); }
+.win-section #winPercentageContainer strong,.win-section #winPercentageContainer b { color:#ffe28b; text-shadow:0 0 14px rgba(255,203,87,.25); }
+
+/* Trophy Cabinet: restore visual prominence to every trophy column, not only Orange Cap. */
+.trophy-table-container { border-radius:25px 25px 15px 15px; border:1px solid rgba(255,204,88,.42); background:linear-gradient(145deg,rgba(21,27,48,.97),rgba(9,14,28,.98)); box-shadow:0 18px 42px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.1); }
+.trophy-table { min-width:620px; }
+.trophy-table th { padding:17px 12px; font-size:clamp(11px,1vw,14px); color:#fff1b8; background:linear-gradient(110deg,rgba(255,164,44,.3),rgba(119,78,210,.26),rgba(35,172,193,.24)); border-bottom:1px solid rgba(255,218,126,.3); }
+.trophy-table td { padding:15px 12px; border-bottom:1px solid rgba(255,255,255,.075); font-family:'Poppins',sans-serif; }
+.trophy-table td:first-child { color:#fff0c2; font-weight:800; letter-spacing:.35px; }
+.trophy-table .orange-count { color:#ffb16a; font-size:19px; font-weight:900; text-shadow:0 0 12px rgba(255,143,50,.22); }
+.trophy-table .purple-count { color:#d3a2ff; font-size:19px; font-weight:900; text-shadow:0 0 12px rgba(177,105,255,.22); }
+.trophy-table .sixes-count { color:#8beaff; font-size:19px; font-weight:900; text-shadow:0 0 12px rgba(76,216,255,.22); }
+.trophy-table .total-trophies { color:#ffe28b; font-size:20px; font-weight:900; text-shadow:0 0 15px rgba(255,205,83,.28); }
+.trophy-table tbody tr { background:rgba(255,255,255,.018); transition:background .2s ease; }
+.trophy-table tbody tr:nth-child(even) { background:rgba(255,255,255,.045); }
+.trophy-table tbody tr:hover { background:linear-gradient(90deg,rgba(255,176,64,.12),rgba(145,111,255,.1),rgba(63,210,225,.1)); }
+
+/* Daily award records: clear open/close affordance and stable scrolling panel. */
+.award-history { position:relative; overflow:hidden; max-height:0; opacity:0; transform:translateY(-7px); pointer-events:none; }
+.award-history.award-open { max-height: min(72vh,1100px); overflow-y:auto; opacity:1; transform:translateY(0); pointer-events:auto; overscroll-behavior:contain; }
+.award-history-title { position:relative; padding:16px 18px 18px; border-radius:19px 19px 12px 12px; background:linear-gradient(110deg,rgba(255,177,66,.13),rgba(116,104,255,.12)); border:1px solid rgba(255,208,104,.2); }
+.award-history-title h3 { color:#ffe39a; font-family:'Poppins',sans-serif; font-weight:900; }
+.award-history-close { display:inline-flex; align-items:center; gap:7px; margin-top:9px; padding:8px 13px; border:1px solid rgba(255,211,120,.38); border-radius:999px; color:#ffe7ae; background:rgba(255,174,58,.1); font:700 12px 'Poppins',sans-serif; cursor:pointer; transition:background .2s ease,transform .2s ease; }
+.award-history-close:hover { background:rgba(255,174,58,.22); transform:translateY(-2px); }
+.daily-award-card { border:1px solid rgba(255,255,255,.11); border-radius:19px 19px 12px 12px; background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(9,18,35,.52)); }
+.daily-award-date { color:#8fe8ff; font-weight:800; }
+.daily-award-title { color:#ffe3a0; font-weight:800; }
+.daily-winner { border:1px solid rgba(255,208,112,.18); border-radius:15px; background:rgba(255,255,255,.045); }
+.daily-winner-name { color:#fff0bd; font-weight:800; }
+.daily-winner-stat { color:#a9eaff; font-weight:800; }
+
+/* Match Day Performance and Top In Board. */
+.date-performance-section { position:relative; }
+.date-performance-section #datePerformanceContainer { will-change:transform,opacity; }
+.date-performance-section #datePerformanceContainer > * { border-radius:19px 19px 13px 13px; border:1px solid rgba(78,205,255,.2); background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(10,20,38,.5)); box-shadow:0 12px 26px rgba(0,0,0,.18); }
+.date-performance-section select { min-height:46px; border-radius:14px; border:1px solid rgba(110,214,255,.42); background:linear-gradient(120deg,rgba(28,67,91,.9),rgba(31,35,72,.95)); color:#fff; font-family:'Poppins',sans-serif; font-weight:700; }
+.top-in-board-section { border:1px solid transparent; background:linear-gradient(145deg,rgba(13,24,47,.88),rgba(21,17,44,.82)) padding-box,linear-gradient(115deg,#ffcb65,#68ddff,#b58bff,#ff7cb7,#ffcb65) border-box; box-shadow:0 18px 42px rgba(0,0,0,.25),0 0 26px rgba(115,147,255,.09); }
+.top-in-board-section::before { content:""; position:absolute; inset:7px; border:1px solid rgba(255,255,255,.07); border-radius:20px; pointer-events:none; }
+.top-in-board-section .section-title { color:#fff0b5; font-family:'Poppins',sans-serif; font-weight:900; letter-spacing:.7px; text-shadow:0 0 18px rgba(255,199,89,.3); }
+.top-board-card { border:1px solid rgba(255,255,255,.16); border-radius:22px 22px 13px 13px; background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(7,16,34,.72)); box-shadow:0 12px 25px rgba(0,0,0,.2); }
+.top-board-card::before { content:""; position:absolute; inset:0 12% auto; height:4px; border-radius:0 0 14px 14px; background:linear-gradient(90deg,#ffca66,#6ee6ff,#b994ff,#ff82ba); }
+.top-board-card h3 { color:#f3edff; font-family:'Poppins',sans-serif; font-weight:900; letter-spacing:.3px; }
+.top-board-card .top-board-value { display:inline-block; color:#ffe28b; font-family:'Poppins',sans-serif; font-size:clamp(28px,3vw,40px); font-weight:900; text-shadow:0 0 18px rgba(255,207,94,.3); }
+.top-board-card:hover .top-board-value { animation:spkNumberPop .38s ease both; }
+.top-board-winner { color:#a9eaff; font-weight:700; }
+@keyframes spkNumberPop { 50% { transform:translateY(-5px) scale(1.08); } }
+
+/* Consistency Champion gets a more premium tournament identity. */
+.consistency-section { position:relative; overflow:hidden; border:1px solid transparent; border-radius:28px 28px 17px 17px; background:linear-gradient(145deg,rgba(10,24,47,.96),rgba(24,18,47,.94)) padding-box,linear-gradient(120deg,#ffd06d,#68e1e8,#a88aff,#ff8cb8,#ffd06d) border-box; box-shadow:0 18px 44px rgba(0,0,0,.28),0 0 25px rgba(136,117,255,.1); }
+.consistency-section::before { content:""; position:absolute; top:0; left:12%; right:12%; height:5px; border-radius:0 0 15px 15px; background:linear-gradient(90deg,#ffd36c,#8be8f3,#c29aff,#ff9ac2); }
+.consistency-section > .section-title { color:#fff0b7; font-family:'Poppins',sans-serif; font-weight:900; letter-spacing:.6px; text-shadow:0 0 18px rgba(255,202,95,.27); }
+.consistency-latest { display:inline-flex; padding:9px 15px; border:1px solid rgba(119,220,255,.25); border-radius:999px; color:#aeeaff; background:rgba(74,177,255,.08); font-weight:700; }
+.consistency-player { border:1px solid rgba(255,255,255,.16); border-radius:20px 20px 12px 12px; background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(9,18,37,.68)); box-shadow:0 10px 23px rgba(0,0,0,.18); }
+.consistency-player::before { content:""; position:absolute; inset:0 14% auto; height:4px; border-radius:0 0 12px 12px; background:linear-gradient(90deg,#ffd16c,#71dfff,#c18fff); }
+.consistency-player strong { color:#fff0c3; font-family:'Poppins',sans-serif; font-size:clamp(16px,1.7vw,21px); font-weight:900; }
+.consistency-player small { color:#b8d7e8; }
+.consistency-rank { color:#ffe08a; font-weight:900; }
+.consistency-score { color:#8df4e5; font-family:'Poppins',sans-serif; font-weight:900; text-shadow:0 0 16px rgba(91,240,219,.25); }
+.consistency-player:hover { transform:translateY(-5px); border-color:rgba(255,218,117,.6); box-shadow:0 15px 30px rgba(0,0,0,.26),0 0 20px rgba(255,199,93,.12); }
+.consistency-player.is-selected { border-color:#78e9d8; box-shadow:0 0 0 2px rgba(120,233,216,.12),0 15px 30px rgba(0,0,0,.25); }
+.consistency-detail { border:1px solid rgba(255,211,112,.22); border-radius:21px 21px 13px 13px; background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(6,15,32,.55)); }
+.consistency-detail-heading h3 { color:#fff0bc; font-family:'Poppins',sans-serif; font-weight:900; }
+.consistency-overall { border:1px solid rgba(255,210,112,.3); border-radius:17px; background:linear-gradient(145deg,rgba(255,187,67,.14),rgba(255,255,255,.04)); }
+.consistency-overall strong { color:#ffe18a; text-shadow:0 0 18px rgba(255,207,91,.25); }
+.consistency-metric-grid article { border:1px solid rgba(255,255,255,.13); border-radius:16px; background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(10,19,37,.5)); }
+.consistency-metric-grid article:nth-child(1) strong { color:#ffc17a; }
+.consistency-metric-grid article:nth-child(2) strong { color:#a9b5ff; }
+.consistency-metric-grid article:nth-child(3) strong { color:#8cebdc; }
+.consistency-stat-columns section { border-radius:17px 17px 11px 11px; background:rgba(255,255,255,.045); }
+.consistency-stat-columns section h4 { color:#ffe3a0; font-family:'Poppins',sans-serif; font-weight:900; }
+.consistency-stat-list b { color:#fff0b6; }
+
+/* Render long sections as the browser approaches them; avoids layout work during fast scroll. */
+.hall-of-fame,.cap-section,.win-section,.trophy-section,.date-performance-section,.top-in-board-section,.consistency-section { content-visibility:auto; contain-intrinsic-size:1px 520px; }
+.award-history { content-visibility:visible; }
+
+@media (max-width:760px) {
+  .dashboard { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .dashboard .stat-card { min-height:104px; padding:12px 8px; }
+  .trophy-table-container { border-radius:17px; }
+  .top-in-board-section,.consistency-section { border-radius:20px; }
+  .award-history.award-open { max-height:70vh; }
+  .consistency-stat-columns { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .dashboard .stat-card,.cap-card,.hof-card,.top-board-card,.consistency-player,.award-card { transition:none!important; }
+}
+
+/* Section reveal is triggered once, when the section first enters the viewport. */
+.hall-of-fame,.cap-section,.win-section,.trophy-section,.date-performance-section,.consistency-section { opacity:.985; }
+.spk-section-visible .hof-card,.spk-section-visible .cap-card,.spk-section-visible #winPercentageContainer > *,.spk-section-visible .trophy-table-container,.spk-section-visible #datePerformanceContainer > *,.spk-section-visible .consistency-player { animation:spkSectionReveal .48s cubic-bezier(.2,.75,.25,1) both; }
+.spk-section-visible .cap-card:nth-child(2),.spk-section-visible .hof-card:nth-child(2),.spk-section-visible .consistency-player:nth-child(2) { animation-delay:.07s; }
+.spk-section-visible .cap-card:nth-child(3),.spk-section-visible .hof-card:nth-child(3),.spk-section-visible .consistency-player:nth-child(3) { animation-delay:.12s; }
+@keyframes spkSectionReveal { from { opacity:0; transform:translateY(13px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { .spk-section-visible .hof-card,.spk-section-visible .cap-card,.spk-section-visible #winPercentageContainer > *,.spk-section-visible .trophy-table-container,.spk-section-visible #datePerformanceContainer > *,.spk-section-visible .consistency-player { animation:none!important; } }
