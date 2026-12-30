@@ -167,6 +167,11 @@ class="weather-btn">
 <p id="mostWickets"></p>
 </div>
 
+<div class="record-card catches-record">
+<h3>🧤 Most Catches</h3>
+<p id="mostCatches"></p>
+</div>
+
 <div class="record-card sixes">
 <h3>💥 Most Sixes Hit</h3>
 <p id="mostSixes"></p>
@@ -543,6 +548,22 @@ onclick="closeModal()">&times;</span>
 </div>
 
 <div class="stat-row">
+🧤 Total Catches:
+<span id="modalCatches">0</span>
+</div>
+<div class="stat-row">
+🥊 Adichu (A):
+<span id="modalAdichu">0</span>
+</div>
+<div class="stat-row">
+🎯 Bowled (B):
+<span id="modalBowled">0</span>
+</div>
+<div class="stat-row">
+🧤 Catched (C):
+<span id="modalCatched">0</span>
+</div>
+<div class="stat-row">
 🎮 Matches Played:
 <span id="modalMatches">0</span>
 </div>
@@ -613,7 +634,13 @@ onclick="closeModal()">&times;</span>
 
 <div id="datePerformanceContainer"></div>
 
-</section>  
+</section>
+
+<section class="top-in-board-section">
+    <h2 class="section-title">🏆 Top In Board</h2>
+    <p class="top-board-subtitle">Best individual performance recorded on a single match date. Records update automatically when a higher score is added to the Google Sheet.</p>
+    <div id="topInBoardContainer" class="top-in-board-grid"></div>
+</section>
 
 <!-- FOOTER -->
 
