@@ -3352,7 +3352,7 @@ function showBestBatsmanHistory() {
     const dates =
         Object.keys(dailyData).sort(function(a, b) {
 
-            return new Date(b) - new Date(a);
+            return dateSortValue(a) - dateSortValue(b);
 
         });
 
@@ -3540,7 +3540,7 @@ function showBestBowlerHistory() {
     const dates =
         Object.keys(dailyData).sort(function(a, b) {
 
-            return new Date(b) - new Date(a);
+            return dateSortValue(a) - dateSortValue(b);
 
         });
 
