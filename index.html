@@ -278,34 +278,85 @@ Compare
 
     <div class="awards-grid">
 
-        <div class="award-item">
-            <button class="award-card batting-award" onclick="showBestBatsmanHistory()" type="button">
-                <div class="award-glow"></div>
-                <div class="award-icon">🏏</div>
-                <div class="award-content">
-                    <span class="award-label">BATTING AWARD</span>
-                    <h3>Best Batsman</h3>
-                    <p>Highest runs of every match day</p>
-                </div>
-                <div class="award-action">View Daily Results <span>→</span></div>
-            </button>
-            <div id="batsmanAwardHistory" class="award-history" aria-hidden="true"></div>
-        </div>
+        <!-- BEST BATSMAN -->
 
-        <div class="award-item">
-            <button class="award-card bowling-award" onclick="showBestBowlerHistory()" type="button">
-                <div class="award-glow"></div>
-                <div class="award-icon">🎯</div>
-                <div class="award-content">
-                    <span class="award-label">BOWLING AWARD</span>
-                    <h3>Best Bowler</h3>
-                    <p>Highest wickets of every match day</p>
-                </div>
-                <div class="award-action">View Daily Results <span>→</span></div>
-            </button>
-            <div id="bowlerAwardHistory" class="award-history" aria-hidden="true"></div>
-        </div>
+        <button
+            class="award-card batting-award"
+            onclick="showBestBatsmanHistory()">
 
+            <div class="award-glow"></div>
+
+            <div class="award-icon">
+                🏏
+            </div>
+
+            <div class="award-content">
+
+                <span class="award-label">
+                    BATTING AWARD
+                </span>
+
+                <h3>
+                    Best Batsman
+                </h3>
+
+                <p>
+                    Highest runs of every match day
+                </p>
+
+            </div>
+
+            <div class="award-action">
+                View Daily Results
+                <span>→</span>
+            </div>
+
+        </button>
+
+
+        <!-- BEST BOWLER -->
+
+        <button
+            class="award-card bowling-award"
+            onclick="showBestBowlerHistory()">
+
+            <div class="award-glow"></div>
+
+            <div class="award-icon">
+                🎯
+            </div>
+
+            <div class="award-content">
+
+                <span class="award-label">
+                    BOWLING AWARD
+                </span>
+
+                <h3>
+                    Best Bowler
+                </h3>
+
+                <p>
+                    Highest wickets of every match day
+                </p>
+
+            </div>
+
+            <div class="award-action">
+                View Daily Results
+                <span>→</span>
+            </div>
+
+        </button>
+
+    </div>
+
+
+    <!-- RESULTS APPEAR HERE -->
+
+    <div
+        id="awardHistory"
+        class="award-history">
     </div>
 
 </section>
@@ -585,11 +636,13 @@ onclick="closeModal()">&times;</span>
 
 <section class="top-in-board-section">
     <h2 class="section-title">🏆 Top In Board</h2>
+    <p class="top-board-subtitle">Best individual performance recorded on a single match date. Records update automatically when a higher score is added to the Google Sheet.</p>
     <div id="topInBoardContainer" class="top-in-board-grid"></div>
 </section>
 
 <section class="consistency-section" id="consistencyChampionSection">
     <h2 class="section-title">🏆 Consistency Champion</h2>
+    <p class="consistency-subtitle">Balanced batting, bowling and fielding consistency through the latest recorded match day. Select any player to view their balanced batting, bowling and fielding summary.</p>
     <div class="consistency-latest" id="consistencyLatestDate">Loading latest match day...</div>
     <div class="consistency-leaderboard" id="consistencyLeaderboard"></div>
     <div class="consistency-detail" id="consistencyPlayerDetail" aria-live="polite">
