@@ -1379,45 +1379,6 @@ function setText(id, value) {
 }
 
 
-/* =========================================================
-   FIREWORK SOUND
-   ========================================================= */
-
-function playFireworkSound() {
-
-    const sound =
-        document.getElementById(
-            "fireworkSound"
-        );
-
-
-    if (!sound) {
-        return;
-    }
-
-
-    sound.currentTime = 0;
-
-
-    const promise =
-        sound.play();
-
-
-    if (
-        promise &&
-        typeof promise.catch ===
-        "function"
-    ) {
-
-        promise.catch(function() {
-            console.log(
-                "Sound could not autoplay."
-            );
-        });
-
-    }
-
-}
 
 
 /* =========================================================
@@ -3536,88 +3497,41 @@ function downloadPlayerCard() {
    ========================================================= */
 
 function showFireworks(color) {
+    const burstCount = 7;
+    const burstInterval = 650;
+    const particleLifetime = 3600;
+    let burstNumber = 0;
 
-    const centerX =
-        window.innerWidth / 2;
+    function createBurst() {
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight / 2;
 
+        for (let i = 0; i < 40; i++) {
+            const particle = document.createElement("div");
+            particle.className = "firework-particle";
+            particle.style.background = color;
 
-    const centerY =
-        window.innerHeight / 2;
+            const angle = (Math.PI * 2 * i) / 40;
+            const distance = 150 + Math.random() * 100;
 
+            particle.style.left = centerX + "px";
+            particle.style.top = centerY + "px";
+            particle.style.setProperty("--x", Math.cos(angle) * distance + "px");
+            particle.style.setProperty("--y", Math.sin(angle) * distance + "px");
 
-    for (
-        let i = 0;
-        i < 40;
-        i++
-    ) {
+            document.body.appendChild(particle);
 
-        const particle =
-            document.createElement(
-                "div"
-            );
+            setTimeout(() => particle.remove(), particleLifetime);
+        }
 
+        burstNumber++;
 
-        particle.className =
-            "firework-particle";
-
-
-        particle.style.background =
-            color;
-
-
-        const angle =
-            (
-                Math.PI *
-                2 *
-                i
-            ) / 40;
-
-
-        const distance =
-            150 +
-            Math.random() * 100;
-
-
-        particle.style.left =
-            centerX + "px";
-
-
-        particle.style.top =
-            centerY + "px";
-
-
-        particle.style.setProperty(
-            "--x",
-            Math.cos(angle) *
-            distance +
-            "px"
-        );
-
-
-        particle.style.setProperty(
-            "--y",
-            Math.sin(angle) *
-            distance +
-            "px"
-        );
-
-
-        document.body.appendChild(
-            particle
-        );
-
-
-        setTimeout(
-            function() {
-
-                particle.remove();
-
-            },
-            2000
-        );
-
+        if (burstNumber < burstCount) {
+            setTimeout(createBurst, burstInterval);
+        }
     }
 
+    createBurst();
 }
 
 
