@@ -944,10 +944,27 @@ function generatePlayerCards() {
                         ${escapeHTML(player.name)}
                     </h3>
 
-                    <div class="player-card-front-stats">
-                        <p>🏏 ${player.runs} Runs</p>
-                        <p>🎯 ${player.wickets} Wickets</p>
-                    </div>
+                    <p>
+                        🏏 ${player.runs} Runs
+                    </p>
+
+                    <p>
+                        🎯 ${player.wickets} Wickets
+                    </p>
+
+                    <p>
+                        💥 ${player.sixes} Sixes
+                    </p>
+
+                    <p>
+                        🦆 ${player.ducks} Ducks
+                    </p>
+
+                    <p>🧤 ${player.catches} Catches</p>
+                    <p>🥊 Adichu (A): ${player.modeAdichu}</p>
+                    <p>🎯 Bowled (B): ${player.modeBowled}</p>
+                    <p>🧤 Catched (C): ${player.modeCatched}</p>
+                    <p>🎮 ${player.matches} Matches</p>
 
                 </div>
 
@@ -2957,27 +2974,9 @@ function generateAwardHistory() {
 
 function showBestBatsmanHistory() {
 
-    const container =
-        document.getElementById("awardHistory");
+    const container = ensureAwardHistory('batsman');
 
     if (!container) return;
-
-    /* If batsman results are already open,
-       close them */
-    if (
-        container.classList.contains("award-open") &&
-        container.dataset.type === "batsman"
-    ) {
-
-        container.classList.remove("award-open");
-        container.dataset.type = "";
-
-        setTimeout(function() {
-            container.innerHTML = "";
-        }, 350);
-
-        return;
-    }
 
 
     const dailyData = {};
@@ -3130,6 +3129,7 @@ function showBestBatsmanHistory() {
     container.innerHTML = html;
 
     container.dataset.type = "batsman";
+    container.setAttribute('aria-hidden', 'false');
 
     /* Force animation */
 
@@ -3143,29 +3143,10 @@ function showBestBatsmanHistory() {
 
 function showBestBowlerHistory() {
 
-    const container =
-        document.getElementById("awardHistory");
+    const container = ensureAwardHistory('bowler');
 
     if (!container) return;
 
-
-    /* If bowler results are already open,
-       close them */
-
-    if (
-        container.classList.contains("award-open") &&
-        container.dataset.type === "bowler"
-    ) {
-
-        container.classList.remove("award-open");
-        container.dataset.type = "";
-
-        setTimeout(function() {
-            container.innerHTML = "";
-        }, 350);
-
-        return;
-    }
 
 
     const dailyData = {};
@@ -3325,6 +3306,7 @@ function showBestBowlerHistory() {
     container.innerHTML = html;
 
     container.dataset.type = "bowler";
+    container.setAttribute('aria-hidden', 'false');
 
 
     requestAnimationFrame(function() {
@@ -4227,7 +4209,7 @@ function renderConsistencyPlayerDetail(player) {
         </div>`;
 }
 
-// Close daily award records cleanly when another field is opened or the user leaves the award area.
+// Close the inline award panel only after the final match record has been scrolled past.
 function closeAwardHistory() {
     const panel = document.getElementById('awardHistory');
     if (!panel || !panel.classList.contains('award-open')) return;
@@ -4235,39 +4217,25 @@ function closeAwardHistory() {
     panel.dataset.type = '';
     panel.setAttribute('aria-hidden', 'true');
     panel.innerHTML = '';
-    panel.setAttribute('aria-hidden', 'false');
 }
 
-document.addEventListener('click', event => {
-    const panel = document.getElementById('awardHistory');
-    if (!panel || !panel.classList.contains('award-open')) return;
-    if (event.target.closest('.award-card') || event.target.closest('#awardHistory')) return;
-    closeAwardHistory();
-});
-
-// Close daily batting/bowling history only after scrolling DOWN past its final match row.
-// Do not close merely because the opened panel is initially below the viewport.
-(function setupAwardAutoCollapse() {
-    const panel = document.getElementById('awardHistory');
-    if (!panel) return;
-    let previousY = window.scrollY || 0;
-    let scheduled = false;
-    const checkPanelExit = () => {
-        scheduled = false;
-        const currentY = window.scrollY || 0;
-        const scrollingDown = currentY > previousY;
-        previousY = currentY;
-        if (!scrollingDown || !panel.classList.contains('award-open')) return;
-        const rows = panel.querySelectorAll('.daily-award-card, .award-card');
-        const lastRow = rows.length ? rows[rows.length - 1] : panel.lastElementChild;
-        if (!lastRow) return;
-        // Close when the last displayed match record has completely passed above the screen.
-        if (lastRow.getBoundingClientRect().bottom < 0) closeAwardHistory();
-    };
-    window.addEventListener('scroll', () => {
-        if (scheduled) return;
-        scheduled = true;
-        window.requestAnimationFrame(checkPanelExit);
+(function setupAwardLastRecordAutoClose() {
+    let ticking = false;
+    function checkLastAwardRecord() {
+        ticking = false;
+        const panel = document.getElementById('awardHistory');
+        if (!panel || !panel.classList.contains('award-open')) return;
+        const records = panel.querySelectorAll('.daily-award-card');
+        const lastRecord = records[records.length - 1];
+        if (!lastRecord) return;
+        // Natural page scrolling: close only after the final date card has moved above the viewport.
+        if (lastRecord.getBoundingClientRect().bottom < -8) closeAwardHistory();
+    }
+    window.addEventListener('scroll', function() {
+        if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(checkLastAwardRecord);
+        }
     }, { passive: true });
 })();
 
