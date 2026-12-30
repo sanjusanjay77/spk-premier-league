@@ -4249,3 +4249,64 @@ padding:10px 14px;
 
 }
 
+
+
+/* Additional fielding and wicket-mode stats */
+.catches-record {
+    border-left: 6px solid #00e5a8;
+    box-shadow: 0 0 20px rgba(0,229,168,.22);
+}
+
+.record-card p {
+    font-size: 1.25rem;
+    line-height: 1.7;
+    color: #ffd700;
+    overflow-wrap: anywhere;
+}
+
+.player-card p {
+    margin: 5px 0;
+    line-height: 1.5;
+}
+
+
+/* =====================================================
+   TOP IN BOARD - SINGLE DAY RECORDS
+   ===================================================== */
+.top-in-board-section {
+    width: 100%;
+    max-width: 1200px;
+    margin: 20px auto 60px;
+    padding: 30px 20px;
+    text-align: center;
+}
+.top-board-subtitle {
+    max-width: 760px;
+    margin: 0 auto 26px;
+    color: rgba(255,255,255,.75);
+    line-height: 1.6;
+}
+.top-in-board-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+.top-board-card {
+    padding: 24px 18px;
+    border: 1px solid rgba(255,215,0,.28);
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(255,215,0,.13), rgba(255,255,255,.045));
+    box-shadow: 0 12px 28px rgba(0,0,0,.25);
+}
+.top-board-icon { font-size: 30px; margin-bottom: 8px; }
+.top-board-card h3 { font-size: 17px; margin: 8px 0 12px; }
+.top-board-value { display: block; color: #ffd700; font-size: 38px; line-height: 1.2; }
+.top-board-unit { display: block; opacity: .75; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.top-board-winner { margin-top: 14px; font-weight: 700; line-height: 1.7; }
+.top-board-winner small { display: inline-block; font-size: 12px; font-weight: 500; opacity: .75; }
+@media (max-width: 800px) {
+    .top-in-board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+    .top-in-board-grid { grid-template-columns: 1fr; }
+}
