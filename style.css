@@ -4567,3 +4567,74 @@ html {
         transition: none;
     }
 }
+
+
+/* =====================================================
+   SPK PREMIER LEAGUE - INTERACTION & VISUAL POLISH
+   Additive overrides only; existing stylesheet retained.
+   ===================================================== */
+.dashboard { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.dashboard .stat-card { position: relative; overflow: hidden; isolation: isolate; transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease; }
+.dashboard .stat-card::after { content: ""; position: absolute; inset: -70% auto auto -35%; width: 70%; height: 220%; background: linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent); transform: rotate(25deg) translateX(-160%); transition: transform .7s ease; z-index: -1; }
+.dashboard .stat-card:hover { transform: translateY(-6px) scale(1.025); box-shadow: 0 16px 36px rgba(0,0,0,.28), 0 0 22px rgba(255,215,0,.12); }
+.dashboard .stat-card:hover::after { transform: rotate(25deg) translateX(260%); }
+.dashboard .stat-card.orange { border-color: rgba(255,151,64,.55); background: linear-gradient(145deg,rgba(255,130,40,.22),rgba(255,255,255,.045)); }
+.dashboard .stat-card.teal { border-color: rgba(35,220,196,.5); background: linear-gradient(145deg,rgba(35,220,196,.18),rgba(255,255,255,.045)); }
+.records-grid .record-card { position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.16); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.records-grid .record-card:hover { transform: translateY(-7px); border-color: rgba(255,215,0,.72); box-shadow: 0 16px 34px rgba(0,0,0,.3), 0 0 20px rgba(255,215,0,.13); }
+.records-grid .record-card h3 { font-family: "Poppins",sans-serif; font-weight: 800; letter-spacing: .35px; text-shadow: 0 2px 14px rgba(255,215,0,.16); }
+.records-grid .record-card p { font-family: "Poppins",sans-serif; font-weight: 800; color: #ffe28a; text-shadow: 0 2px 12px rgba(255,174,0,.24); }
+.compare-card { animation: spkRiseIn .42s cubic-bezier(.2,.75,.25,1) both; }
+.compare-player { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.compare-player:hover { transform: translateY(-5px); box-shadow: 0 14px 30px rgba(0,0,0,.28); border-color: rgba(255,215,0,.65); }
+.compare-stat { transition: transform .18s ease, background .18s ease; }
+.compare-stat:hover { transform: translateX(3px); background: rgba(255,215,0,.1); }
+.hall-of-fame { position: relative; }
+.hof-card { transform: translateZ(0); transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease; }
+.hof-card:hover { transform: translateY(-8px) rotateX(2deg); box-shadow: 0 18px 38px rgba(0,0,0,.32), 0 0 24px rgba(255,215,0,.16); border-color: rgba(255,215,0,.75); }
+.hof-icon { display: inline-block; animation: spkFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 5px 9px rgba(255,190,0,.25)); }
+.cap-card { position: relative; overflow: hidden; transition: transform .28s ease, box-shadow .28s ease; }
+.cap-card:hover { transform: translateY(-8px) scale(1.025); box-shadow: 0 20px 42px rgba(0,0,0,.34); }
+.cap-card img { transition: transform .45s ease, filter .45s ease; }
+.cap-card:hover img { transform: scale(1.055); filter: saturate(1.15) drop-shadow(0 8px 16px rgba(255,210,70,.2)); }
+.win-section #winPercentageContainer > * { transition: transform .25s ease, box-shadow .25s ease; }
+.win-section #winPercentageContainer > *:hover { transform: translateY(-5px); box-shadow: 0 14px 32px rgba(0,0,0,.28); }
+.trophy-section { perspective: 900px; }
+.trophy-table-container { border: 1px solid rgba(255,215,0,.25); border-radius: 20px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.25), inset 0 1px rgba(255,255,255,.06); }
+.trophy-table th { font-family: "Poppins",sans-serif; font-weight: 800; letter-spacing: .45px; color: #ffe49a; background: linear-gradient(120deg,rgba(255,177,0,.2),rgba(130,78,0,.16)); }
+.trophy-table tbody tr { transition: background .2s ease, transform .2s ease; }
+.trophy-table tbody tr:hover { background: rgba(255,215,0,.1); }
+.trophy-table td { font-weight: 600; }
+.award-card { transform: translateZ(0); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.award-card:hover { transform: translateY(-7px) scale(1.012); box-shadow: 0 18px 38px rgba(0,0,0,.32), 0 0 24px rgba(255,215,0,.14); }
+.award-history { transition: opacity .3s ease, transform .3s ease, max-height .35s ease; }
+.award-history.award-open { animation: spkRiseIn .38s cubic-bezier(.2,.75,.25,1) both; }
+.daily-award-card { transition: transform .2s ease, box-shadow .2s ease; }
+.daily-award-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(0,0,0,.26); }
+.date-performance-section #datePerformanceContainer { transform-origin: top center; }
+#datePerformanceContainer.match-day-enter { animation: spkRiseIn .42s cubic-bezier(.2,.75,.25,1) both; }
+.date-performance-section select { transition: box-shadow .2s ease, border-color .2s ease, transform .2s ease; }
+.date-performance-section select:focus { transform: translateY(-1px); box-shadow: 0 0 0 3px rgba(255,215,0,.15), 0 8px 20px rgba(0,0,0,.2); }
+.top-in-board-section { position: relative; isolation: isolate; overflow: hidden; border: 1px solid rgba(255,215,0,.12); border-radius: 26px; background: radial-gradient(ellipse at 50% 0%,rgba(255,190,40,.1),transparent 58%); }
+.top-board-card { position: relative; overflow: hidden; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.top-board-card:hover { transform: translateY(-8px) scale(1.018); border-color: rgba(255,215,0,.85); box-shadow: 0 18px 38px rgba(0,0,0,.32), 0 0 25px rgba(255,196,0,.16); }
+.top-board-card::after { content: ""; position: absolute; top: -80%; left: -45%; width: 35%; height: 260%; transform: rotate(25deg); background: linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent); transition: left .7s ease; pointer-events: none; }
+.top-board-card:hover::after { left: 140%; }
+.top-board-sparkles { position: absolute; inset: 0; overflow: hidden; z-index: 5; pointer-events: none; }
+.top-board-sparkles i { position: absolute; top: -12px; width: 7px; height: 7px; border-radius: 2px; background: #ffd65a; box-shadow: 0 0 10px rgba(255,215,0,.8); animation: spkFall 2.1s ease-in forwards; }
+.top-board-sparkles i:nth-child(3n) { background: #66e6ff; box-shadow: 0 0 10px rgba(102,230,255,.8); width: 5px; height: 5px; }
+.top-board-sparkles i:nth-child(3n + 1) { background: #ff7ca8; box-shadow: 0 0 10px rgba(255,124,168,.8); }
+.consistency-section { border: 1px solid rgba(255,215,0,.17); border-radius: 26px; background: radial-gradient(ellipse at 50% 0%,rgba(255,194,65,.11),transparent 58%),linear-gradient(145deg,rgba(11,25,48,.52),rgba(18,22,40,.38)); box-shadow: 0 18px 42px rgba(0,0,0,.2); }
+.consistency-player { position: relative; overflow: hidden; min-height: 104px; }
+.consistency-player.is-selected { border-color: #7debd5; background: linear-gradient(145deg,rgba(35,220,196,.16),rgba(255,255,255,.045)); box-shadow: 0 0 0 2px rgba(125,235,213,.1),0 12px 26px rgba(0,0,0,.2); }
+.consistency-player.is-champion { box-shadow: inset 0 0 24px rgba(255,215,0,.045); }
+.consistency-player:active { transform: translateY(-1px) scale(.99); }
+.consistency-detail { animation: spkRiseIn .36s cubic-bezier(.2,.75,.25,1) both; }
+.consistency-metric-grid article, .consistency-stat-columns section { transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+.consistency-metric-grid article:hover, .consistency-stat-columns section:hover { transform: translateY(-4px); border-color: rgba(255,215,0,.35); box-shadow: 0 12px 24px rgba(0,0,0,.2); }
+.consistency-metric-grid article strong { text-shadow: 0 0 18px rgba(255,215,0,.2); }
+@keyframes spkRiseIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes spkFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes spkFall { 0% { transform: translate3d(0,-12px,0) rotate(0); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate3d(var(--spark-drift),520px,0) rotate(540deg); opacity: 0; } }
+@media (max-width: 700px) { .dashboard { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; } .dashboard .stat-card { min-width: 0; } .top-in-board-section,.consistency-section { padding-left: 12px; padding-right: 12px; } }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
