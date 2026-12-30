@@ -278,85 +278,34 @@ Compare
 
     <div class="awards-grid">
 
-        <!-- BEST BATSMAN -->
+        <div class="award-item">
+            <button class="award-card batting-award" onclick="showBestBatsmanHistory()" type="button">
+                <div class="award-glow"></div>
+                <div class="award-icon">🏏</div>
+                <div class="award-content">
+                    <span class="award-label">BATTING AWARD</span>
+                    <h3>Best Batsman</h3>
+                    <p>Highest runs of every match day</p>
+                </div>
+                <div class="award-action">View Daily Results <span>→</span></div>
+            </button>
+            <div id="batsmanAwardHistory" class="award-history" aria-hidden="true"></div>
+        </div>
 
-        <button
-            class="award-card batting-award"
-            onclick="showBestBatsmanHistory()">
+        <div class="award-item">
+            <button class="award-card bowling-award" onclick="showBestBowlerHistory()" type="button">
+                <div class="award-glow"></div>
+                <div class="award-icon">🎯</div>
+                <div class="award-content">
+                    <span class="award-label">BOWLING AWARD</span>
+                    <h3>Best Bowler</h3>
+                    <p>Highest wickets of every match day</p>
+                </div>
+                <div class="award-action">View Daily Results <span>→</span></div>
+            </button>
+            <div id="bowlerAwardHistory" class="award-history" aria-hidden="true"></div>
+        </div>
 
-            <div class="award-glow"></div>
-
-            <div class="award-icon">
-                🏏
-            </div>
-
-            <div class="award-content">
-
-                <span class="award-label">
-                    BATTING AWARD
-                </span>
-
-                <h3>
-                    Best Batsman
-                </h3>
-
-                <p>
-                    Highest runs of every match day
-                </p>
-
-            </div>
-
-            <div class="award-action">
-                View Daily Results
-                <span>→</span>
-            </div>
-
-        </button>
-
-
-        <!-- BEST BOWLER -->
-
-        <button
-            class="award-card bowling-award"
-            onclick="showBestBowlerHistory()">
-
-            <div class="award-glow"></div>
-
-            <div class="award-icon">
-                🎯
-            </div>
-
-            <div class="award-content">
-
-                <span class="award-label">
-                    BOWLING AWARD
-                </span>
-
-                <h3>
-                    Best Bowler
-                </h3>
-
-                <p>
-                    Highest wickets of every match day
-                </p>
-
-            </div>
-
-            <div class="award-action">
-                View Daily Results
-                <span>→</span>
-            </div>
-
-        </button>
-
-    </div>
-
-
-    <!-- RESULTS APPEAR HERE -->
-
-    <div
-        id="awardHistory"
-        class="award-history">
     </div>
 
 </section>
