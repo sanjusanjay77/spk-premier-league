@@ -41,6 +41,28 @@ function num(value) {
 }
 
 
+// Parse common Google Sheets date formats consistently (dd/mm/yyyy, yyyy-mm-dd, etc.).
+function dateSortValue(value) {
+    const raw = String(value ?? "").trim();
+    if (!raw) return 0;
+    let match = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);
+    if (match) {
+        let year = Number(match[3]);
+        if (year < 100) year += 2000;
+        return new Date(year, Number(match[2]) - 1, Number(match[1])).getTime();
+    }
+    match = raw.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
+    if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).getTime();
+    const parsed = Date.parse(raw);
+    return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function wicketModeLabel(value) {
+    const code = String(value ?? "").trim().toUpperCase();
+    return ({ A: "Adichu", B: "Bowled", C: "Catched" })[code] || (code ? code : "-");
+}
+
+
 /* =========================================================
    DISMISSAL / DUCK HELPERS
    Google Sheet column 12 (L) should contain IsOut:
@@ -176,14 +198,24 @@ async function loadPlayers() {
 
                     // Column L in Google Sheets: TRUE/FALSE or OUT/NOT OUT
                     isOut:
-                        cols[11]?.trim() || ""
+                        cols[11]?.trim() || "",
+
+                    // Column M: catches taken by this player (fielding).
+                    catches:
+                        num(cols[12]),
+
+                    // Column N: wicket mode code A / B / C.
+                    wicketMode:
+                        String(cols[13] || "").trim().toUpperCase(),
+
 
                 };
 
             })
             .filter(function(player) {
                 return player.name;
-            });
+            })
+            .sort((a, b) => dateSortValue(a.date) - dateSortValue(b.date));
 
 
         console.log(
@@ -209,7 +241,8 @@ async function loadPlayers() {
     generateLatestMatch,
     generateCharts,
     updateTrophyCabinet,
-    loadDateSelector
+    loadDateSelector,
+    renderTopInBoard
 
 ];
 
@@ -349,6 +382,8 @@ function generateLeaderboard() {
                 <td>${sixesGiven}</td>
 
                 <td>${economy}</td>
+                <td>${escapeHTML(wicketModeLabel(player.wicketMode))}</td>
+                <td>${num(player.catches)}</td>
 
             </tr>
         `;
@@ -386,6 +421,10 @@ function getPlayerTotals() {
                 sixes: 0,
                 fours: 0,
                 ducks: 0,
+                catches: 0,
+                modeAdichu: 0,
+                modeBowled: 0,
+                modeCatched: 0,
 
                 ballsFaced: 0,
                 ballsBowled: 0,
@@ -427,6 +466,10 @@ function getPlayerTotals() {
             num(player.sixesGiven);
 
         totals[name].matches++;
+        totals[name].catches += num(player.catches);
+        if (player.wicketMode === "A") totals[name].modeAdichu++;
+        if (player.wicketMode === "B") totals[name].modeBowled++;
+        if (player.wicketMode === "C") totals[name].modeCatched++;
 
         /* Count only confirmed dismissals for zero runs. */
         if (isDuck(player)) {
@@ -548,6 +591,9 @@ function updateRecords() {
     const highestSixes =
         Math.max(...totals.map(p => p.sixes));
 
+    const highestCatches =
+        Math.max(...totals.map(p => p.catches || 0));
+
     const highestFours =
         Math.max(...totals.map(p => p.fours));
 
@@ -574,6 +620,9 @@ function updateRecords() {
     const mostSixes =
         totals.filter(p => p.sixes === highestSixes);
 
+    const mostCatches =
+        totals.filter(p => (p.catches || 0) === highestCatches);
+
     const mostFours =
         totals.filter(p => p.fours === highestFours);
 
@@ -599,6 +648,10 @@ function updateRecords() {
     setHTML("mostWickets", `${mostWickets.map(p => escapeHTML(p.name)).join(" & ")}<br>${highestWickets}`);
 
     setHTML("mostSixes", `${mostSixes.map(p => escapeHTML(p.name)).join(" & ")}<br>${highestSixes}`);
+
+    setHTML("mostCatches", highestCatches > 0
+        ? `${mostCatches.map(p => escapeHTML(p.name)).join(" & ")}<br>${highestCatches}`
+        : "No Catches Yet");
 
     setHTML("mostFours", `${mostFours.map(p => escapeHTML(p.name)).join(" & ")}<br>${highestFours}`);
 
@@ -823,6 +876,10 @@ function generatePlayerCards() {
                 wickets: 0,
                 sixes: 0,
                 ducks: 0,
+                catches: 0,
+                modeAdichu: 0,
+                modeBowled: 0,
+                modeCatched: 0,
 
                 ballsFaced: 0,
                 ballsBowled: 0,
@@ -852,6 +909,10 @@ function generatePlayerCards() {
 
         playerMap[name].runsConceded +=
             num(player.runsConceded);
+        playerMap[name].catches += num(player.catches);
+        if (player.wicketMode === "A") playerMap[name].modeAdichu++;
+        if (player.wicketMode === "B") playerMap[name].modeBowled++;
+        if (player.wicketMode === "C") playerMap[name].modeCatched++;
 
         if (isDuck(player)) {
             playerMap[name].ducks++;
@@ -894,9 +955,11 @@ function generatePlayerCards() {
                         🦆 ${player.ducks} Ducks
                     </p>
 
-                    <p>
-                        🎮 ${player.matches} Matches
-                    </p>
+                    <p>🧤 ${player.catches} Catches</p>
+                    <p>🥊 Adichu (A): ${player.modeAdichu}</p>
+                    <p>🎯 Bowled (B): ${player.modeBowled}</p>
+                    <p>🧤 Catched (C): ${player.modeCatched}</p>
+                    <p>🎮 ${player.matches} Matches</p>
 
                 </div>
 
@@ -937,6 +1000,10 @@ function openPlayer(name) {
     let totalRunsConceded = 0;
     let totalSixesGiven = 0;
     let totalDucks = 0;
+    let totalCatches = 0;
+    let modeAdichu = 0;
+    let modeBowled = 0;
+    let modeCatched = 0;
 
 
     records.forEach(function(record) {
@@ -960,6 +1027,10 @@ function openPlayer(name) {
 
         totalSixesGiven +=
             Number(record.sixesGiven) || 0;
+        totalCatches += num(record.catches);
+        if (record.wicketMode === "A") modeAdichu++;
+        if (record.wicketMode === "B") modeBowled++;
+        if (record.wicketMode === "C") modeCatched++;
 
         if (isDuck(record)) {
             totalDucks++;
@@ -1143,6 +1214,15 @@ function openPlayer(name) {
             records.length;
     }
 
+
+    const modalCatches = document.getElementById("modalCatches");
+    if (modalCatches) modalCatches.textContent = totalCatches;
+    const modalAdichu = document.getElementById("modalAdichu");
+    if (modalAdichu) modalAdichu.textContent = modeAdichu;
+    const modalBowled = document.getElementById("modalBowled");
+    if (modalBowled) modalBowled.textContent = modeBowled;
+    const modalCatched = document.getElementById("modalCatched");
+    if (modalCatched) modalCatched.textContent = modeCatched;
 
     /* =========================================
        DEBUG
@@ -4258,6 +4338,59 @@ if (table) {
 }
 
 
+
+
+/* =========================================================
+   TOP IN BOARD - BEST SINGLE-DATE PLAYER RECORDS
+   ========================================================= */
+function renderTopInBoard() {
+    const container = document.getElementById("topInBoardContainer");
+    if (!container) return;
+
+    const daily = {};
+    players.forEach((p) => {
+        const date = String(p.date || "").trim();
+        const name = String(p.name || "").trim();
+        if (!date || !name) return;
+        const key = `${date}||${name}`;
+        if (!daily[key]) daily[key] = { date, name, runs: 0, sixes: 0, fours: 0, wickets: 0, catches: 0 };
+        const d = daily[key];
+        d.runs += num(p.runs);
+        d.sixes += num(p.sixes);
+        d.fours += num(p.fours);
+        d.wickets += num(p.wickets);
+        d.catches += num(p.catches);
+    });
+
+    const dailyRows = Object.values(daily);
+    const records = [
+        { key: "sixes", title: "Most Sixes in a Day", icon: "6️⃣", unit: "sixes" },
+        { key: "fours", title: "Most Fours in a Day", icon: "4️⃣", unit: "fours" },
+        { key: "wickets", title: "Most Wickets in a Day", icon: "🎯", unit: "wickets" },
+        { key: "runs", title: "Most Runs in a Day", icon: "🏏", unit: "runs" },
+        { key: "catches", title: "Most Catches in a Day", icon: "🧤", unit: "catches" }
+    ];
+
+    const cards = records.map((record) => {
+        const highest = dailyRows.reduce((max, row) => Math.max(max, row[record.key]), 0);
+        const winners = highest > 0 ? dailyRows.filter(row => row[record.key] === highest) : [];
+        const winnerText = winners.length
+            ? winners.map(w => `${escapeHTML(w.name)} <small>(${escapeHTML(w.date)})</small>`).join("<br>")
+            : "Awaiting match data";
+        return `
+            <article class="top-board-card">
+                <div class="top-board-icon">${record.icon}</div>
+                <h3>${record.title}</h3>
+                <strong class="top-board-value">${highest}</strong>
+                <span class="top-board-unit">${record.unit}</span>
+                <div class="top-board-winner">${winnerText}</div>
+            </article>`;
+    }).join("");
+
+    container.innerHTML = cards || '<p class="date-empty">No match records available yet.</p>';
+}
+
+
 /* =========================================================
    START WEBSITE
    ========================================================= */
@@ -4281,7 +4414,7 @@ function loadDateSelector() {
                 .filter(date => date)
         )];
 
-    uniqueDates.sort();
+    uniqueDates.sort((a, b) => dateSortValue(a) - dateSortValue(b));
 
     selector.innerHTML =
         '<option value="">Select Date</option>';
