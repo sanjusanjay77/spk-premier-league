@@ -4783,82 +4783,213 @@ html {
 @keyframes spkSectionReveal { from { opacity:0; transform:translateY(13px); } to { opacity:1; transform:translateY(0); } }
 @media (prefers-reduced-motion:reduce) { .spk-section-visible .hof-card,.spk-section-visible .cap-card,.spk-section-visible #winPercentageContainer > *,.spk-section-visible .trophy-table-container,.spk-section-visible #datePerformanceContainer > *,.spk-section-visible .consistency-player { animation:none!important; } }
 
+/* =========================================================
+   SPK REQUESTED FINISH — DISTINCT COLOURED BOX OUTLINES
+   Additive styling: preserves existing layout and behaviour.
+   ========================================================= */
+:root {
+  --spk-radius-card: 22px;
+}
 
-/* =====================================================
-   SPK: FULL-PERIMETER COLOUR-MATCHED GRADIENT OUTLINES
-   Each card uses a tonal gradient from its own colour family.
-   No rainbow/multicolour top strips.
-   ===================================================== */
+/* Give each visible information box a rounded, category-coloured edge. */
 .records-grid .record-card,
 .hof-card,
 .cap-card,
-.win-section #winPercentageContainer > *,
+.dashboard .stat-card,
+#winPercentageContainer > *,
 .trophy-table-container,
-.date-performance-section #datePerformanceContainer > *,
+#datePerformanceContainer > *,
 .top-board-card,
 .consistency-player,
 .consistency-detail,
 .consistency-metric-grid article,
 .consistency-stat-columns section,
-.compare-card,
-.compare-player,
-.award-card,
 .daily-award-card,
 .daily-winner {
-  border: 1.5px solid transparent !important;
-  background-clip: padding-box, border-box;
-  background-origin: padding-box, border-box;
+  border-radius: var(--spk-radius-card);
+  border-style: solid;
+  border-width: 1.5px;
 }
-.records-grid .record-card {
-  background: linear-gradient(155deg,rgba(255,255,255,.09),rgba(8,16,31,.48)) padding-box, linear-gradient(145deg,#36d6ff,#087fbd) border-box !important;
+
+/* Dashboard: every statistic is its own individual rectangle. */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
 }
-.hof-card {
-  background: linear-gradient(145deg,rgba(255,255,255,.105),rgba(10,18,35,.55)) padding-box, linear-gradient(145deg,#f8d36d,#a66b18) border-box !important;
+.dashboard .stat-card {
+  min-width: 0;
+  min-height: 112px;
+  padding: 18px 12px;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
-.cap-card.orange-card {
-  background: radial-gradient(ellipse at 50% 0,rgba(255,151,45,.2),transparent 60%),linear-gradient(150deg,rgba(255,255,255,.1),rgba(44,23,9,.55)) padding-box, linear-gradient(145deg,#ffca72,#b85a12) border-box !important;
+.dashboard .stat-card:hover { transform: translateY(-3px); }
+.dashboard .stat-card.gold {
+  border-color: #e9bd4f;
+  background: linear-gradient(145deg,rgba(233,189,79,.19),rgba(30,25,13,.7));
+  box-shadow: inset 0 0 0 1px rgba(233,189,79,.08), 0 10px 24px rgba(0,0,0,.2);
 }
-.cap-card.purple-card {
-  background: radial-gradient(ellipse at 50% 0,rgba(166,100,255,.2),transparent 60%),linear-gradient(150deg,rgba(255,255,255,.1),rgba(25,12,48,.55)) padding-box, linear-gradient(145deg,#d5a5ff,#7040b5) border-box !important;
+.dashboard .stat-card.blue {
+  border-color: #58aaff;
+  background: linear-gradient(145deg,rgba(55,145,255,.2),rgba(10,27,53,.72));
+  box-shadow: inset 0 0 0 1px rgba(88,170,255,.08), 0 10px 24px rgba(0,0,0,.2);
 }
-.win-section #winPercentageContainer > * {
-  background: linear-gradient(145deg,rgba(255,255,255,.09),rgba(10,20,38,.48)) padding-box, linear-gradient(145deg,#75dfff,#2473ba) border-box !important;
+.dashboard .stat-card.purple {
+  border-color: #b783ff;
+  background: linear-gradient(145deg,rgba(161,104,255,.2),rgba(31,17,55,.72));
+  box-shadow: inset 0 0 0 1px rgba(183,131,255,.08), 0 10px 24px rgba(0,0,0,.2);
 }
+.dashboard .stat-card.orange {
+  border-color: #ff9b45;
+  background: linear-gradient(145deg,rgba(255,139,49,.22),rgba(55,27,10,.72));
+  box-shadow: inset 0 0 0 1px rgba(255,155,69,.08), 0 10px 24px rgba(0,0,0,.2);
+}
+.dashboard .stat-card.teal {
+  border-color: #48dfcf;
+  background: linear-gradient(145deg,rgba(44,210,192,.2),rgba(8,43,48,.72));
+  box-shadow: inset 0 0 0 1px rgba(72,223,207,.08), 0 10px 24px rgba(0,0,0,.2);
+}
+.dashboard .stat-card.green {
+  border-color: #70d98a;
+  background: linear-gradient(145deg,rgba(75,200,112,.2),rgba(12,43,25,.72));
+  box-shadow: inset 0 0 0 1px rgba(112,217,138,.08), 0 10px 24px rgba(0,0,0,.2);
+}
+.dashboard .stat-card.gold:hover { box-shadow: 0 13px 26px rgba(233,189,79,.13); }
+.dashboard .stat-card.blue:hover { box-shadow: 0 13px 26px rgba(88,170,255,.14); }
+.dashboard .stat-card.purple:hover { box-shadow: 0 13px 26px rgba(183,131,255,.14); }
+.dashboard .stat-card.orange:hover { box-shadow: 0 13px 26px rgba(255,155,69,.14); }
+.dashboard .stat-card.teal:hover { box-shadow: 0 13px 26px rgba(72,223,207,.14); }
+.dashboard .stat-card.green:hover { box-shadow: 0 13px 26px rgba(112,217,138,.14); }
+
+/* Cap Holders: unmistakable orange and purple identities. */
+.cap-section .caps-container { gap: 22px; }
+.cap-section .cap-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 280px;
+  padding: 25px 20px;
+  border-radius: 26px;
+  transition: transform .24s ease, box-shadow .24s ease;
+}
+.cap-section .cap-card.orange-card {
+  border: 2px solid #ff9b38;
+  background: radial-gradient(circle at 50% 0,rgba(255,168,63,.28),transparent 58%),linear-gradient(145deg,#39200d,#17111a 76%);
+  box-shadow: 0 14px 34px rgba(0,0,0,.28), inset 0 0 28px rgba(255,143,38,.08);
+}
+.cap-section .cap-card.purple-card {
+  border: 2px solid #ae79ff;
+  background: radial-gradient(circle at 50% 0,rgba(174,121,255,.3),transparent 58%),linear-gradient(145deg,#28143f,#12101d 76%);
+  box-shadow: 0 14px 34px rgba(0,0,0,.28), inset 0 0 28px rgba(174,121,255,.09);
+}
+.cap-section .cap-card.orange-card::before {
+  background: linear-gradient(90deg,#ff8b27,#ffd078,#ff9b38);
+  box-shadow: 0 0 16px rgba(255,155,56,.55);
+}
+.cap-section .cap-card.purple-card::before {
+  background: linear-gradient(90deg,#8745e8,#e1bdff,#ae79ff);
+  box-shadow: 0 0 16px rgba(174,121,255,.55);
+}
+.cap-section .cap-card.orange-card h3,
+.cap-section .cap-card.orange-card h4,
+.cap-section .cap-card.orange-card p { color: #ffc078; }
+.cap-section .cap-card.purple-card h3,
+.cap-section .cap-card.purple-card h4,
+.cap-section .cap-card.purple-card p { color: #d7b6ff; }
+.cap-section .cap-card.orange-card img { border-color: #ffad52; box-shadow: 0 0 0 5px rgba(255,155,56,.13),0 10px 25px rgba(0,0,0,.35); }
+.cap-section .cap-card.purple-card img { border-color: #bd91ff; box-shadow: 0 0 0 5px rgba(174,121,255,.14),0 10px 25px rgba(0,0,0,.35); }
+.cap-section .cap-card:hover { transform: translateY(-5px); }
+.cap-section .cap-card.orange-card:hover { box-shadow: 0 18px 38px rgba(0,0,0,.32),0 0 25px rgba(255,155,56,.19); }
+.cap-section .cap-card.purple-card:hover { box-shadow: 0 18px 38px rgba(0,0,0,.32),0 0 25px rgba(174,121,255,.2); }
+
+/* Different border colours for record groups and player/stat tiles. */
+.records-grid .record-card.runs { border-color: rgba(255,190,77,.62); }
+.records-grid .record-card.wickets { border-color: rgba(83,165,255,.62); }
+.records-grid .record-card.catches-record { border-color: rgba(76,220,185,.62); }
+.records-grid .record-card.sixes { border-color: rgba(255,112,112,.62); }
+.records-grid .record-card.economy { border-color: rgba(126,220,139,.62); }
+.records-grid .record-card.sr { border-color: rgba(185,139,255,.62); }
+.records-grid .record-card.fours { border-color: rgba(255,151,76,.62); }
+.records-grid .record-card.ducks { border-color: rgba(130,190,255,.62); }
+
+.hof-card:nth-child(1) { border-color: rgba(255,190,77,.55); }
+.hof-card:nth-child(2) { border-color: rgba(83,165,255,.55); }
+.hof-card:nth-child(3) { border-color: rgba(255,112,112,.55); }
+.hof-card:nth-child(4) { border-color: rgba(185,139,255,.55); }
+
+@media (max-width: 700px) {
+  .dashboard { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .dashboard .stat-card { min-height: 100px; padding: 14px 8px; }
+  .cap-section .caps-container { gap: 14px; }
+  .cap-section .cap-card { min-height: 250px; padding: 20px 12px; }
+}
+@media (max-width: 390px) {
+  .dashboard { grid-template-columns: 1fr 1fr; }
+  .dashboard .stat-card p { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard .stat-card,.cap-section .cap-card { transition: none !important; }
+}
+
+
+/* SPK refined borders, compact trophy cabinet and smooth rendering fixes */
+:root { scroll-behavior: auto; }
+.records-grid .record-card,
+.hall-of-fame .hof-card,
+.top-in-board-section .top-board-card,
 .trophy-table-container {
-  background: linear-gradient(145deg,rgba(21,27,48,.97),rgba(9,14,28,.98)) padding-box, linear-gradient(145deg,#ffdc83,#a76a19) border-box !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.10), rgba(8,15,30,.94)) padding-box,
+              linear-gradient(135deg, var(--spk-border-a), var(--spk-border-b), var(--spk-border-c), var(--spk-border-d)) border-box !important;
+  border: 2px solid transparent !important;
+  box-shadow: 0 10px 25px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.10) !important;
 }
-.date-performance-section #datePerformanceContainer > * {
-  background: linear-gradient(145deg,rgba(255,255,255,.075),rgba(10,20,38,.5)) padding-box, linear-gradient(145deg,#8be8ff,#267cae) border-box !important;
+.records-grid .record-card { --spk-border-a:#ffb347; --spk-border-b:#ff6b6b; --spk-border-c:#8c7bff; --spk-border-d:#53d8e8; }
+.records-grid .record-card.runs { --spk-border-a:#ffd166; --spk-border-b:#ff9f1c; --spk-border-c:#f07167; --spk-border-d:#ffd166; }
+.records-grid .record-card.wickets { --spk-border-a:#7bdff2; --spk-border-b:#4ea8de; --spk-border-c:#4361ee; --spk-border-d:#7bdff2; }
+.records-grid .record-card.catches-record { --spk-border-a:#80ed99; --spk-border-b:#38b000; --spk-border-c:#57cc99; --spk-border-d:#80ed99; }
+.records-grid .record-card.sixes { --spk-border-a:#ff6b6b; --spk-border-b:#ff922b; --spk-border-c:#f72585; --spk-border-d:#ff6b6b; }
+.records-grid .record-card.economy { --spk-border-a:#b9fbc0; --spk-border-b:#2ec4b6; --spk-border-c:#00a896; --spk-border-d:#b9fbc0; }
+.records-grid .record-card.sr { --spk-border-a:#c8b6ff; --spk-border-b:#9b5de5; --spk-border-c:#5a4fcf; --spk-border-d:#c8b6ff; }
+.records-grid .record-card.fours { --spk-border-a:#ffc857; --spk-border-b:#ff7b00; --spk-border-c:#ffadad; --spk-border-d:#ffc857; }
+.records-grid .record-card.ducks { --spk-border-a:#90caf9; --spk-border-b:#7986cb; --spk-border-c:#b39ddb; --spk-border-d:#90caf9; }
+.hall-of-fame .hof-card:nth-child(1) { --spk-border-a:#ffe066; --spk-border-b:#ff9f1c; --spk-border-c:#ffbf69; --spk-border-d:#ffe066; }
+.hall-of-fame .hof-card:nth-child(2) { --spk-border-a:#80d8ff; --spk-border-b:#2979ff; --spk-border-c:#7c4dff; --spk-border-d:#80d8ff; }
+.hall-of-fame .hof-card:nth-child(3) { --spk-border-a:#ff8a80; --spk-border-b:#ff5252; --spk-border-c:#ff80ab; --spk-border-d:#ff8a80; }
+.hall-of-fame .hof-card:nth-child(4) { --spk-border-a:#e1bee7; --spk-border-b:#ba68c8; --spk-border-c:#9575cd; --spk-border-d:#e1bee7; }
+.top-in-board-section .top-board-card:nth-child(4n+1) { --spk-border-a:#ffd166; --spk-border-b:#f77f00; --spk-border-c:#e76f51; --spk-border-d:#ffd166; }
+.top-in-board-section .top-board-card:nth-child(4n+2) { --spk-border-a:#80d8ff; --spk-border-b:#2979ff; --spk-border-c:#7c4dff; --spk-border-d:#80d8ff; }
+.top-in-board-section .top-board-card:nth-child(4n+3) { --spk-border-a:#80ed99; --spk-border-b:#38b000; --spk-border-c:#00b4d8; --spk-border-d:#80ed99; }
+.top-in-board-section .top-board-card:nth-child(4n) { --spk-border-a:#ffafcc; --spk-border-b:#f72585; --spk-border-c:#b5179e; --spk-border-d:#ffafcc; }
+.trophy-table-container { --spk-border-a:#ffb347; --spk-border-b:#9b5de5; --spk-border-c:#4cc9f0; --spk-border-d:#80ed99; overflow-x:hidden !important; }
+.trophy-table { width:100% !important; min-width:0 !important; table-layout:fixed; }
+.trophy-table th,.trophy-table td { padding:clamp(7px,1.1vw,14px) clamp(4px,.8vw,12px) !important; overflow-wrap:anywhere; word-break:normal; font-size:clamp(10px,1.05vw,14px) !important; }
+.trophy-table th:first-child,.trophy-table td:first-child { width:25%; }
+.trophy-table th:not(:first-child),.trophy-table td:not(:first-child) { width:18.75%; }
+.trophy-table th { letter-spacing:0 !important; }
+/* Cards are display-only: clicking them must not create a selected state or text highlight. */
+.records-grid .record-card,.hall-of-fame .hof-card,.top-in-board-section .top-board-card,
+.cap-section .cap-card,.trophy-table-container,.dashboard .stat-card {
+  cursor:default !important; user-select:none; -webkit-user-select:none;
 }
-.top-board-card {
-  background: linear-gradient(145deg,rgba(255,255,255,.11),rgba(7,16,34,.72)) padding-box, linear-gradient(145deg,#ffd36f,#ad6d1b) border-box !important;
+/* Avoid deferred paint/entrance animations that made content appear late during fast scrolling. */
+.hall-of-fame,.cap-section,.win-section,.trophy-section,.date-performance-section,.top-in-board-section,.consistency-section {
+  content-visibility:visible !important; contain-intrinsic-size:auto !important; contain:none;
 }
-.consistency-player,.consistency-detail {
-  background: linear-gradient(145deg,rgba(255,255,255,.1),rgba(9,18,37,.68)) padding-box, linear-gradient(145deg,#8be9dc,#267c83) border-box !important;
+.spk-section-visible .hof-card,.spk-section-visible .cap-card,
+.spk-section-visible #winPercentageContainer > *,.spk-section-visible .trophy-table-container,
+.spk-section-visible #datePerformanceContainer > *,.spk-section-visible .consistency-player {
+  animation:none !important;
 }
-.consistency-metric-grid article,.consistency-stat-columns section {
-  background: linear-gradient(145deg,rgba(255,255,255,.075),rgba(10,19,37,.5)) padding-box, linear-gradient(145deg,#8cebdc,#315f78) border-box !important;
+@media (max-width:600px) {
+  .trophy-table-container { overflow-x:hidden !important; }
+  .trophy-table th,.trophy-table td { padding:7px 3px !important; font-size:10px !important; line-height:1.25; }
+  .trophy-table td:first-child { font-size:10px !important; }
 }
-.compare-card,.compare-player {
-  background: linear-gradient(145deg,rgba(255,255,255,.08),rgba(9,18,35,.62)) padding-box, linear-gradient(145deg,#8bdfff,#5364ba) border-box !important;
-}
-.award-card.batting-award,.daily-award-card {
-  background: linear-gradient(145deg,rgba(255,255,255,.075),rgba(9,18,35,.52)) padding-box, linear-gradient(145deg,#ff91c8,#a52c79) border-box !important;
-}
-.award-card.bowling-award {
-  background: linear-gradient(145deg,rgba(255,255,255,.075),rgba(9,18,35,.52)) padding-box, linear-gradient(145deg,#83e7ff,#176b9a) border-box !important;
-}
-.daily-winner {
-  background: linear-gradient(145deg,rgba(255,255,255,.045),rgba(12,20,38,.58)) padding-box, linear-gradient(145deg,#ffb4d7,#a94382) border-box !important;
-}
-/* Disable all former top-only/rainbow accent strips. */
-.records-grid .record-card::before,.hof-card::before,.cap-card::before,.top-board-card::before,.consistency-section::before,.consistency-player::before { content:none !important; display:none !important; }
-.top-in-board-section,.consistency-section { border:1.5px solid rgba(255,204,102,.55) !important; background:linear-gradient(145deg,rgba(13,24,47,.9),rgba(21,17,44,.86)) !important; }
-.top-in-board-section::before { border-color:rgba(255,204,102,.18) !important; }
-.awards-grid { align-items:start; }
-.award-item { min-width:0; width:100%; display:flex; flex-direction:column; align-items:stretch; }
-.award-item .award-card { width:100%; }
-.award-history { width:100%; max-height:0; opacity:0; overflow:hidden; pointer-events:none; transform:translateY(-5px); transition:max-height .28s ease,opacity .2s ease,transform .2s ease; }
-.award-history.award-open { max-height:none; opacity:1; overflow:visible; pointer-events:auto; transform:none; margin-top:12px; }
-.award-history-title { background:linear-gradient(110deg,rgba(255,145,200,.12),rgba(85,35,90,.12)) !important; border:1px solid #b94c8d !important; }
-@media (max-width:760px) { .award-item { width:100%; } .award-history.award-open { max-height:none; overflow:visible; } }
+@media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; transition-duration:0s !important; animation:none !important; } }
