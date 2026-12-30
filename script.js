@@ -944,10 +944,13 @@ function generatePlayerCards() {
                         ${escapeHTML(player.name)}
                     </h3>
 
-                    <div class="player-card-front-stats">
-                        <p>🏏 ${player.runs} Runs</p>
-                        <p>🎯 ${player.wickets} Wickets</p>
-                    </div>
+                    
+                     <div class="player-card-front-stats">
+                         <p>🏏 ${player.runs} Runs</p>
+                         <p>🎯 ${player.wickets} Wickets</p>
+                         <p>🤲 ${player.catches} Catches</p>
+                     </div>
+
 
                 </div>
 
