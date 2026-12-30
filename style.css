@@ -4881,16 +4881,3 @@ html {
     pointer-events: auto;
     margin-top: 12px;
 }
-
-
-/* Final requested behaviour: expanded award records stay in normal page flow,
-   directly beneath the selected award card, until their last record scrolls past. */
-.award-history.award-open {
-    max-height: none !important;
-    height: auto !important;
-    overflow: visible !important;
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-}
-.player-card-front-stats p:nth-of-type(n+4) { display: none !important; }
