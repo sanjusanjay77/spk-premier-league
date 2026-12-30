@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+=<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -638,7 +638,18 @@ onclick="closeModal()">&times;</span>
 
 <section class="top-in-board-section">
     <h2 class="section-title">🏆 Top In Board</h2>
+    <p class="top-board-subtitle">Best individual performance recorded on a single match date. Records update automatically when a higher score is added to the Google Sheet.</p>
     <div id="topInBoardContainer" class="top-in-board-grid"></div>
+</section>
+
+<section class="consistency-section" id="consistencyChampionSection">
+    <h2 class="section-title">🏆 Consistency Champion</h2>
+    <p class="consistency-subtitle">Balanced batting, bowling and fielding consistency through the latest recorded match day. Select a player to open the complete match-by-match report.</p>
+    <div class="consistency-latest" id="consistencyLatestDate">Loading latest match day...</div>
+    <div class="consistency-leaderboard" id="consistencyLeaderboard"></div>
+    <div class="consistency-detail" id="consistencyPlayerDetail" aria-live="polite">
+        <div class="consistency-empty">Select a player above to view batting, bowling and fielding details.</div>
+    </div>
 </section>
 
 <!-- FOOTER -->
@@ -651,8 +662,8 @@ SPK Premier League © 2026
 
 </footer>
 
-<script src="script.js"></script>
-<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script src="script.js" defer></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js" defer></script>
 
 </body>
 </html>
