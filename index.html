@@ -1,4 +1,4 @@
-=<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -11,8 +11,8 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+
 
 </head>
 
@@ -115,6 +115,16 @@ class="weather-btn">
 <div class="stat-card purple">
 <h2 id="totalSixes">0</h2>
 <p>Total Sixes</p>
+</div>
+
+<div class="stat-card orange">
+<h2 id="totalFours">0</h2>
+<p>Total Fours</p>
+</div>
+
+<div class="stat-card teal">
+<h2 id="totalBallsBowled">0</h2>
+<p>Total Balls Bowled</p>
 </div>
 
 <div class="stat-card green">
@@ -246,18 +256,6 @@ Compare
 <div id="comparisonResult"></div>
 
 </section>
-<section class="recent-form-section">
-
-<h2 class="section-title">
-🔥 Recent Form
-</h2>
-
-<div id="recentFormContainer">
-
-</div>
-
-</section>
-
 <!-- =====================================================
      🏅 DAILY PERFORMANCE AWARDS
      ===================================================== -->
@@ -644,11 +642,11 @@ onclick="closeModal()">&times;</span>
 
 <section class="consistency-section" id="consistencyChampionSection">
     <h2 class="section-title">🏆 Consistency Champion</h2>
-    <p class="consistency-subtitle">Balanced batting, bowling and fielding consistency through the latest recorded match day. Select a player to open the complete match-by-match report.</p>
+    <p class="consistency-subtitle">Balanced batting, bowling and fielding consistency through the latest recorded match day. Select any player to view their balanced batting, bowling and fielding summary.</p>
     <div class="consistency-latest" id="consistencyLatestDate">Loading latest match day...</div>
     <div class="consistency-leaderboard" id="consistencyLeaderboard"></div>
     <div class="consistency-detail" id="consistencyPlayerDetail" aria-live="polite">
-        <div class="consistency-empty">Select a player above to view batting, bowling and fielding details.</div>
+        <div class="consistency-empty">Choose any of the three players to view their complete tournament summary.</div>
     </div>
 </section>
 
