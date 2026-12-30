@@ -4993,3 +4993,58 @@ html {
   .trophy-table td:first-child { font-size:10px !important; }
 }
 @media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; transition-duration:0s !important; animation:none !important; } }
+
+/* Coloured table margins / frames — each section follows its own card palette. */
+.records-grid .record-card,
+.hall-of-fame .hof-card,
+.top-in-board-section .top-board-card,
+.cap-section .cap-card,
+.win-section .win-card,
+.date-performance-section .date-player-card,
+.trophy-section .trophy-table-container,
+.compare-card {
+  padding: 16px !important;
+  border-width: 2px !important;
+  border-radius: 22px !important;
+  box-shadow: 0 0 0 5px rgba(255,255,255,.035), 0 12px 26px rgba(0,0,0,.22) !important;
+}
+.records-grid .record-card { padding: 18px !important; }
+.hall-of-fame .hof-card { padding: 18px !important; }
+.top-in-board-section .top-board-card { padding: 16px !important; }
+.cap-section .cap-card { padding: 22px !important; }
+.win-section .win-card { border: 2px solid #63c7ff !important; background-clip:padding-box; }
+.date-performance-section .date-player-card { border: 2px solid #54d6b0 !important; }
+.trophy-section .trophy-table-container { padding: 12px !important; }
+.compare-card { border: 2px solid #a98aff !important; }
+
+/* Inner tables receive a matching inset coloured margin, not a new layout. */
+.latest-match-card { padding: 14px !important; border: 2px solid #56b7ff !important; border-radius: 22px !important; }
+.latest-scroll { padding: 8px !important; border: 1.5px solid rgba(86,183,255,.58) !important; border-radius: 14px !important; }
+.trophy-table { border-radius: 12px; overflow:hidden; }
+.daily-award-history { padding: 8px; border: 1.5px solid rgba(255,190,77,.55); border-radius: 16px; }
+.award-card,.daily-award-card { border-radius: 16px !important; }
+.compare-grid { gap: 14px; }
+
+/* Player profile cards show only the two headline figures until opened. */
+.player-card-front-stats { display:flex; flex-direction:column; gap:5px; margin-top:10px; }
+.player-card-front-stats p { margin:0 !important; padding:7px 10px; border-radius:10px; }
+.player-card { cursor:pointer; }
+
+@media (max-width:600px) {
+  .records-grid .record-card,.hall-of-fame .hof-card,.top-in-board-section .top-board-card,
+  .cap-section .cap-card,.win-section .win-card,.date-performance-section .date-player-card,
+  .compare-card { padding:12px !important; }
+  .trophy-section .trophy-table-container { padding:7px !important; }
+}
+
+/* Per-item colour accents for the remaining requested statistic groups. */
+.win-section .win-card:nth-child(4n+1) { border-color:#ffb347 !important; }
+.win-section .win-card:nth-child(4n+2) { border-color:#63b8ff !important; }
+.win-section .win-card:nth-child(4n+3) { border-color:#b88aff !important; }
+.win-section .win-card:nth-child(4n) { border-color:#58d6b0 !important; }
+.date-performance-section .date-player-card:nth-child(4n+1) { border-color:#ffb347 !important; }
+.date-performance-section .date-player-card:nth-child(4n+2) { border-color:#63b8ff !important; }
+.date-performance-section .date-player-card:nth-child(4n+3) { border-color:#b88aff !important; }
+.date-performance-section .date-player-card:nth-child(4n) { border-color:#58d6b0 !important; }
+.compare-card .compare-player:nth-child(1) { border:2px solid #ffb347 !important; border-radius:16px; padding:12px; }
+.compare-card .compare-player:nth-child(2) { border:2px solid #63b8ff !important; border-radius:16px; padding:12px; }
