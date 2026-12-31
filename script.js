@@ -936,6 +936,9 @@ function generatePlayerCards() {
                 <div
                     class="player-card"
                     onclick="openPlayer('${escapeHTML(player.name)}')"
+                    onmouseenter="preloadPlayerProfileVideo('${escapeHTML(player.name)}')"
+                    onpointerdown="preloadPlayerProfileVideo('${escapeHTML(player.name)}')"
+                    onfocus="preloadPlayerProfileVideo('${escapeHTML(player.name)}')"
                 >
 
                     <img src="${player.photo}">
@@ -967,18 +970,29 @@ function openMVPProfile() {
     openPlayer(mvpName, true);
 }
 
+const spkProfileVideoPreloads = new Map();
+function getSPKProfileVideoSource(playerName, isMVP = false) {
+    const key = String(playerName || "").trim().toLowerCase();
+    const sources = { karthick: "videos/karthick.mp4", pranesh: "videos/pranesh.mp4", sanjay: "videos/sanjay.mp4", saanjay: "videos/sanjay.mp4" };
+    return isMVP ? "videos/mvp.mp4" : sources[key];
+}
+function preloadPlayerProfileVideo(playerName, isMVP = false) {
+    const source = getSPKProfileVideoSource(playerName, isMVP);
+    if (!source || spkProfileVideoPreloads.has(source)) return;
+    const preload = document.createElement("video");
+    preload.preload = "auto";
+    preload.muted = true;
+    preload.playsInline = true;
+    preload.src = source;
+    preload.load();
+    spkProfileVideoPreloads.set(source, preload);
+}
+
 function startPlayerProfileVideo(playerName, isMVP = false) {
     const video = document.getElementById("playerProfileBackgroundVideo");
     if (!video) return;
 
-    const normalizedName = String(playerName || "").trim().toLowerCase();
-    const videoFiles = {
-        "karthick": "videos/karthick.mp4",
-        "pranesh": "videos/pranesh.mp4",
-        "sanjay": "videos/sanjay.mp4",
-        "saanjay": "videos/sanjay.mp4"
-    };
-    const source = isMVP ? "videos/mvp.mp4" : videoFiles[normalizedName];
+    const source = getSPKProfileVideoSource(playerName, isMVP);
     if (!source) return;
 
     // Keep sound enabled. This function is called synchronously from the profile/MVP click.
@@ -2098,6 +2112,7 @@ function comparePlayers() {
 
             <div class="compare-grid">
 
+                <div class="h2h-vs-badge" aria-hidden="true">VS</div>
                 <div class="compare-player">
 
                     <img src="${a.photo}">
@@ -2466,195 +2481,80 @@ function generateHallOfFame() {
 
 
 /* =========================================================
+   SHARED MATCH WINNER CALCULATION
+   One unique match = date + match number. Aggregate duplicate rows
+   per player, then highest runs; fewer balls faced breaks a tie;
+   exact ties are decided randomly once and shared by both boards.
+   ========================================================= */
+let spkMatchWinCacheSignature = "";
+let spkMatchWinCache = null;
+function getSPKMatchWinSummary() {
+    const signature = JSON.stringify(players.map(p => [p.date, p.matchNo, p.name, num(p.runs), num(p.ballsFaced)]));
+    if (spkMatchWinCache && signature === spkMatchWinCacheSignature) return spkMatchWinCache;
+
+    const matches = new Map();
+    const appearances = new Map();
+    players.forEach(p => {
+        const name = String(p.name || "").trim();
+        const matchNo = String(p.matchNo || "").trim();
+        if (!name || !matchNo) return;
+        const date = String(p.date || "").trim();
+        const matchKey = `${date}||${matchNo}`;
+        if (!matches.has(matchKey)) matches.set(matchKey, new Map());
+        const perPlayer = matches.get(matchKey);
+        if (!perPlayer.has(name)) perPlayer.set(name, { name, runs: 0, ballsFaced: 0 });
+        const row = perPlayer.get(name);
+        row.runs += num(p.runs);
+        row.ballsFaced += num(p.ballsFaced);
+        if (!appearances.has(name)) appearances.set(name, new Set());
+        appearances.get(name).add(matchKey);
+    });
+
+    const wins = new Map();
+    const winnerByMatch = new Map();
+    matches.forEach((playerMap, matchKey) => {
+        const entries = [...playerMap.values()];
+        if (!entries.length) return;
+        const topRuns = Math.max(...entries.map(x => x.runs));
+        let candidates = entries.filter(x => x.runs === topRuns);
+        const fewestBalls = Math.min(...candidates.map(x => x.ballsFaced));
+        candidates = candidates.filter(x => x.ballsFaced === fewestBalls);
+        const winner = candidates[Math.floor(Math.random() * candidates.length)];
+        winnerByMatch.set(matchKey, winner.name);
+        wins.set(winner.name, (wins.get(winner.name) || 0) + 1);
+    });
+
+    spkMatchWinCacheSignature = signature;
+    spkMatchWinCache = { matches, appearances, wins, winnerByMatch };
+    return spkMatchWinCache;
+}
+
+/* =========================================================
    WIN PERCENTAGE
    ========================================================= */
 
 function generateWinPercentage() {
-
-    const playersMap = {};
-
-
-    players.forEach(
-        function(player) {
-
-            const name =
-                player.name;
-
-
-            if (!playersMap[name]) {
-
-                playersMap[name] = {
-
-                    matches: 0,
-                    wins: 0,
-
-                    photo:
-                        playerPhotos[name] || ""
-
-                };
-
-            }
-
-
-            playersMap[name].matches++;
-
-        }
-    );
-
-
-    const matchGroups = {};
-
-
-    players.forEach(
-        function(player) {
-
-            if (
-                !matchGroups[player.matchNo]
-            ) {
-
-                matchGroups[player.matchNo] =
-                    [];
-
-            }
-
-
-            matchGroups[player.matchNo]
-                .push(player);
-
-        }
-    );
-
-
-    Object.values(matchGroups)
-        .forEach(function(match) {
-
-            if (!match.length) {
-                return;
-            }
-
-
-            const highestRuns =
-                Math.max.apply(
-                    null,
-                    match.map(function(player) {
-                        return num(player.runs);
-                    })
-                );
-
-
-            const winners =
-                match.filter(
-                    function(player) {
-
-                        return (
-                            num(player.runs) ===
-                            highestRuns
-                        );
-
-                    }
-                );
-
-
-            winners.forEach(
-                function(winner) {
-
-                    if (
-                        playersMap[winner.name]
-                    ) {
-
-                        playersMap[
-                            winner.name
-                        ].wins++;
-
-                    }
-
-                }
-            );
-
-        });
-
-
-    let html =
-        '<div class="win-grid">';
-
-
-    Object.keys(playersMap)
-        .forEach(function(name) {
-
-            const data =
-                playersMap[name];
-
-
-            const winPercent =
-                data.matches > 0
-                    ? (
-                        data.wins /
-                        data.matches *
-                        100
-                    ).toFixed(1)
-                    : "0.0";
-
-
-            let glowClass = "";
-
-
-            if (name === "Sanjay") {
-                glowClass =
-                    "sanjay-glow";
-            }
-            else if (name === "Karthick") {
-                glowClass =
-                    "karthick-glow";
-            }
-            else if (name === "Pranesh") {
-                glowClass =
-                    "pranesh-glow";
-            }
-
-
-            html += `
-
-                <div
-                    class="win-card ${glowClass}"
-                >
-
-                    <img src="${data.photo}">
-
-                    <h2>
-                        ${escapeHTML(name)}
-                    </h2>
-
-                    <div class="win-percent">
-                        ${winPercent}%
-                    </div>
-
-                    <p>
-                        Wins: ${data.wins}
-                    </p>
-
-                    <p>
-                        Matches:
-                        ${data.matches}
-                    </p>
-
-                </div>
-
-            `;
-
-        });
-
-
-    html +=
-        "</div>";
-
-
-    setHTML(
-        "winPercentageContainer",
-        html
-    );
-
+    const summary = getSPKMatchWinSummary();
+    const names = [...summary.appearances.keys()];
+    let html = '<div class="win-grid">';
+
+    names.forEach(function(name) {
+        const matches = summary.appearances.get(name)?.size || 0;
+        const wins = summary.wins.get(name) || 0;
+        const winPercent = matches > 0 ? (wins / matches * 100).toFixed(1) : "0.0";
+        let glowClass = name === "Sanjay" ? "sanjay-glow" : name === "Karthick" ? "karthick-glow" : name === "Pranesh" ? "pranesh-glow" : "";
+        html += `
+            <div class="win-card ${glowClass}">
+                <img src="${playerPhotos[name] || ""}" alt="${escapeHTML(name)}">
+                <h2>${escapeHTML(name)}</h2>
+                <div class="win-percent">${winPercent}%</div>
+                <p>🏆 Wins: ${wins}</p>
+                <p>🎯 Matches: ${matches}</p>
+            </div>`;
+    });
+    html += "</div>";
+    setHTML("winPercentageContainer", html);
 }
-
 
 /* =========================================================
    AWARD HISTORY
@@ -2669,16 +2569,12 @@ function generateAwardHistory() {
 
     players.forEach(function(player) {
 
-        const matchNo =
-            String(player.matchNo || "").trim();
-
+        const matchNo = String(player.matchNo || "").trim();
         if (!matchNo) return;
-
-        if (!matches[matchNo]) {
-            matches[matchNo] = [];
-        }
-
-        matches[matchNo].push(player);
+        const date = String(player.date || "").trim();
+        const matchKey = `${date}||${matchNo}`;
+        if (!matches[matchKey]) matches[matchKey] = [];
+        matches[matchKey].push(player);
 
     });
 
@@ -2708,10 +2604,10 @@ function generateAwardHistory() {
             return numB - numA;
 
         })
-        .forEach(function(matchNo) {
+        .forEach(function(matchKey) {
 
-            const matchPlayers =
-                matches[matchNo];
+            const matchPlayers = matches[matchKey];
+            const matchNo = String(matchKey).split("||").slice(1).join("||");
 
 
             if (!matchPlayers.length) {
@@ -2720,52 +2616,27 @@ function generateAwardHistory() {
 
 
             /* ================================
-               HIGHEST RUNS
+               BEST BATSMAN: RUNS, THEN FEWEST BALLS,
+               THEN RANDOM ONLY IF BOTH ARE IDENTICAL
             ================================= */
-
-            let highestRuns = 0;
-
-            matchPlayers.forEach(function(player) {
-
-                const runs =
-                    Number(player.runs) || 0;
-
-                if (runs > highestRuns) {
-                    highestRuns = runs;
-                }
-
+            const battingTotals = new Map();
+            matchPlayers.forEach(player => {
+                const name = String(player.name || "").trim();
+                if (!name) return;
+                if (!battingTotals.has(name)) battingTotals.set(name, { name, runs: 0, ballsFaced: 0 });
+                const item = battingTotals.get(name);
+                item.runs += num(player.runs);
+                item.ballsFaced += num(player.ballsFaced);
             });
-
-
-            /* ================================
-               ALL BEST BATSMEN
-            ================================= */
-
-            const bestBatsmen = [];
-
-            matchPlayers.forEach(function(player) {
-
-                const runs =
-                    Number(player.runs) || 0;
-
-                if (runs === highestRuns) {
-
-                    const name =
-                        String(
-                            player.name || ""
-                        ).trim();
-
-                    if (
-                        name &&
-                        !bestBatsmen.includes(name)
-                    ) {
-                        bestBatsmen.push(name);
-                    }
-
-                }
-
-            });
-
+            const battingRows = [...battingTotals.values()];
+            const highestRuns = battingRows.length ? Math.max(...battingRows.map(x => x.runs)) : 0;
+            let bestBatsmen = battingRows.filter(x => x.runs === highestRuns);
+            if (bestBatsmen.length) {
+                const fewestBalls = Math.min(...bestBatsmen.map(x => x.ballsFaced));
+                bestBatsmen = bestBatsmen.filter(x => x.ballsFaced === fewestBalls);
+                const selectedBatsman = bestBatsmen[Math.floor(Math.random() * bestBatsmen.length)];
+                bestBatsmen = selectedBatsman ? [selectedBatsman] : [];
+            }
 
             /* ================================
                HIGHEST WICKETS
@@ -2831,14 +2702,8 @@ function generateAwardHistory() {
 
             let batsmanDisplay = "";
 
-            bestBatsmen.forEach(function(name) {
-
-                batsmanDisplay += `
-                    <span class="award-holder">
-                        ${name}
-                    </span>
-                `;
-
+            bestBatsmen.forEach(function(batter) {
+                batsmanDisplay += `<span class="award-holder">${escapeHTML(batter.name)}</span>`;
             });
 
 
@@ -2895,6 +2760,7 @@ function generateAwardHistory() {
                                 <strong>
                                     ${highestRuns} Runs
                                 </strong>
+                                ${bestBatsmen.length ? `<small class="daily-award-match-count">Balls faced: ${bestBatsmen[0].ballsFaced}</small>` : ""}
                             </p>
 
                         </div>
@@ -3971,24 +3837,9 @@ function renderTopInBoard() {
             </article>`;
     });
 
-    // Overall match wins use the same highest-runs-per-match winner rule as the existing Win Percentage section.
-    const matches = new Map();
-    players.forEach(p => {
-        const date = String(p.date || '').trim();
-        const matchNo = String(p.matchNo || '').trim();
-        const name = String(p.name || '').trim();
-        if (!name || !matchNo) return;
-        const key = `${date}||${matchNo}`;
-        if (!matches.has(key)) matches.set(key, []);
-        matches.get(key).push(p);
-    });
-    const winsByPlayer = new Map();
-    matches.forEach(match => {
-        const topRuns = Math.max(...match.map(p => num(p.runs)));
-        if (topRuns <= 0) return;
-        const uniqueWinners = new Set(match.filter(p => num(p.runs) === topRuns).map(p => String(p.name || '').trim()));
-        uniqueWinners.forEach(name => winsByPlayer.set(name, (winsByPlayer.get(name) || 0) + 1));
-    });
+    // Use exactly the same unique-match winners and tie-breaks as Win Percentage.
+    const winSummary = getSPKMatchWinSummary();
+    const winsByPlayer = winSummary.wins;
     const mostWins = Math.max(0, ...winsByPlayer.values());
     const winLeaders = [...winsByPlayer.entries()].filter(([, wins]) => wins === mostWins);
     const winsCard = `
@@ -3998,7 +3849,7 @@ function renderTopInBoard() {
             <strong class="top-board-value">${mostWins}</strong>
             <span class="top-board-unit">match wins</span>
             <div class="top-board-winner">${winLeaders.length ? winLeaders.map(([name]) => {
-                const played = new Set(players.filter(p => String(p.name || '').trim() === name && String(p.matchNo || '').trim()).map(p => `${String(p.date || '').trim()}||${String(p.matchNo || '').trim()}`)).size;
+                const played = winSummary.appearances.get(name)?.size || 0;
                 return `${escapeHTML(name)}<small class="top-board-match-count">Matches: ${played}</small>`;
             }).join('<br>') : 'Awaiting match data'}</div>
         </article>`;
