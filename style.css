@@ -5394,35 +5394,38 @@ body.spk-is-scrolling .award-card {
   body.spk-is-scrolling *, body.spk-is-scrolling *::before, body.spk-is-scrolling *::after { animation: none !important; }
 }
 
+/* FORCE MOST MATCH WINS FULL GOLD */
+#topInBoardContainer .top-board-card:last-child,
+#topInBoardContainer .top-board-card:last-child * {
+    background-color: transparent !important;
+}
 
-/* MOST MATCH WINS - BRIGHT LUXURY GOLD */
 #topInBoardContainer .top-board-card:last-child {
-    border: 2px solid #ffd700 !important;
     background: linear-gradient(
         135deg,
-        #fff4b0 0%,
-        #ffdf45 35%,
-        #f5b800 70%,
-        #ffe98a 100%
+        #fff7c2,
+        #ffdf55,
+        #ffc400,
+        #fff0a3
     ) !important;
-    box-shadow: 0 0 25px rgba(255, 215, 0, 0.55) !important;
+    border: 2px solid #ffe066 !important;
 }
 
 #topInBoardContainer .top-board-card:last-child h3,
-#topInBoardContainer .top-board-card:last-child .top-board-winner {
-    color: #493300 !important;
+#topInBoardContainer .top-board-card:last-child .top-board-winner,
+#topInBoardContainer .top-board-card:last-child .top-board-unit {
+    color: #593d00 !important;
 }
 
 #topInBoardContainer .top-board-card:last-child .top-board-value {
     color: #ffffff !important;
-    text-shadow: 0 2px 5px rgba(100, 65, 0, 0.65) !important;
-}
-
-#topInBoardContainer .top-board-card:last-child .top-board-unit {
-    color: #493300 !important;
-    opacity: 1 !important;
+    text-shadow: 0 2px 5px #805900 !important;
 }
 
 #topInBoardContainer .top-board-card:last-child::before {
-    background: linear-gradient(90deg, #fff8cf, #ffffff, #fff0a0) !important;
+    background: #fff8d6 !important;
+}
+
+#topInBoardContainer .top-board-card:last-child::after {
+    display: none !important;
 }
