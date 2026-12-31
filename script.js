@@ -3586,6 +3586,7 @@ function logoHit() {
     clearTimeout(spkFormationTimer);
 
     stage.replaceChildren();
+    stage.classList.add("active");
     oldBall.style.display = "none";
 
     if (logoArea) logoArea.classList.add("logo-hit");
@@ -3747,6 +3748,7 @@ function logoHit() {
         window.setTimeout(function () {
 
             stage.replaceChildren();
+            stage.classList.add("active");
 
             if (logoArea) {
                 logoArea.classList.remove("logo-hit");
