@@ -937,11 +937,10 @@ function generatePlayerCards() {
                     class="player-card"
                     onclick="openPlayer('${escapeHTML(player.name)}')"
                     onmouseenter="preloadPlayerProfileVideo('${escapeHTML(player.name)}')"
-                    onpointerdown="preloadPlayerProfileVideo('${escapeHTML(player.name)}')"
                     onfocus="preloadPlayerProfileVideo('${escapeHTML(player.name)}')"
                 >
 
-                    <img src="${player.photo}">
+                    <img src="${player.photo}" loading="lazy" decoding="async">
 
                     <h3>
                         ${escapeHTML(player.name)}
@@ -970,22 +969,20 @@ function openMVPProfile() {
     openPlayer(mvpName, true);
 }
 
-const spkProfileVideoPreloads = new Map();
 function getSPKProfileVideoSource(playerName, isMVP = false) {
     const key = String(playerName || "").trim().toLowerCase();
     const sources = { karthick: "videos/karthick.mp4", pranesh: "videos/pranesh.mp4", sanjay: "videos/sanjay.mp4", saanjay: "videos/sanjay.mp4" };
     return isMVP ? "videos/mvp.mp4" : sources[key];
 }
+// Warm the exact video element used by the profile. This avoids downloading and
+// decoding the same MP4 twice in separate video elements when the profile opens.
 function preloadPlayerProfileVideo(playerName, isMVP = false) {
     const source = getSPKProfileVideoSource(playerName, isMVP);
-    if (!source || spkProfileVideoPreloads.has(source)) return;
-    const preload = document.createElement("video");
-    preload.preload = "auto";
-    preload.muted = true;
-    preload.playsInline = true;
-    preload.src = source;
-    preload.load();
-    spkProfileVideoPreloads.set(source, preload);
+    const video = document.getElementById("playerProfileBackgroundVideo");
+    if (!source || !video || (video.src && video.src.endsWith(source))) return;
+    video.preload = "auto";
+    video.src = source;
+    video.load();
 }
 
 function startPlayerProfileVideo(playerName, isMVP = false) {
@@ -2115,7 +2112,7 @@ function comparePlayers() {
                 <div class="h2h-vs-badge" aria-hidden="true">VS</div>
                 <div class="compare-player">
 
-                    <img src="${a.photo}">
+                    <img src="${a.photo}" loading="lazy" decoding="async">
 
                     <h2>
                         ${escapeHTML(player1)}
@@ -2150,7 +2147,7 @@ function comparePlayers() {
 
                 <div class="compare-player">
 
-                    <img src="${b.photo}">
+                    <img src="${b.photo}" loading="lazy" decoding="async">
 
                     <h2>
                         ${escapeHTML(player2)}
@@ -2545,7 +2542,7 @@ function generateWinPercentage() {
         let glowClass = name === "Sanjay" ? "sanjay-glow" : name === "Karthick" ? "karthick-glow" : name === "Pranesh" ? "pranesh-glow" : "";
         html += `
             <div class="win-card ${glowClass}">
-                <img src="${playerPhotos[name] || ""}" alt="${escapeHTML(name)}">
+                <img src="${playerPhotos[name] || ""}" alt="${escapeHTML(name)}" loading="lazy" decoding="async">
                 <h2>${escapeHTML(name)}</h2>
                 <div class="win-percent">${winPercent}%</div>
                 <p>🏆 Wins: ${wins}</p>
@@ -2927,7 +2924,7 @@ function showBestBatsmanHistory() {
 
         html += `
 
-            <div class="daily-award-card">
+            <div class="daily-award-card daily-batting-card">
 
                 <div class="daily-award-date">
                     📅 ${escapeHTML(date)}
@@ -2957,6 +2954,8 @@ function showBestBatsmanHistory() {
                         src="${escapeHTML(photo)}"
                         class="daily-award-photo"
                         alt="${escapeHTML(name)}"
+                        loading="lazy"
+                        decoding="async"
                     >
 
                     <div class="daily-winner-name">
@@ -3123,7 +3122,7 @@ function showBestBowlerHistory() {
 
         html += `
 
-            <div class="daily-award-card">
+            <div class="daily-award-card daily-bowling-card">
 
                 <div class="daily-award-date">
                     📅 ${escapeHTML(date)}
@@ -3153,6 +3152,8 @@ function showBestBowlerHistory() {
                         src="${escapeHTML(photo)}"
                         class="daily-award-photo"
                         alt="${escapeHTML(name)}"
+                        loading="lazy"
+                        decoding="async"
                     >
 
                     <div class="daily-winner-name">
@@ -4085,7 +4086,7 @@ function setupTopBoardFireworks() {
             if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const layer = document.createElement('div');
             layer.className = 'top-board-sparkles';
-            for (let i = 0; i < 28; i++) {
+            for (let i = 0; i < 12; i++) {
                 const spark = document.createElement('i');
                 spark.style.left = `${(i * 37 + 11) % 100}%`;
                 spark.style.animationDelay = `${(i % 6) * 0.16}s`;
@@ -4093,7 +4094,7 @@ function setupTopBoardFireworks() {
                 layer.appendChild(spark);
             }
             section.appendChild(layer);
-            window.setTimeout(() => layer.remove(), 2600);
+            window.setTimeout(() => layer.remove(), 1800);
             observer.disconnect();
         });
     }, { threshold: 0.25 });
@@ -4116,6 +4117,25 @@ setupTopBoardFireworks();
     sections.forEach(section => observer.observe(section));
 })();
 
+
+/* Pause expensive decorative paint during active scrolling, then restore it. */
+(function setupScrollPerformanceMode() {
+    let endScrollTimer = 0;
+    let framePending = false;
+    window.addEventListener("scroll", function() {
+        if (!framePending) {
+            framePending = true;
+            window.requestAnimationFrame(function() {
+                document.body.classList.add("spk-is-scrolling");
+                framePending = false;
+            });
+        }
+        window.clearTimeout(endScrollTimer);
+        endScrollTimer = window.setTimeout(function() {
+            document.body.classList.remove("spk-is-scrolling");
+        }, 150);
+    }, { passive: true });
+})();
 
 /* =========================================================
    START WEBSITE
