@@ -986,6 +986,7 @@ function preloadPlayerProfileVideo(playerName, isMVP = false) {
 }
 
 function startPlayerProfileVideo(playerName, isMVP = false) {
+    setupPlayerProfileVideoVisibilityGuard();
     const video = document.getElementById("playerProfileBackgroundVideo");
     if (!video) return;
 
@@ -1032,6 +1033,73 @@ function stopPlayerProfileVideo() {
     // data/cache. Removing src here forced a full network fetch on every reopen.
     try { video.currentTime = 0; } catch (error) {}
 }
+
+/* Stop profile video whenever its visual profile is no longer on screen. */
+function isPlayerProfileVideoVisible(video) {
+    if (!video || !video.isConnected || document.hidden) return false;
+    const modal = document.getElementById("playerModal");
+    if (modal) {
+        const modalStyle = window.getComputedStyle(modal);
+        if (modalStyle.display === "none" || modalStyle.visibility === "hidden" ||
+            Number(modalStyle.opacity) === 0) return false;
+    }
+    const style = window.getComputedStyle(video);
+    if (style.display === "none" || style.visibility === "hidden" ||
+        Number(style.opacity) === 0) return false;
+    const rect = video.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 &&
+        rect.bottom > 0 && rect.right > 0 &&
+        rect.top < window.innerHeight && rect.left < window.innerWidth;
+}
+
+function setupPlayerProfileVideoVisibilityGuard() {
+    const video = document.getElementById("playerProfileBackgroundVideo");
+    if (!video || video.dataset.visibilityGuardReady === "true") return;
+    video.dataset.visibilityGuardReady = "true";
+
+    const stopIfHidden = function() {
+        if (!isPlayerProfileVideoVisible(video)) video.pause();
+    };
+
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (!entry.isIntersecting || entry.intersectionRatio < 0.05) {
+                    video.pause();
+                }
+            });
+        }, { threshold: [0, 0.05, 0.25] });
+        observer.observe(video);
+    }
+
+    document.addEventListener("visibilitychange", stopIfHidden);
+    window.addEventListener("pagehide", function() { video.pause(); });
+    window.addEventListener("blur", stopIfHidden);
+    document.addEventListener("pointerdown", function(event) {
+        const modal = document.getElementById("playerModal");
+        if (!modal) {
+            video.pause();
+            return;
+        }
+        const modalStyle = window.getComputedStyle(modal);
+        const modalOpen = modalStyle.display !== "none" &&
+            modalStyle.visibility !== "hidden" && Number(modalStyle.opacity) !== 0;
+        if (!modalOpen || !modal.contains(event.target)) video.pause();
+    }, true);
+    window.addEventListener("scroll", stopIfHidden, { passive: true });
+    window.addEventListener("resize", stopIfHidden, { passive: true });
+
+    const modal = document.getElementById("playerModal");
+    if (modal && "MutationObserver" in window) {
+        const modalObserver = new MutationObserver(stopIfHidden);
+        modalObserver.observe(modal, {
+            attributes: true,
+            attributeFilter: ["style", "class", "hidden"]
+        });
+    }
+}
+
+document.addEventListener("DOMContentLoaded", setupPlayerProfileVideoVisibilityGuard);
 
 function stopAllProfileSongs() {
     ["songKarthick", "songSanjay", "songPranesh", "songMVP"].forEach(function(id) {
@@ -2481,7 +2549,7 @@ function generateHallOfFame() {
    SHARED MATCH WINNER CALCULATION
    One unique match = date + match number. Aggregate duplicate rows
    per player, then highest runs; fewer balls faced breaks a tie;
-   exact ties are decided randomly once and shared by both boards.
+   exact ties use a stable alphabetical fallback so refreshes cannot change counts.
    ========================================================= */
 let spkMatchWinCacheSignature = "";
 let spkMatchWinCache = null;
@@ -2516,7 +2584,10 @@ function getSPKMatchWinSummary() {
         let candidates = entries.filter(x => x.runs === topRuns);
         const fewestBalls = Math.min(...candidates.map(x => x.ballsFaced));
         candidates = candidates.filter(x => x.ballsFaced === fewestBalls);
-        const winner = candidates[Math.floor(Math.random() * candidates.length)];
+        // Match-win statistics must never change on refresh.
+        // Exact score ties use a stable alphabetical fallback; award rotation is separate.
+        candidates.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+        const winner = candidates[0];
         winnerByMatch.set(matchKey, winner.name);
         wins.set(winner.name, (wins.get(winner.name) || 0) + 1);
     });
@@ -2551,6 +2622,64 @@ function generateWinPercentage() {
     });
     html += "</div>";
     setHTML("winPercentageContainer", html);
+}
+
+/* =========================================================
+   PERSISTENT ROTATING TIE-BREAKER FOR BEST BATSMAN AWARDS
+   - Runs first, fewer balls second.
+   - Exact ties rotate through alphabetical player order.
+   - Saved locally so refreshes do not change an existing winner.
+   ========================================================= */
+const SPK_BATSMAN_TIE_STORAGE_KEY = "spk_batsman_tie_rotation_v1";
+
+function getSPKBatsmanTieState() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(SPK_BATSMAN_TIE_STORAGE_KEY) || "{}");
+        return {
+            winners: saved.winners && typeof saved.winners === "object" ? saved.winners : {},
+            lastWinner: String(saved.lastWinner || "")
+        };
+    } catch (error) {
+        return { winners: {}, lastWinner: "" };
+    }
+}
+
+function chooseRotatingBatsmanTieWinner(candidates, eventKey) {
+    const eligible = (candidates || [])
+        .map(item => typeof item === "string" ? item.trim() : String(item.name || "").trim())
+        .filter(Boolean);
+    const uniqueEligible = [...new Set(eligible)].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    if (!uniqueEligible.length) return null;
+    if (uniqueEligible.length === 1) return uniqueEligible[0];
+
+    const state = getSPKBatsmanTieState();
+    const savedWinner = state.winners[eventKey];
+    if (savedWinner && uniqueEligible.includes(savedWinner)) return savedWinner;
+
+    const allNames = [...new Set(players.map(p => String(p.name || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+
+    let selected = uniqueEligible[0];
+    if (state.lastWinner && allNames.length) {
+        const lastIndex = allNames.findIndex(name => name.toLowerCase() === state.lastWinner.toLowerCase());
+        for (let step = 1; step <= allNames.length; step++) {
+            const nextName = allNames[(Math.max(lastIndex, -1) + step) % allNames.length];
+            const eligibleName = uniqueEligible.find(name => name.toLowerCase() === nextName.toLowerCase());
+            if (eligibleName) {
+                selected = eligibleName;
+                break;
+            }
+        }
+    }
+
+    state.winners[eventKey] = selected;
+    state.lastWinner = selected;
+    try {
+        localStorage.setItem(SPK_BATSMAN_TIE_STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+        console.warn("Could not save the SPK tie-breaker rotation:", error);
+    }
+    return selected;
 }
 
 /* =========================================================
@@ -2631,8 +2760,11 @@ function generateAwardHistory() {
             if (bestBatsmen.length) {
                 const fewestBalls = Math.min(...bestBatsmen.map(x => x.ballsFaced));
                 bestBatsmen = bestBatsmen.filter(x => x.ballsFaced === fewestBalls);
-                const selectedBatsman = bestBatsmen[Math.floor(Math.random() * bestBatsmen.length)];
-                bestBatsmen = selectedBatsman ? [selectedBatsman] : [];
+                const selectedName = chooseRotatingBatsmanTieWinner(
+                    bestBatsmen,
+                    `match-award:${matchKey}`
+                );
+                bestBatsmen = bestBatsmen.filter(batter => batter.name === selectedName).slice(0, 1);
             }
 
             /* ================================
@@ -2861,10 +2993,11 @@ function showBestBatsmanHistory() {
 
 
         if (!dailyData[date][name]) {
-            dailyData[date][name] = { runs: 0, matches: new Set() };
+            dailyData[date][name] = { runs: 0, ballsFaced: 0, matches: new Set() };
         }
 
         dailyData[date][name].runs += Number(player.runs) || 0;
+        dailyData[date][name].ballsFaced += Number(player.ballsFaced) || 0;
         dailyData[date][name].matches.add(String(player.matchNo || date).trim());
 
     });
@@ -2914,12 +3047,17 @@ function showBestBatsmanHistory() {
             );
 
 
-        const winners =
-            dayPlayers.filter(function(item) {
-
-                return item[1].runs === highestRuns;
-
-            });
+        let tiedBatsmen = dayPlayers.filter(function(item) {
+            return item[1].runs === highestRuns;
+        });
+        if (tiedBatsmen.length) {
+            const fewestBalls = Math.min(...tiedBatsmen.map(item => item[1].ballsFaced));
+            tiedBatsmen = tiedBatsmen.filter(item => item[1].ballsFaced === fewestBalls);
+        }
+        const selectedDailyWinner = tiedBatsmen.length > 1
+            ? chooseRotatingBatsmanTieWinner(tiedBatsmen.map(item => item[0]), `daily-award:${date}`)
+            : (tiedBatsmen[0] ? tiedBatsmen[0][0] : "");
+        const winners = tiedBatsmen.filter(item => item[0] === selectedDailyWinner);
 
 
         html += `
