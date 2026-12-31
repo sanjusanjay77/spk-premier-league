@@ -5322,3 +5322,74 @@ html { scroll-behavior: smooth; }
 .head-to-head-section .compare-select button { border:1px solid rgba(255,226,157,.65); border-radius:999px; padding:12px 24px; color:#21182b; background:linear-gradient(120deg,#ffe08b,#b99aff); font-weight:900; letter-spacing:.3px; box-shadow:0 7px 18px rgba(157,121,255,.25); transition:transform .2s ease,box-shadow .2s ease; }
 .head-to-head-section .compare-select button:hover { transform:translateY(-2px); box-shadow:0 11px 24px rgba(157,121,255,.36); }
 @media (max-width:600px) { .head-to-head-section .compare-select { gap:9px; } .head-to-head-section .compare-select select { min-width:100%; } }
+
+
+/* =========================================================
+   SPK PERFORMANCE PASS — lighter paint while scrolling
+   ========================================================= */
+html, body { scroll-behavior: auto !important; }
+body.spk-is-scrolling *,
+body.spk-is-scrolling *::before,
+body.spk-is-scrolling *::after {
+  animation-play-state: paused !important;
+  transition-duration: 0s !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.spk-is-scrolling [style*="backdrop-filter"],
+body.spk-is-scrolling .award-glow,
+body.spk-is-scrolling .top-board-sparkles,
+body.spk-is-scrolling .hof-icon {
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.spk-is-scrolling .dashboard .stat-card,
+body.spk-is-scrolling .record-card,
+body.spk-is-scrolling .hof-card,
+body.spk-is-scrolling .cap-card,
+body.spk-is-scrolling .top-board-card,
+body.spk-is-scrolling .consistency-player,
+body.spk-is-scrolling .daily-award-card,
+body.spk-is-scrolling .award-card {
+  box-shadow: 0 5px 12px rgba(0,0,0,.14) !important;
+}
+/* Avoid costly large blur layers on the award buttons; keep the glow as a soft tint. */
+.awards-grid .award-glow { filter: none !important; opacity: .22; }
+.awards-grid .batting-award {
+  color: #2b1600 !important;
+  border: 2px solid #ffad45 !important;
+  background: linear-gradient(140deg,#ff8a1f 0%,#ffb12e 52%,#ffd36a 100%) !important;
+  box-shadow: 0 10px 24px rgba(255,145,35,.20) !important;
+}
+.awards-grid .bowling-award {
+  color: #fff !important;
+  border: 2px solid #bd91ff !important;
+  background: linear-gradient(140deg,#452078 0%,#7139b9 52%,#a879ed 100%) !important;
+  box-shadow: 0 10px 24px rgba(143,91,224,.22) !important;
+}
+.awards-grid .batting-award h3,
+.awards-grid .batting-award .award-label,
+.awards-grid .batting-award .award-action { color: #2b1600 !important; }
+.awards-grid .bowling-award h3,
+.awards-grid .bowling-award .award-label,
+.awards-grid .bowling-award .award-action { color: #fff !important; }
+.daily-award-card.daily-batting-card {
+  border: 1.5px solid rgba(255,160,55,.62) !important;
+  background: linear-gradient(145deg,rgba(255,145,35,.12),rgba(24,18,28,.68)) !important;
+}
+.daily-batting-card .daily-award-title { color: #ffb45f !important; }
+.daily-batting-card::before { background: linear-gradient(90deg,#ff7a18,#ffc15a) !important; }
+.daily-award-card.daily-bowling-card {
+  border: 1.5px solid rgba(174,121,255,.66) !important;
+  background: linear-gradient(145deg,rgba(126,68,205,.15),rgba(18,15,34,.72)) !important;
+}
+.daily-bowling-card .daily-award-title { color: #c8a4ff !important; }
+.daily-bowling-card::before { background: linear-gradient(90deg,#7139b9,#c49aff) !important; }
+@media (hover:hover) and (pointer:fine) {
+  .awards-grid .batting-award:hover { box-shadow: 0 14px 28px rgba(255,145,35,.25) !important; }
+  .awards-grid .bowling-award:hover { box-shadow: 0 14px 28px rgba(143,91,224,.27) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.spk-is-scrolling *, body.spk-is-scrolling *::before, body.spk-is-scrolling *::after { animation: none !important; }
+}
