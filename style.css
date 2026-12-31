@@ -1925,13 +1925,10 @@ box-shadow:
 
 
 #logoArea{
-
 position:relative;
-
 display:inline-block;
-
 cursor:pointer;
-
+overflow:hidden;
 }
 
 
@@ -2089,51 +2086,24 @@ backdrop-filter:blur(8px);
 
 display:block !important;
 
-animation:ballFly 3s ease-out forwards;
+animation:ballFly .9s ease-out forwards;
 
 }
 
 @keyframes ballFly{
-
 0%{
-
-transform:
-translate(0,0)
-rotate(0deg);
-
-opacity:1;
-
+    transform:translate(0,0) rotate(0deg) scale(1);
+    opacity:1;
 }
-
-25%{
-
-transform:
-translate(80px,-40px)
-rotate(180deg);
-
+45%{
+    transform:translate(24px,-16px) rotate(180deg) scale(.9);
+    opacity:1;
 }
-
-60%{
-
-transform:
-translate(180px,-120px)
-rotate(540deg);
-
-}
-
 100%{
-
-transform:
-translate(350px,-250px)
-rotate(1080deg)
-scale(.7);
-
-opacity:0;
-
+    transform:translate(8px,4px) rotate(360deg) scale(.65);
+    opacity:0;
 }
-
 }
-
 
 
 .leaderboard{
