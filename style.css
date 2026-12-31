@@ -5411,3 +5411,83 @@ body.spk-is-scrolling .award-card {
     color: #ffdf32 !important;
     text-shadow: 0 0 14px rgba(255, 215, 0, .8) !important;
 }
+
+
+
+/* MOST MATCH WINS — VISIBLE STAT NUMBER */
+.top-in-board-section .top-board-card.top-board-overall-wins .top-board-value {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    text-shadow:
+        0 1px 3px rgba(0, 0, 0, .65),
+        0 0 8px rgba(255, 255, 255, .25) !important;
+}
+
+
+
+
+
+/* TOURNAMENT RECORDS — DIFFERENT ACCENT COLOURS */
+.record-card.runs {
+    border-left: 6px solid #ff9800 !important;
+}
+.record-card.runs h3,
+.record-card.runs p {
+    color: #ffb74d !important;
+}
+
+.record-card.fours {
+    border-left: 6px solid #00e5ff !important;
+}
+.record-card.fours h3,
+.record-card.fours p {
+    color: #00e5ff !important;
+}
+
+.record-card.sixes {
+    border-left: 6px solid #e040fb !important;
+}
+.record-card.sixes h3,
+.record-card.sixes p {
+    color: #ea80fc !important;
+}
+
+.record-card.wickets {
+    border-left: 6px solid #448aff !important;
+}
+.record-card.wickets h3,
+.record-card.wickets p {
+    color: #82b1ff !important;
+}
+
+.record-card.economy {
+    border-left: 6px solid #00e676 !important;
+}
+.record-card.economy h3,
+.record-card.economy p {
+    color: #69f0ae !important;
+}
+
+.record-card.sr {
+    border-left: 6px solid #ff5252 !important;
+}
+.record-card.sr h3,
+.record-card.sr p {
+    color: #ff8a80 !important;
+}
+
+.record-card.given {
+    border-left: 6px solid #ffd740 !important;
+}
+.record-card.given h3,
+.record-card.given p {
+    color: #ffe57f !important;
+}
+
+.record-card.ducks {
+    border-left: 6px solid #b0bec5 !important;
+}
+.record-card.ducks h3,
+.record-card.ducks p {
+    color: #cfd8dc !important;
+}
