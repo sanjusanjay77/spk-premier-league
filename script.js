@@ -3559,76 +3559,46 @@ function showFireworks(color) {
    LOGO HIT ANIMATION
    ========================================================= */
 
+let logoHitRefreshTimer = null;
+let logoHitInProgress = false;
+
 function logoHit() {
+    const ball = document.getElementById("ball");
+    const sound = document.getElementById("hitSound");
+    const logoArea = document.getElementById("logoArea");
 
-    const ball =
-        document.getElementById(
-            "ball"
-        );
+    if (!ball || logoHitInProgress) return;
+    logoHitInProgress = true;
 
+    if (logoArea) logoArea.classList.add("logo-hit");
 
-    const sound =
-        document.getElementById(
-            "hitSound"
-        );
-
-
-    if (!ball) {
-        return;
-    }
-
-
-    ball.classList.remove(
-        "ballFly"
-    );
-
-
+    ball.classList.remove("ballFly");
+    ball.style.display = "block";
+    ball.style.left = "55%";
+    ball.style.top = "50%";
     void ball.offsetWidth;
 
-
     if (sound) {
-
-        sound.currentTime = 0;
-
-
-        const promise =
-            sound.play();
-
-
-        if (
-            promise &&
-            typeof promise.catch ===
-            "function"
-        ) {
-
-            promise.catch(
-                function() {}
-            );
-
-        }
-
+        try {
+            sound.pause();
+            sound.currentTime = 0;
+            const playPromise = sound.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+                playPromise.catch(function () {});
+            }
+        } catch (error) {}
     }
 
+    ball.classList.add("ballFly");
 
-    ball.style.display =
-        "block";
+    window.setTimeout(function () {
+        ball.style.display = "none";
+        if (logoArea) logoArea.classList.remove("logo-hit");
+    }, 950);
 
-
-    ball.classList.add(
-        "ballFly"
-    );
-
-
-    setTimeout(
-        function() {
-
-            ball.style.display =
-                "none";
-
-        },
-        3000
-    );
-
+    logoHitRefreshTimer = window.setTimeout(function () {
+        window.location.reload();
+    }, 1200);
 }
 
 
