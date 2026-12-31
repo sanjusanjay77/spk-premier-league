@@ -1,0 +1,17 @@
+SPK PREMIER LEAGUE — ADD YOUR SEPARATE MVP VIDEO
+
+1. Put your own MVP video file in this same videos folder.
+2. Rename the video file exactly to: mvp.mp4
+3. The final path must be: videos/mvp.mp4
+4. Keep these existing files unchanged:
+   - karthick.mp4
+   - pranesh.mp4
+   - sanjay.mp4
+
+Behaviour:
+- Clicking a normal player profile plays that player's existing video.
+- Clicking the MVP card plays videos/mvp.mp4 (a separate MVP video).
+- Closing the profile stops the video.
+
+Use MP4 (H.264 video is recommended) for best browser compatibility.
+Do not rename the file to mvp.mp4.mp4.
