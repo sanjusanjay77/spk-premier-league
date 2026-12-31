@@ -5552,36 +5552,26 @@ body.spk-is-scrolling .award-card {
 
 
 
-/* Smooth SPK cricket-ball formation */
+
 #spkBallStage {
     width: min(340px, 90vw);
     height: 125px;
     position: relative;
-    margin: 12px auto 0;
+    margin: 12px auto;
     overflow: visible;
     pointer-events: none;
-    contain: layout paint;
-}
-
-.spk-tagline {
-    text-align: center;
-    margin: 8px 0 22px;
-    font-size: 1.1rem;
-    color: #cfd8dc;
+    contain: layout;
 }
 
 .spk-ball {
     position: absolute;
-    left: 50%;
-    top: 50%;
     width: 11px;
     height: 11px;
     border-radius: 50%;
-    background-image: var(--cricket-ball-image);
     background-size: cover;
     background-position: center;
     opacity: 0;
-    transform: translate3d(0,0,0);
     will-change: transform, opacity;
     pointer-events: none;
 }
+
