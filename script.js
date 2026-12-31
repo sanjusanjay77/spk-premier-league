@@ -967,6 +967,48 @@ function openMVPProfile() {
     openPlayer(mvpName, true);
 }
 
+function startPlayerProfileVideo(playerName, isMVP = false) {
+    const video = document.getElementById("playerProfileBackgroundVideo");
+    if (!video) return;
+
+    const normalizedName = String(playerName || "").trim().toLowerCase();
+    const videoFiles = {
+        "karthick": "videos/karthick.mp4",
+        "pranesh": "videos/pranesh.mp4",
+        "sanjay": "videos/sanjay.mp4",
+        "saanjay": "videos/sanjay.mp4"
+    };
+    // MVP card uses its own separate video; player profiles keep their individual videos.
+    const source = isMVP ? "videos/mvp.mp4" : videoFiles[normalizedName];
+
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+
+    if (!source) return;
+    video.src = source;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.currentTime = 0;
+
+    const playResult = video.play();
+    if (playResult && typeof playResult.catch === "function") {
+        playResult.catch(function(error) {
+            console.warn("Profile background video playback was blocked:", error);
+        });
+    }
+}
+
+function stopPlayerProfileVideo() {
+    const video = document.getElementById("playerProfileBackgroundVideo");
+    if (!video) return;
+    video.pause();
+    try { video.currentTime = 0; } catch (error) {}
+    video.removeAttribute("src");
+    video.load();
+}
+
 function stopAllProfileSongs() {
     ["songKarthick", "songSanjay", "songPranesh", "songMVP"].forEach(function(id) {
         const audio = document.getElementById(id);
@@ -1334,8 +1376,9 @@ function openPlayer(name, isMVP = false) {
        SHOW MODAL
        ========================================= */
 
-    // Play the existing profile song whenever any player dialog opens.
-    playPlayerProfileSong(name, isMVP);
+    // Play the selected player's video, or the separate MVP video when opened from the MVP card.
+    stopAllProfileSongs();
+    startPlayerProfileVideo(name, isMVP);
 
     const modal =
         document.getElementById("playerModal");
@@ -3345,8 +3388,17 @@ function closeModal() {
     }
 
     stopAllProfileSongs();
+    stopPlayerProfileVideo();
 
 }
+
+// Escape also closes the profile and stops its background video.
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        const modal = document.getElementById("playerModal");
+        if (modal && modal.style.display !== "none") closeModal();
+    }
+});
 
 
 /* =========================================================
