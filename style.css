@@ -4562,7 +4562,10 @@ html {
 .dashboard .stat-card::after { content: ""; position: absolute; inset: -70% auto auto -35%; width: 70%; height: 220%; background: linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent); transform: rotate(25deg) translateX(-160%); transition: transform .7s ease; z-index: -1; }
 .dashboard .stat-card:hover { transform: translateY(-6px) scale(1.025); box-shadow: 0 16px 36px rgba(0,0,0,.28), 0 0 22px rgba(255,215,0,.12); }
 .dashboard .stat-card:hover::after { transform: rotate(25deg) translateX(260%); }
-.dashboard .stat-card.orange { border-color: rgba(255,151,64,.55); background: linear-gradient(145deg,rgba(255,130,40,.22),rgba(255,255,255,.045)); }
+.dashboard .stat-card.orange {
+  border-color: rgba(247,69,87,.55);
+  background: linear-gradient(145deg,rgba(247,69,87,.22),rgba(255,255,255,.045));
+}
 .dashboard .stat-card.teal { border-color: rgba(35,220,196,.5); background: linear-gradient(145deg,rgba(35,220,196,.18),rgba(255,255,255,.045)); }
 .records-grid .record-card { position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.16); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
 .records-grid .record-card:hover { transform: translateY(-7px); border-color: rgba(255,215,0,.72); box-shadow: 0 16px 34px rgba(0,0,0,.3), 0 0 20px rgba(255,215,0,.13); }
@@ -4892,14 +4895,20 @@ html {
 .cap-section .cap-card.purple-card:hover { box-shadow: 0 18px 38px rgba(0,0,0,.32),0 0 25px rgba(174,121,255,.2); }
 
 /* Different border colours for record groups and player/stat tiles. */
-.records-grid .record-card.runs { border-color: rgba(255,190,77,.62); }
+.records-grid .record-card.runs {
+    border-color: rgba(252,83,103,.62);
+}
 .records-grid .record-card.wickets { border-color: rgba(83,165,255,.62); }
 .records-grid .record-card.catches-record { border-color: rgba(76,220,185,.62); }
 .records-grid .record-card.sixes { border-color: rgba(255,112,112,.62); }
 .records-grid .record-card.economy { border-color: rgba(126,220,139,.62); }
-.records-grid .record-card.sr { border-color: rgba(185,139,255,.62); }
+.records-grid .record-card.sr {
+    border-color: rgba(227,212,79,.62);
+}
 .records-grid .record-card.fours { border-color: rgba(255,151,76,.62); }
-.records-grid .record-card.ducks { border-color: rgba(130,190,255,.62); }
+.records-grid .record-card.ducks {
+    border-color: rgba(12,242,200,.62);
+}
 
 .hof-card:nth-child(1) { border-color: rgba(255,190,77,.55); }
 .hof-card:nth-child(2) { border-color: rgba(83,165,255,.55); }
@@ -5476,8 +5485,8 @@ body.spk-is-scrolling .award-card {
 /* Hall of Fame — Highest Score: recolour its existing accent strip,
    border and text without changing the card's shape or glass background. */
 .hall-of-fame .hof-grid > .hof-card:first-child {
-    border-color: rgba(255,122,171,.62) !important;
-    box-shadow: 0 12px 28px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.1), 0 0 18px rgba(255,122,171,.10) !important;
+    border-color: rgba(44,242,54,.62) !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.1), 0 0 18px rgba(44,242,54,.10) !important;
 }
 .hall-of-fame .hof-grid > .hof-card:first-child::before {
     background: linear-gradient(90deg, #ff7aab, #ffb4ce, #ff7aab) !important;
