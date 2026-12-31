@@ -5394,28 +5394,31 @@ body.spk-is-scrolling .award-card {
   body.spk-is-scrolling *, body.spk-is-scrolling *::before, body.spk-is-scrolling *::after { animation: none !important; }
 }
 
-/* FORCE GOLD BOX - MOST MATCH WINS */
-#topInBoardContainer .top-board-card:last-child {
-    background: rgba(10, 20, 40, 0.92) !important;
-    background-image: linear-gradient(
+/* MOST MATCH WINS - GOLD GLASS BOX */
+#topInBoardContainer .top-board-card.top-board-overall-wins {
+    background: linear-gradient(
         145deg,
-        rgba(255, 215, 0, 0.20) 0%,
-        rgba(255, 215, 0, 0.07) 45%,
-        rgba(10, 20, 40, 0.92) 100%
+        rgba(255, 215, 0, 0.22),
+        rgba(30, 25, 13, 0.72)
     ) !important;
 
-    border: 2px solid #d4af37 !important;
+    border: 2px solid #e9bd4f !important;
+
     box-shadow:
-        0 12px 28px rgba(0, 0, 0, 0.25),
-        0 0 18px rgba(255, 215, 0, 0.22) !important;
+        inset 0 0 0 1px rgba(255, 215, 0, 0.12),
+        0 10px 25px rgba(0, 0, 0, 0.22),
+        0 0 20px rgba(255, 215, 0, 0.18) !important;
 }
 
-/* GOLD TOP STRIP */
-#topInBoardContainer .top-board-card:last-child::before {
+#topInBoardContainer .top-board-card.top-board-overall-wins::before {
     background: linear-gradient(
         90deg,
         #b8860b,
         #ffd700,
         #fff1a8
     ) !important;
+}
+
+#topInBoardContainer .top-board-card.top-board-overall-wins .top-board-value {
+    color: #ffd700 !important;
 }
