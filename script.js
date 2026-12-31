@@ -979,12 +979,12 @@ function startPlayerProfileVideo(playerName, isMVP = false) {
         "saanjay": "videos/sanjay.mp4"
     };
     const source = isMVP ? "videos/mvp.mp4" : videoFiles[normalizedName];
+    if (!source) return;
 
-    // Start with sound directly from the player's click/tap. Native controls stay hidden.
-    // Browsers may still enforce their own autoplay-with-sound policy.
+    // Keep sound enabled. This function is called synchronously from the profile/MVP click.
+    // Do not call load() before play(): on some mobile browsers it can interrupt the
+    // click's user-activation window and cause audible playback to be rejected.
     video.pause();
-    video.removeAttribute("src");
-    video.load();
     video.controls = false;
     video.removeAttribute("controls");
     video.removeAttribute("muted");
@@ -992,6 +992,7 @@ function startPlayerProfileVideo(playerName, isMVP = false) {
     video.muted = false;
     video.volume = 1;
     video.autoplay = true;
+    video.preload = "auto";
     video.loop = true;
     video.playsInline = true;
     video.setAttribute("playsinline", "");
@@ -999,15 +1000,15 @@ function startPlayerProfileVideo(playerName, isMVP = false) {
     video.setAttribute("disablepictureinpicture", "");
     video.setAttribute("controlslist", "nodownload noplaybackrate nofullscreen");
 
-    if (!source) return;
-    video.src = source;
-    video.load();
+    // Assign the new source and immediately request playback with sound from the tap.
+    if (!video.src || !video.src.endsWith(source)) {
+        video.src = source;
+    }
+    try { video.currentTime = 0; } catch (error) {}
     const playResult = video.play();
     if (playResult && typeof playResult.catch === "function") {
         playResult.catch(function(error) {
-            // Sound autoplay may be restricted by mobile browser settings. Playback is
-            // attempted immediately in the profile's click/tap handler.
-            console.warn("Profile video playback was blocked by the browser:", error);
+            console.warn("The browser blocked profile video playback with sound:", error);
         });
     }
 }
@@ -1016,9 +1017,9 @@ function stopPlayerProfileVideo() {
     const video = document.getElementById("playerProfileBackgroundVideo");
     if (!video) return;
     video.pause();
+    // Keep the selected source attached so the browser can retain its buffered
+    // data/cache. Removing src here forced a full network fetch on every reopen.
     try { video.currentTime = 0; } catch (error) {}
-    video.removeAttribute("src");
-    video.load();
 }
 
 function stopAllProfileSongs() {
@@ -1337,69 +1338,21 @@ function openPlayer(name, isMVP = false) {
 
     /* =========================================
        ORANGE / PURPLE CAP EFFECT
+       Fireworks removed: cap holders no longer trigger repeated effects.
        ========================================= */
-
-    const orangeCapElement =
-        document.getElementById("orangeCapName");
-
-    const purpleCapElement =
-        document.getElementById("purpleCapName");
-
-    const orangeCap =
-        orangeCapElement
-            ? orangeCapElement.textContent.trim()
-            : "";
-
-    const purpleCap =
-        purpleCapElement
-            ? purpleCapElement.textContent.trim()
-            : "";
-
-
-    if (
-        orangeCap
-            .split("&")
-            .map(function(x) {
-                return x.trim();
-            })
-            .includes(name)
-    ) {
-
-        showFireworks("#ff9800");
-
-    }
-
-
-    if (
-        purpleCap
-            .split("&")
-            .map(function(x) {
-                return x.trim();
-            })
-            .includes(name)
-    ) {
-
-        showFireworks("#9c27b0");
-
-    }
 
 
     /* =========================================
        SHOW MODAL
        ========================================= */
 
-    // Play the selected player's video, or the separate MVP video when opened from the MVP card.
+    // Show the profile first, then start the selected video with sound in the same click flow.
     stopAllProfileSongs();
+
+    const modal = document.getElementById("playerModal");
+    if (modal) modal.style.display = "flex";
+
     startPlayerProfileVideo(name, isMVP);
-
-    const modal =
-        document.getElementById("playerModal");
-
-    if (modal) {
-
-        modal.style.display = "flex";
-
-    }
 
 
     /* =========================================
