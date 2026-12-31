@@ -5551,20 +5551,20 @@ body.spk-is-scrolling .award-card {
 
 
 
-
 #spkBallStage {
     width: min(340px, 90vw);
-    height: 125px;
+    height: 0;
     position: relative;
-    margin: 12px auto;
+    margin: 0 auto;
     overflow: visible;
     pointer-events: none;
     contain: layout;
     opacity: 0;
-    transition: opacity 0.2s ease;
 }
 
 #spkBallStage.active {
+    height: 125px;
+    margin: 12px auto;
     opacity: 1;
 }
 
