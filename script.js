@@ -2998,12 +2998,11 @@ function showBestBatsmanHistory() {
 
 
         if (!dailyData[date][name]) {
-            dailyData[date][name] = 0;
+            dailyData[date][name] = { runs: 0, matches: new Set() };
         }
 
-
-        dailyData[date][name] +=
-            Number(player.runs) || 0;
+        dailyData[date][name].runs += Number(player.runs) || 0;
+        dailyData[date][name].matches.add(String(player.matchNo || date).trim());
 
     });
 
@@ -3047,7 +3046,7 @@ function showBestBatsmanHistory() {
             Math.max.apply(
                 null,
                 dayPlayers.map(function(item) {
-                    return item[1];
+                    return item[1].runs;
                 })
             );
 
@@ -3055,7 +3054,7 @@ function showBestBatsmanHistory() {
         const winners =
             dayPlayers.filter(function(item) {
 
-                return item[1] === highestRuns;
+                return item[1].runs === highestRuns;
 
             });
 
@@ -3080,9 +3079,8 @@ function showBestBatsmanHistory() {
         winners.forEach(function(item) {
 
             const name = item[0];
-
-            const photo =
-                playerPhotos[name] || "";
+            const dayMatches = item[1].matches.size;
+            const photo = playerPhotos[name] || "";
 
 
             html += `
@@ -3101,6 +3099,7 @@ function showBestBatsmanHistory() {
 
                     <div class="daily-winner-stat">
                         🏏 ${highestRuns} Runs
+                        <small class="daily-award-match-count">Matches: ${dayMatches}</small>
                     </div>
 
                 </div>
@@ -3187,12 +3186,11 @@ function showBestBowlerHistory() {
 
 
         if (!dailyData[date][name]) {
-            dailyData[date][name] = 0;
+            dailyData[date][name] = { wickets: 0, matches: new Set() };
         }
 
-
-        dailyData[date][name] +=
-            Number(player.wickets) || 0;
+        dailyData[date][name].wickets += Number(player.wickets) || 0;
+        dailyData[date][name].matches.add(String(player.matchNo || date).trim());
 
     });
 
@@ -3236,7 +3234,7 @@ function showBestBowlerHistory() {
             Math.max.apply(
                 null,
                 dayPlayers.map(function(item) {
-                    return item[1];
+                    return item[1].wickets;
                 })
             );
 
@@ -3252,7 +3250,7 @@ function showBestBowlerHistory() {
         const winners =
             dayPlayers.filter(function(item) {
 
-                return item[1] === highestWickets;
+                return item[1].wickets === highestWickets;
 
             });
 
@@ -3277,9 +3275,8 @@ function showBestBowlerHistory() {
         winners.forEach(function(item) {
 
             const name = item[0];
-
-            const photo =
-                playerPhotos[name] || "";
+            const dayMatches = item[1].matches.size;
+            const photo = playerPhotos[name] || "";
 
 
             html += `
@@ -3298,6 +3295,7 @@ function showBestBowlerHistory() {
 
                     <div class="daily-winner-stat">
                         🎯 ${highestWickets} Wickets
+                        <small class="daily-award-match-count">Matches: ${dayMatches}</small>
                     </div>
 
                 </div>
@@ -3938,13 +3936,14 @@ function renderTopInBoard() {
         const name = String(p.name || "").trim();
         if (!date || !name) return;
         const key = `${date}||${name}`;
-        if (!daily[key]) daily[key] = { date, name, runs: 0, sixes: 0, fours: 0, wickets: 0, catches: 0 };
+        if (!daily[key]) daily[key] = { date, name, runs: 0, sixes: 0, fours: 0, wickets: 0, catches: 0, matchIds: new Set() };
         const d = daily[key];
         d.runs += num(p.runs);
         d.sixes += num(p.sixes);
         d.fours += num(p.fours);
         d.wickets += num(p.wickets);
         d.catches += num(p.catches);
+        d.matchIds.add(String(p.matchNo || date).trim());
     });
 
     const dailyRows = Object.values(daily);
@@ -3960,7 +3959,7 @@ function renderTopInBoard() {
         const highest = dailyRows.reduce((max, row) => Math.max(max, row[record.key]), 0);
         const winners = highest > 0 ? dailyRows.filter(row => row[record.key] === highest) : [];
         const winnerText = winners.length
-            ? winners.map(w => `${escapeHTML(w.name)} <small>(${escapeHTML(w.date)})</small>`).join("<br>")
+            ? winners.map(w => `${escapeHTML(w.name)} <small>(${escapeHTML(w.date)})</small><small class="top-board-match-count">Matches: ${w.matchIds.size}</small>`).join("<br>")
             : "Awaiting match data";
         return `
             <article class="top-board-card">
@@ -3970,12 +3969,42 @@ function renderTopInBoard() {
                 <span class="top-board-unit">${record.unit}</span>
                 <div class="top-board-winner">${winnerText}</div>
             </article>`;
-    }).join("");
+    });
 
-    container.innerHTML = cards || '<p class="date-empty">No match records available yet.</p>';
+    // Overall match wins use the same highest-runs-per-match winner rule as the existing Win Percentage section.
+    const matches = new Map();
+    players.forEach(p => {
+        const date = String(p.date || '').trim();
+        const matchNo = String(p.matchNo || '').trim();
+        const name = String(p.name || '').trim();
+        if (!name || !matchNo) return;
+        const key = `${date}||${matchNo}`;
+        if (!matches.has(key)) matches.set(key, []);
+        matches.get(key).push(p);
+    });
+    const winsByPlayer = new Map();
+    matches.forEach(match => {
+        const topRuns = Math.max(...match.map(p => num(p.runs)));
+        if (topRuns <= 0) return;
+        const uniqueWinners = new Set(match.filter(p => num(p.runs) === topRuns).map(p => String(p.name || '').trim()));
+        uniqueWinners.forEach(name => winsByPlayer.set(name, (winsByPlayer.get(name) || 0) + 1));
+    });
+    const mostWins = Math.max(0, ...winsByPlayer.values());
+    const winLeaders = [...winsByPlayer.entries()].filter(([, wins]) => wins === mostWins);
+    const winsCard = `
+        <article class="top-board-card top-board-overall-wins">
+            <div class="top-board-icon">🏆</div>
+            <h3>Most Match Wins Overall</h3>
+            <strong class="top-board-value">${mostWins}</strong>
+            <span class="top-board-unit">match wins</span>
+            <div class="top-board-winner">${winLeaders.length ? winLeaders.map(([name]) => {
+                const played = new Set(players.filter(p => String(p.name || '').trim() === name && String(p.matchNo || '').trim()).map(p => `${String(p.date || '').trim()}||${String(p.matchNo || '').trim()}`)).size;
+                return `${escapeHTML(name)}<small class="top-board-match-count">Matches: ${played}</small>`;
+            }).join('<br>') : 'Awaiting match data'}</div>
+        </article>`;
+
+    container.innerHTML = cards.join("") + winsCard;
 }
-
-
 
 
 /* =========================================================
