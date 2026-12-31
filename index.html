@@ -49,6 +49,11 @@
                 id="ball"
                 alt="Cricket Ball">
 
+            <!-- Optional Hit Sound -->
+            <audio id="hitSound" preload="auto">
+                <source src="cricket_bat_sound.mp3" type="audio/mpeg">
+            </audio>
+
         </div>
 
         <h1>SPK PREMIER LEAGUE</h1>
@@ -136,12 +141,7 @@ class="weather-btn">
 👑 MVP OF THE WEEK
 </h2>
 
-<div class="mvp-card"
-     role="button"
-     tabindex="0"
-     aria-label="Open MVP full player profile"
-     onclick="openMVPProfile()"
-     onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault();openMVPProfile();}">
+<div class="mvp-card">
 
 <img id="mvpPhoto" src="">
 
@@ -484,7 +484,7 @@ Loading...
 
 <!-- PLAYER POPUP MODAL -->
 
-<div id="playerModal" class="modal" onclick="if(event.target === this) closeModal()">
+<div id="playerModal" class="modal">
 
 <div class="modal-content" id="downloadCard">
 
@@ -576,18 +576,10 @@ onclick="closeModal()">&times;</span>
 </button>
 
 
-<!-- Separate profile songs: Karthick, Sanjay, Pranesh and MVP -->
-<audio id="songKarthick" preload="auto">
-    <source src="songs/karthick.mpeg" type="audio/mpeg">
-</audio>
-<audio id="songSanjay" preload="auto">
-    <source src="songs/sanjay.mpeg" type="audio/mpeg">
-</audio>
-<audio id="songPranesh" preload="auto">
-    <source src="songs/pranesh.mpeg" type="audio/mpeg">
-</audio>
-<audio id="songMVP" preload="auto">
-    <source src="songs/mvp.mpeg" type="audio/mpeg">
+<audio id="fireworkSound" preload="auto">
+    <source
+        src="WhatsApp Audio 2026-08-07 at 11.33.56 AM.aac"
+        type="audio/mpeg">
 </audio>
 
 </div>
@@ -644,11 +636,13 @@ onclick="closeModal()">&times;</span>
 
 <section class="top-in-board-section">
     <h2 class="section-title">🏆 Top In Board</h2>
+    <p class="top-board-subtitle">Best individual performance recorded on a single match date. Records update automatically when a higher score is added to the Google Sheet.</p>
     <div id="topInBoardContainer" class="top-in-board-grid"></div>
 </section>
 
 <section class="consistency-section" id="consistencyChampionSection">
     <h2 class="section-title">🏆 Consistency Champion</h2>
+    <p class="consistency-subtitle">Balanced batting, bowling and fielding consistency through the latest recorded match day. Select any player to view their balanced batting, bowling and fielding summary.</p>
     <div class="consistency-latest" id="consistencyLatestDate">Loading latest match day...</div>
     <div class="consistency-leaderboard" id="consistencyLeaderboard"></div>
     <div class="consistency-detail" id="consistencyPlayerDetail" aria-live="polite">
