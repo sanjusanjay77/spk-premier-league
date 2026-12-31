@@ -5202,3 +5202,71 @@ html {
 @media (max-width: 600px) {
     #playerModal .player-profile-video-bg { object-position: center center; }
 }
+
+/* ==========================================================
+   REQUESTED REFINEMENTS — CONSISTENCY, RECORD COUNTS & SPEED
+   Scoped to the requested sections; existing site styling stays intact.
+   ========================================================== */
+#consistencyChampionSection .consistency-player {
+    border-color: rgba(255, 215, 0, .28);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18), 0 0 0 1px rgba(255, 215, 0, .05);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+#consistencyChampionSection .consistency-player.is-champion {
+    border-color: rgba(255, 215, 0, .9);
+    background: linear-gradient(135deg, rgba(255, 215, 0, .20), rgba(255, 255, 255, .055) 55%, rgba(255, 153, 0, .10));
+    box-shadow: 0 0 12px rgba(255, 215, 0, .24), 0 0 30px rgba(255, 174, 0, .12), inset 0 0 18px rgba(255, 215, 0, .045);
+}
+#consistencyChampionSection .consistency-player.is-champion:hover,
+#consistencyChampionSection .consistency-player.is-champion:focus-visible {
+    box-shadow: 0 0 16px rgba(255, 215, 0, .36), 0 0 38px rgba(255, 174, 0, .18);
+}
+#consistencyChampionSection .consistency-player.is-selected {
+    border-color: #ffe28a;
+    box-shadow: 0 0 0 2px rgba(255, 215, 0, .16), 0 0 24px rgba(255, 215, 0, .16);
+}
+#consistencyChampionSection .consistency-score,
+#consistencyChampionSection .consistency-overall strong,
+#consistencyChampionSection .consistency-metric-grid article strong {
+    text-shadow: 0 0 10px rgba(255, 215, 0, .25);
+}
+#consistencyChampionSection .consistency-detail {
+    border-color: rgba(255, 215, 0, .42);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .2), 0 0 20px rgba(255, 215, 0, .07);
+}
+.top-board-match-count,
+.daily-award-match-count {
+    display: block !important;
+    margin-top: 3px;
+    color: #ffe28a !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: .2px;
+}
+.top-board-overall-wins {
+    border-color: rgba(255, 215, 0, .48) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .16), 0 0 18px rgba(255, 215, 0, .09);
+}
+.top-board-overall-wins .top-board-value {
+    text-shadow: 0 0 14px rgba(255, 215, 0, .28);
+}
+/* Keep scrolling smooth without adding JavaScript scroll listeners or heavy effects. */
+html { scroll-behavior: smooth; }
+#consistencyChampionSection,
+.top-in-board-section,
+#awardHistory {
+    overflow-anchor: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #consistencyChampionSection .consistency-player,
+    #consistencyChampionSection .consistency-detail,
+    .top-board-card {
+        will-change: auto;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    #consistencyChampionSection .consistency-player,
+    #consistencyChampionSection .consistency-detail,
+    .top-board-card { transition: none !important; animation: none !important; }
+}
