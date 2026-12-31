@@ -5539,3 +5539,12 @@ body.spk-is-scrolling .award-card {
     --spk-border-c: #b56edb;
     --spk-border-d: #b56edb;
 }
+
+
+
+/* Slightly smaller Tournament Records boxes */
+.records-grid .record-card {
+    padding: 14px !important;
+    min-height: 125px !important;
+    border-radius: 18px !important;
+}
