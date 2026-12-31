@@ -3559,23 +3559,18 @@ function showFireworks(color) {
    LOGO HIT ANIMATION
    ========================================================= */
 
-let logoHitRefreshTimer = null;
 let logoHitInProgress = false;
 
 function logoHit() {
     const ball = document.getElementById("ball");
     const sound = document.getElementById("hitSound");
     const logoArea = document.getElementById("logoArea");
-
     if (!ball || logoHitInProgress) return;
     logoHitInProgress = true;
 
     if (logoArea) logoArea.classList.add("logo-hit");
-
     ball.classList.remove("ballFly");
     ball.style.display = "block";
-    ball.style.left = "55%";
-    ball.style.top = "50%";
     void ball.offsetWidth;
 
     if (sound) {
@@ -3583,22 +3578,17 @@ function logoHit() {
             sound.pause();
             sound.currentTime = 0;
             const playPromise = sound.play();
-            if (playPromise && typeof playPromise.catch === "function") {
-                playPromise.catch(function () {});
-            }
+            if (playPromise && typeof playPromise.catch === "function") playPromise.catch(function () {});
         } catch (error) {}
     }
 
     ball.classList.add("ballFly");
-
     window.setTimeout(function () {
         ball.style.display = "none";
+        ball.classList.remove("ballFly");
         if (logoArea) logoArea.classList.remove("logo-hit");
-    }, 950);
-
-    logoHitRefreshTimer = window.setTimeout(function () {
-        window.location.reload();
-    }, 1200);
+        logoHitInProgress = false;
+    }, 2400);
 }
 
 
