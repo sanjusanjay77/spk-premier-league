@@ -141,7 +141,7 @@ class="weather-btn">
 👑 MVP OF THE WEEK
 </h2>
 
-<div class="mvp-card">
+<div class="mvp-card" onclick="openMVPProfile()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMVPProfile();}">
 
 <img id="mvpPhoto" src="">
 
@@ -485,6 +485,8 @@ Loading...
 <!-- PLAYER POPUP MODAL -->
 
 <div id="playerModal" class="modal">
+
+<video id="playerProfileBackgroundVideo" class="player-profile-video-bg" muted playsinline loop preload="none" aria-hidden="true"></video>
 
 <div class="modal-content" id="downloadCard">
 
