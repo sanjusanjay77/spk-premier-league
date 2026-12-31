@@ -5132,3 +5132,63 @@ html {
 @media (prefers-reduced-motion: reduce) {
     #playerModal .modal-img, #playerModal .stat-row { animation: none !important; }
 }
+
+
+/* Final profile-video layer: visible over the profile panel, with stats readable above it. */
+#playerModal .player-profile-video-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: .30;
+    z-index: 3;
+    pointer-events: none;
+}
+#playerModal #downloadCard { position: relative; z-index: 4; }
+#playerModal .close { position: relative; z-index: 5; }
+
+
+/* Clear, watchable player video inside the profile card; stats remain above it. */
+#playerModal {
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    box-sizing: border-box;
+}
+#playerModal #downloadCard {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden;
+    width: min(700px, 96vw);
+    max-width: 700px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: rgba(8, 14, 28, .30) !important;
+    z-index: 1 !important;
+}
+#playerModal .player-profile-video-bg {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    opacity: .72 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    display: block;
+}
+#playerModal #downloadCard > :not(.player-profile-video-bg) {
+    position: relative;
+    z-index: 2;
+}
+#playerModal .stat-row {
+    background: rgba(5, 12, 25, .48) !important;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+#playerModal .modal-img {
+    border-color: rgba(255, 215, 0, .95);
+    box-shadow: 0 5px 25px rgba(0,0,0,.35);
+}
+#playerModal .close { z-index: 5 !important; }
