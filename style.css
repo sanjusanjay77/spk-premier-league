@@ -5479,16 +5479,20 @@ body.spk-is-scrolling .award-card {
     -webkit-text-fill-color: #f74557 !important;
 }
 
-/* Hall of Fame — Highest Score: box colour only */
-.hall-of-fame .hof-grid > .hof-card:first-child {
-    border-color: rgba(44, 242, 54, .62) !important;
+/* HALL OF FAME — HIGHEST SCORE BOX ONLY */
+.hall-of-fame .hof-card:first-child {
+    --spk-border-a: #2cf236 !important;
+    --spk-border-b: #2cf236 !important;
+    --spk-border-c: #2cf236 !important;
+    --spk-border-d: #2cf236 !important;
+
     box-shadow:
         0 12px 28px rgba(0,0,0,.2),
         inset 0 1px rgba(255,255,255,.1),
-        0 0 18px rgba(44,242,54,.20) !important;
+        0 0 20px rgba(44,242,54,.22) !important;
 }
 
-.hall-of-fame .hof-grid > .hof-card:first-child::before {
+.hall-of-fame .hof-card:first-child::before {
     background: linear-gradient(
         90deg,
         #2cf236,
