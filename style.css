@@ -5395,23 +5395,22 @@ body.spk-is-scrolling .award-card {
 }
 
 
-
-/* MOST MATCH WINS - PREMIUM GOLD */
-.top-board-card.most-match-wins {
-    border: 1px solid rgba(255, 215, 0, 0.85);
+/* GOLD COLOUR FOR MOST MATCH WINS */
+#topInBoardContainer .top-board-card:last-child {
+    border: 1px solid #ffd700 !important;
     background: linear-gradient(
         145deg,
-        rgba(255, 215, 0, 0.28),
+        rgba(255, 215, 0, 0.3),
         rgba(7, 16, 34, 0.9)
-    );
-    box-shadow: 0 0 25px rgba(255, 215, 0, 0.3);
+    ) !important;
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.4) !important;
 }
 
-.top-board-card.most-match-wins .top-board-value {
-    color: #ffd700;
-    text-shadow: 0 0 18px rgba(255, 215, 0, 0.7);
+#topInBoardContainer .top-board-card:last-child .top-board-value {
+    color: #ffd700 !important;
+    text-shadow: 0 0 18px rgba(255, 215, 0, 0.8);
 }
 
-.top-board-card.most-match-wins::before {
-    background: linear-gradient(90deg, #b8860b, #ffd700, #fff1a8);
+#topInBoardContainer .top-board-card:last-child::before {
+    background: linear-gradient(90deg, #b8860b, #ffd700, #fff1a8) !important;
 }
