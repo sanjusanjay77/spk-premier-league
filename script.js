@@ -3595,7 +3595,7 @@ function logoHit() {
     try {
         sound.pause();
         sound.currentTime = 0;
-        sound.playbackRate = 2.5;
+        sound.playbackRate = 2.3;
         sound.defaultPlaybackRate = 2;
 
         const promise = sound.play();
