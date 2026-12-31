@@ -95,7 +95,7 @@ margin-bottom:8px;
 }
 
 .gold{
-background:linear-gradient(135deg,#FFD700,#ff9800);
+background:linear-gradient(135deg,#80e874,#f3f768);
 }
 
 .blue{
@@ -168,7 +168,7 @@ font-weight:600;
 }
 
 .runs{
-border-left:6px solid gold;
+border-left:6px solid #795ad6;
 }
 
 .wickets{
@@ -176,7 +176,7 @@ border-left:6px solid #00D4FF;
 }
 
 .sixes{
-border-left:6px solid orange;
+border-left:6px solid #d43763;
 }
 
 .economy{
@@ -192,7 +192,7 @@ border-left:6px solid red;
 }
 
 .fours{
-border-left:6px solid #00ffcc;
+border-left:6px solid #b251bd;
 }
 
 .ducks{
@@ -5425,85 +5425,3 @@ body.spk-is-scrolling .award-card {
 
 
 
-
-
-/* TOURNAMENT RECORDS — DIFFERENT ACCENT COLOURS */
-.record-card.runs {
-    border-left: 6px solid #ff9800 !important;
-}
-.record-card.runs h3,
-.record-card.runs p {
-    color: #ffb74d !important;
-}
-
-.record-card.fours {
-    border-left: 6px solid #00e5ff !important;
-}
-.record-card.fours h3,
-.record-card.fours p {
-    color: #00e5ff !important;
-}
-
-.record-card.sixes {
-    border-left: 6px solid #e040fb !important;
-}
-.record-card.sixes h3,
-.record-card.sixes p {
-    color: #ea80fc !important;
-}
-
-.record-card.wickets {
-    border-left: 6px solid #448aff !important;
-}
-.record-card.wickets h3,
-.record-card.wickets p {
-    color: #82b1ff !important;
-}
-
-.record-card.economy {
-    border-left: 6px solid #00e676 !important;
-}
-.record-card.economy h3,
-.record-card.economy p {
-    color: #69f0ae !important;
-}
-
-.record-card.sr {
-    border-left: 6px solid #ff5252 !important;
-}
-.record-card.sr h3,
-.record-card.sr p {
-    color: #ff8a80 !important;
-}
-
-.record-card.given {
-    border-left: 6px solid #ffd740 !important;
-}
-.record-card.given h3,
-.record-card.given p {
-    color: #ffe57f !important;
-}
-
-.record-card.ducks {
-    border-left: 6px solid #b0bec5 !important;
-}
-.record-card.ducks h3,
-.record-card.ducks p {
-    color: #cfd8dc !important;
-}
-
-
-
-/* MOST MATCH WINS — VISIBLE TEXT */
-.top-in-board-section .top-board-overall-wins .top-board-value {
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-    font-weight: 900 !important;
-    text-shadow: 0 2px 5px rgba(0,0,0,.8) !important;
-}
-
-.top-in-board-section .top-board-overall-wins h3,
-.top-in-board-section .top-board-overall-wins .top-board-label {
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-}
