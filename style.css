@@ -5425,3 +5425,81 @@ body.spk-is-scrolling .award-card {
 
 
 
+
+
+/* ==========================================
+   SPK — REQUESTED SIX COLOUR CHANGES
+   ========================================== */
+
+/* 1. Tournament Records — Most Runs */
+.records-grid .record-card.runs {
+    --spk-border-a: #49ba3c;
+    --spk-border-b: #49ba3c;
+    --spk-border-c: #49ba3c;
+    --spk-border-d: #49ba3c;
+}
+
+/* 2. Tournament Records — Most Fours */
+.records-grid .record-card.fours {
+    --spk-border-a: #4449c9;
+    --spk-border-b: #4449c9;
+    --spk-border-c: #4449c9;
+    --spk-border-d: #4449c9;
+}
+
+/* 3. Tournament Records — Most Sixes */
+.records-grid .record-card.sixes {
+    --spk-border-a: #ac4ed4;
+    --spk-border-b: #ac4ed4;
+    --spk-border-c: #ac4ed4;
+    --spk-border-d: #ac4ed4;
+}
+
+/* 4. Dashboard — Total Runs */
+.dashboard .stat-card:has(#totalRuns) {
+    border-color: #fae361 !important;
+}
+.dashboard #totalRuns {
+    color: #fae361 !important;
+    -webkit-text-fill-color: #fae361 !important;
+}
+
+/* 5. Dashboard — Total Fours */
+.dashboard .stat-card:has(#totalFours) {
+    border-color: #8ad7db !important;
+}
+.dashboard #totalFours {
+    color: #8ad7db !important;
+    -webkit-text-fill-color: #8ad7db !important;
+}
+
+/* 6. Hall of Fame — Highest Score */
+.hall-of-fame .hof-card:first-child {
+    border-color: #ff7aab !important;
+}
+.hall-of-fame .hof-card:first-child h3,
+.hall-of-fame .hof-card:first-child p {
+    color: #ff7aab !important;
+    -webkit-text-fill-color: #ff7aab !important;
+}
+
+/* ==========================================
+   TOP IN BOARD — MATCH COUNT
+   ========================================== */
+
+.top-in-board-section .top-board-match-count {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    margin-top: 5px !important;
+    letter-spacing: .3px;
+    text-shadow: 0 1px 5px rgba(0,0,0,.5);
+}
+
+.top-in-board-section .top-board-overall-wins {
+    border-color: #ffd700 !important;
+}
+
+.top-in-board-section .top-board-overall-wins .top-board-match-count {
+    color: #fff8d6 !important;
+}
