@@ -3563,54 +3563,74 @@ function showFireworks(color) {
    ========================================================= */
 
 /* =========================================================
-   SMOOTH SPK CRICKET BALL FORMATION
+   SPK LOGO - ONE BY ONE CRICKET BALL FORMATION
    ========================================================= */
 
 let logoHitInProgress = false;
-let spkAnimationTimer = null;
+let spkFormationTimer = null;
 
 function logoHit() {
+
     if (logoHitInProgress) return;
 
     const logoArea = document.getElementById("logoArea");
+    const logo = document.getElementById("mainLogo");
     const oldBall = document.getElementById("ball");
     const stage = document.getElementById("spkBallStage");
     const sound = document.getElementById("hitSound");
 
-    if (!stage || !oldBall) return;
+    if (!logo || !stage || !oldBall) return;
 
     logoHitInProgress = true;
 
-    if (logoArea) {
-        logoArea.classList.remove("logo-hit");
-        void logoArea.offsetWidth;
-        logoArea.classList.add("logo-hit");
-    }
+    clearTimeout(spkFormationTimer);
+
+    stage.replaceChildren();
+    oldBall.style.display = "none";
+
+    if (logoArea) logoArea.classList.add("logo-hit");
 
     if (sound) {
         try {
             sound.pause();
             sound.currentTime = 0;
-            const p = sound.play();
-            if (p) p.catch(function () {});
+            const promise = sound.play();
+            if (promise) promise.catch(function () {});
         } catch (e) {}
     }
-
-    clearTimeout(spkAnimationTimer);
-    stage.replaceChildren();
 
     const width = stage.clientWidth;
     const height = stage.clientHeight;
 
+    if (!width || !height) {
+        logoHitInProgress = false;
+        return;
+    }
+
+    // Find the exact logo position.
+    const logoRect = logo.getBoundingClientRect();
+    const stageRect = stage.getBoundingClientRect();
+
+    const startX =
+        logoRect.left + logoRect.width / 2 -
+        (stageRect.left + stageRect.width / 2);
+
+    const startY =
+        logoRect.top + logoRect.height / 2 -
+        (stageRect.top + stageRect.height / 2);
+
+    // Create SPK letter positions.
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
 
-    const ctx = canvas.getContext("2d", {
-        willReadFrequently: true
-    });
+    const ctx = canvas.getContext("2d");
 
-    ctx.clearRect(0, 0, width, height);
+    if (!ctx) {
+        logoHitInProgress = false;
+        return;
+    }
+
     ctx.fillStyle = "#ffffff";
     ctx.font = "800 76px Arial";
     ctx.textAlign = "center";
@@ -3625,77 +3645,81 @@ function logoHit() {
 
     for (let y = 8; y < height - 8; y += 5) {
         for (let x = 5; x < width - 5; x += 5) {
+
             const index = (y * width + x) * 4;
 
             if (pixels[index + 3] > 100) {
-                points.push({ x, y });
+                points.push({ x: x, y: y });
             }
         }
     }
 
-    const ballImage = oldBall.getAttribute("src");
+    // Limit the number of balls for smooth performance.
+    const maxBalls = 100;
+    const step = Math.max(1, Math.ceil(points.length / maxBalls));
+
+    const selectedPoints = points.filter(function (_, index) {
+        return index % step === 0;
+    });
+
     const balls = [];
 
-    points.forEach(function (point, index) {
-        const ball = document.createElement("span");
+    selectedPoints.forEach(function (point, index) {
 
+        const ball = document.createElement("span");
         ball.className = "spk-ball";
-        ball.style.setProperty(
-            "--cricket-ball-image",
-            'url("' + ballImage + '")'
-        );
+
+        ball.style.backgroundImage =
+            'url("' + oldBall.getAttribute("src") + '")';
+
+        ball.style.left = "50%";
+        ball.style.top = "50%";
 
         stage.appendChild(ball);
 
-        const startX = (Math.random() - 0.5) * width * 1.8;
-        const startY = (Math.random() - 0.5) * height * 2;
+        const targetX = point.x - width / 2;
+        const targetY = point.y - height / 2;
 
-        const endX = point.x - width / 2;
-        const endY = point.y - height / 2;
-
-        const animation = ball.animate([
+        // Every ball starts at the logo and travels separately.
+        ball.animate([
             {
                 transform:
                     "translate3d(" + startX + "px," +
-                    startY + "px,0) scale(.3)",
+                    startY + "px,0) scale(.45)",
                 opacity: 0
             },
             {
                 transform:
-                    "translate3d(" + endX + "px," +
-                    endY + "px,0) scale(1)",
-                opacity: 1,
-                offset: 0.82
-            },
-            {
-                transform:
-                    "translate3d(" + endX + "px," +
-                    endY + "px,0) scale(1)",
+                    "translate3d(" + targetX + "px," +
+                    targetY + "px,0) scale(1)",
                 opacity: 1
             }
         ], {
-            duration: 1100,
-            delay: Math.min(index * 2, 250),
-            easing: "cubic-bezier(.2,.75,.25,1)",
+            duration: 900,
+            delay: index * 9,
+            easing: "cubic-bezier(.16,.75,.25,1)",
             fill: "forwards"
         });
 
         balls.push({
             element: ball,
-            x: endX,
-            y: endY
+            x: targetX,
+            y: targetY
         });
+
     });
 
-    /* Hold the completed SPK formation for 3 seconds. */
-    spkAnimationTimer = window.setTimeout(function () {
+    // Wait until every ball has arrived, then hold SPK for 3 seconds.
+    const formationTime =
+        900 + Math.max(0, selectedPoints.length - 1) * 9;
 
+    spkFormationTimer = window.setTimeout(function () {
+
+        // Disperse all balls smoothly.
         balls.forEach(function (item, index) {
-            const angle = Math.random() * Math.PI * 2;
-            const distance = 45 + Math.random() * 100;
 
-            const moveX = Math.cos(angle) * distance;
-            const moveY = Math.sin(angle) * distance;
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 60 + Math.random() * 130;
 
             item.element.animate([
                 {
@@ -3707,19 +3731,21 @@ function logoHit() {
                 {
                     transform:
                         "translate3d(" +
-                        (item.x + moveX) + "px," +
-                        (item.y + moveY) + "px,0) scale(.2)",
+                        (item.x + Math.cos(angle) * distance) + "px," +
+                        (item.y + Math.sin(angle) * distance) + "px,0) scale(.15)",
                     opacity: 0
                 }
             ], {
-                duration: 550,
-                delay: Math.min(index * 1.5, 150),
+                duration: 600,
+                delay: index * 2,
                 easing: "ease-out",
                 fill: "forwards"
             });
+
         });
 
         window.setTimeout(function () {
+
             stage.replaceChildren();
 
             if (logoArea) {
@@ -3727,10 +3753,15 @@ function logoHit() {
             }
 
             logoHitInProgress = false;
-        }, 750);
 
-    }, 1500 + 3000);
+        }, 850);
+
+    }, formationTime + 3000);
+
 }
+
+
+
 
 function updateTrophyCabinet() {
 
