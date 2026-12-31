@@ -5192,3 +5192,29 @@ html {
     box-shadow: 0 5px 25px rgba(0,0,0,.35);
 }
 #playerModal .close { z-index: 5 !important; }
+
+
+/* PERFORMANCE FIX: keep the profile video smooth on lower-powered devices. */
+#playerModal .player-profile-video-bg {
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    contain: paint;
+    opacity: .62 !important;
+}
+#playerModal #downloadCard {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+#playerModal .stat-row {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+/* Disable decorative bouncing while video decoding is active to avoid frame drops. */
+#playerModal .modal-img,
+#playerModal .stat-row {
+    animation: none !important;
+    will-change: auto !important;
+}
+@media (max-width: 600px) {
+    #playerModal .player-profile-video-bg { object-position: center center; }
+}
