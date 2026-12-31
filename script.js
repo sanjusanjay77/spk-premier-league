@@ -3562,38 +3562,175 @@ function showFireworks(color) {
    LOGO HIT ANIMATION
    ========================================================= */
 
+/* =========================================================
+   SMOOTH SPK CRICKET BALL FORMATION
+   ========================================================= */
+
 let logoHitInProgress = false;
+let spkAnimationTimer = null;
 
 function logoHit() {
-    const ball = document.getElementById("ball");
-    const sound = document.getElementById("hitSound");
+    if (logoHitInProgress) return;
+
     const logoArea = document.getElementById("logoArea");
-    if (!ball || logoHitInProgress) return;
+    const oldBall = document.getElementById("ball");
+    const stage = document.getElementById("spkBallStage");
+    const sound = document.getElementById("hitSound");
+
+    if (!stage || !oldBall) return;
+
     logoHitInProgress = true;
 
-    if (logoArea) logoArea.classList.add("logo-hit");
-    ball.classList.remove("ballFly");
-    ball.style.display = "block";
-    void ball.offsetWidth;
+    if (logoArea) {
+        logoArea.classList.remove("logo-hit");
+        void logoArea.offsetWidth;
+        logoArea.classList.add("logo-hit");
+    }
 
     if (sound) {
         try {
             sound.pause();
             sound.currentTime = 0;
-            const playPromise = sound.play();
-            if (playPromise && typeof playPromise.catch === "function") playPromise.catch(function () {});
-        } catch (error) {}
+            const p = sound.play();
+            if (p) p.catch(function () {});
+        } catch (e) {}
     }
 
-    ball.classList.add("ballFly");
-    window.setTimeout(function () {
-        ball.style.display = "none";
-        ball.classList.remove("ballFly");
-        if (logoArea) logoArea.classList.remove("logo-hit");
-        logoHitInProgress = false;
-    }, 2400);
-}
+    clearTimeout(spkAnimationTimer);
+    stage.replaceChildren();
 
+    const width = stage.clientWidth;
+    const height = stage.clientHeight;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext("2d", {
+        willReadFrequently: true
+    });
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 76px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("SPK", width / 2, height / 2);
+
+    const pixels = ctx.getImageData(
+        0, 0, width, height
+    ).data;
+
+    const points = [];
+
+    for (let y = 8; y < height - 8; y += 5) {
+        for (let x = 5; x < width - 5; x += 5) {
+            const index = (y * width + x) * 4;
+
+            if (pixels[index + 3] > 100) {
+                points.push({ x, y });
+            }
+        }
+    }
+
+    const ballImage = oldBall.getAttribute("src");
+    const balls = [];
+
+    points.forEach(function (point, index) {
+        const ball = document.createElement("span");
+
+        ball.className = "spk-ball";
+        ball.style.setProperty(
+            "--cricket-ball-image",
+            'url("' + ballImage + '")'
+        );
+
+        stage.appendChild(ball);
+
+        const startX = (Math.random() - 0.5) * width * 1.8;
+        const startY = (Math.random() - 0.5) * height * 2;
+
+        const endX = point.x - width / 2;
+        const endY = point.y - height / 2;
+
+        const animation = ball.animate([
+            {
+                transform:
+                    "translate3d(" + startX + "px," +
+                    startY + "px,0) scale(.3)",
+                opacity: 0
+            },
+            {
+                transform:
+                    "translate3d(" + endX + "px," +
+                    endY + "px,0) scale(1)",
+                opacity: 1,
+                offset: 0.82
+            },
+            {
+                transform:
+                    "translate3d(" + endX + "px," +
+                    endY + "px,0) scale(1)",
+                opacity: 1
+            }
+        ], {
+            duration: 1100,
+            delay: Math.min(index * 2, 250),
+            easing: "cubic-bezier(.2,.75,.25,1)",
+            fill: "forwards"
+        });
+
+        balls.push({
+            element: ball,
+            x: endX,
+            y: endY
+        });
+    });
+
+    /* Hold the completed SPK formation for 3 seconds. */
+    spkAnimationTimer = window.setTimeout(function () {
+
+        balls.forEach(function (item, index) {
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 45 + Math.random() * 100;
+
+            const moveX = Math.cos(angle) * distance;
+            const moveY = Math.sin(angle) * distance;
+
+            item.element.animate([
+                {
+                    transform:
+                        "translate3d(" + item.x + "px," +
+                        item.y + "px,0) scale(1)",
+                    opacity: 1
+                },
+                {
+                    transform:
+                        "translate3d(" +
+                        (item.x + moveX) + "px," +
+                        (item.y + moveY) + "px,0) scale(.2)",
+                    opacity: 0
+                }
+            ], {
+                duration: 550,
+                delay: Math.min(index * 1.5, 150),
+                easing: "ease-out",
+                fill: "forwards"
+            });
+        });
+
+        window.setTimeout(function () {
+            stage.replaceChildren();
+
+            if (logoArea) {
+                logoArea.classList.remove("logo-hit");
+            }
+
+            logoHitInProgress = false;
+        }, 750);
+
+    }, 1500 + 3000);
+}
 
 function updateTrophyCabinet() {
 
