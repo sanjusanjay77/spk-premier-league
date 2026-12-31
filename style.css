@@ -5554,28 +5554,15 @@ body.spk-is-scrolling .award-card {
 
 #spkBallStage {
     width: min(340px, 90vw);
-    height: 0;
+    height: 125px;
     position: relative;
-    margin: 0 auto;
+    margin: 12px auto;
     overflow: visible;
     pointer-events: none;
     contain: layout;
+    visibility: hidden;
 }
 
 #spkBallStage.active {
-    height: 125px;
-    margin: 12px auto;
+    visibility: visible;
 }
-
-.spk-ball {
-    position: absolute;
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background-size: cover;
-    background-position: center;
-    opacity: 0;
-    will-change: transform, opacity;
-    pointer-events: none;
-}
-
