@@ -978,24 +978,36 @@ function startPlayerProfileVideo(playerName, isMVP = false) {
         "sanjay": "videos/sanjay.mp4",
         "saanjay": "videos/sanjay.mp4"
     };
-    // MVP card uses its own separate video; player profiles keep their individual videos.
     const source = isMVP ? "videos/mvp.mp4" : videoFiles[normalizedName];
 
+    // Start with sound directly from the player's click/tap. Native controls stay hidden.
+    // Browsers may still enforce their own autoplay-with-sound policy.
     video.pause();
     video.removeAttribute("src");
     video.load();
+    video.controls = false;
+    video.removeAttribute("controls");
+    video.removeAttribute("muted");
+    video.defaultMuted = false;
+    video.muted = false;
+    video.volume = 1;
+    video.autoplay = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.setAttribute("disablepictureinpicture", "");
+    video.setAttribute("controlslist", "nodownload noplaybackrate nofullscreen");
 
     if (!source) return;
     video.src = source;
-    video.muted = true;
-    video.loop = true;
-    video.playsInline = true;
-    video.currentTime = 0;
-
+    video.load();
     const playResult = video.play();
     if (playResult && typeof playResult.catch === "function") {
         playResult.catch(function(error) {
-            console.warn("Profile background video playback was blocked:", error);
+            // Sound autoplay may be restricted by mobile browser settings. Playback is
+            // attempted immediately in the profile's click/tap handler.
+            console.warn("Profile video playback was blocked by the browser:", error);
         });
     }
 }
