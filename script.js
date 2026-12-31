@@ -3592,13 +3592,16 @@ function logoHit() {
     if (logoArea) logoArea.classList.add("logo-hit");
 
     if (sound) {
-        try {
-            sound.pause();
-            sound.currentTime = 0;
-            const promise = sound.play();
-            if (promise) promise.catch(function () {});
-        } catch (e) {}
-    }
+    try {
+        sound.pause();
+        sound.currentTime = 0;
+        sound.playbackRate = 2;
+        sound.defaultPlaybackRate = 2;
+
+        const promise = sound.play();
+        if (promise) promise.catch(function () {});
+    } catch (e) {}
+}
 
     const width = stage.clientWidth;
     const height = stage.clientHeight;
