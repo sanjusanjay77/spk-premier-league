@@ -5491,3 +5491,19 @@ body.spk-is-scrolling .award-card {
 .record-card.ducks p {
     color: #cfd8dc !important;
 }
+
+
+
+/* MOST MATCH WINS — VISIBLE TEXT */
+.top-in-board-section .top-board-overall-wins .top-board-value {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-weight: 900 !important;
+    text-shadow: 0 2px 5px rgba(0,0,0,.8) !important;
+}
+
+.top-in-board-section .top-board-overall-wins h3,
+.top-in-board-section .top-board-overall-wins .top-board-label {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
