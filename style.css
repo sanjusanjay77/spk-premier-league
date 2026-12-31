@@ -5270,3 +5270,55 @@ html { scroll-behavior: smooth; }
     #consistencyChampionSection .consistency-detail,
     .top-board-card { transition: none !important; animation: none !important; }
 }
+
+
+/* ==========================================================
+   SPK PREMIUM AWARD POLISH — focused on requested sections
+   ========================================================== */
+.mvp-section .mvp-card {
+    position:relative; overflow:hidden; isolation:isolate;
+    border:1px solid rgba(255,215,110,.62);
+    background:linear-gradient(125deg,rgba(255,196,75,.18),rgba(111,76,190,.15),rgba(14,25,48,.88));
+    box-shadow:0 12px 32px rgba(0,0,0,.25),0 0 24px rgba(255,190,70,.16);
+    transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease;
+}
+.mvp-section .mvp-card::after {
+    content:""; position:absolute; inset:-60% auto -60% -35%; width:28%;
+    transform:rotate(22deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);
+    animation:spkMvpShine 5s ease-in-out infinite; pointer-events:none; z-index:-1;
+}
+.mvp-section .mvp-card:hover { transform:translateY(-5px); border-color:#ffe39a; box-shadow:0 18px 38px rgba(0,0,0,.3),0 0 30px rgba(255,202,85,.25); }
+.mvp-section .mvp-card img { box-shadow:0 0 0 4px rgba(255,215,110,.14),0 0 24px rgba(255,205,90,.35); }
+.mvp-section #mvpName { color:#ffe6a0; text-shadow:0 0 15px rgba(255,201,85,.32); }
+.mvp-section #mvpStats { color:rgba(255,255,255,.9); font-weight:700; line-height:1.55; }
+@keyframes spkMvpShine { 0%,65%,100% { left:-35%; opacity:0; } 72% { opacity:1; } 90% { left:120%; opacity:0; } }
+.win-section .win-card {
+    position:relative; overflow:hidden; border-radius:22px !important;
+    background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(8,17,35,.88)) !important;
+    box-shadow:0 10px 26px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.win-section .win-card::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; box-shadow:inset 0 0 24px rgba(255,215,100,.07); }
+.win-section .win-percent { font-weight:900; letter-spacing:-1px; text-shadow:0 0 16px rgba(255,215,100,.38); }
+.top-in-board-section .top-board-overall-wins { background:linear-gradient(145deg,rgba(255,205,90,.16),rgba(20,27,48,.92)) !important; }
+#consistencyChampionSection .consistency-player.is-champion { animation:spkChampionPulse 3s ease-in-out infinite; }
+@keyframes spkChampionPulse { 0%,100% { box-shadow:0 0 12px rgba(255,215,0,.2),0 0 25px rgba(255,174,0,.08); } 50% { box-shadow:0 0 18px rgba(255,215,0,.36),0 0 34px rgba(255,174,0,.17); } }
+.compare-card { position:relative; overflow:hidden; border-color:rgba(178,145,255,.85) !important; background:radial-gradient(circle at 50% 0%,rgba(134,93,255,.22),transparent 42%),linear-gradient(145deg,#111a31,#18253e 55%,#101827) !important; box-shadow:0 14px 36px rgba(0,0,0,.3),0 0 26px rgba(153,117,255,.18) !important; }
+.compare-grid { position:relative; align-items:stretch; }
+.compare-grid .compare-player { background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025)) !important; border-color:rgba(164,147,255,.42) !important; }
+.compare-grid .compare-player h2 { color:#f1eaff; text-shadow:0 0 12px rgba(171,143,255,.28); }
+.h2h-vs-badge { position:absolute; z-index:3; left:50%; top:50%; transform:translate(-50%,-50%); width:48px; height:48px; display:grid; place-items:center; border-radius:50%; border:2px solid rgba(255,255,255,.8); background:linear-gradient(145deg,#ffcf70,#9c75ff); color:#17152a; font-size:14px; font-weight:1000; letter-spacing:1px; box-shadow:0 0 0 7px rgba(18,27,48,.78),0 0 24px rgba(183,145,255,.5); pointer-events:none; }
+.compare-card .winner-box { border-color:rgba(255,218,125,.8); background:linear-gradient(90deg,rgba(255,207,100,.16),rgba(150,118,255,.12)); }
+.award-card { border-color:rgba(255,190,90,.45) !important; background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(10,18,35,.82)) !important; }
+.award-card .award-box { border-radius:15px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.045); padding:12px; }
+.award-card .award-box:first-child { border-color:rgba(255,183,86,.4); }
+.award-card .award-box:nth-child(2) { border-color:rgba(102,195,255,.38); }
+.award-card .award-holder { display:inline-flex; align-items:center; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.12); font-weight:800; }
+@media (max-width:600px) { .h2h-vs-badge { width:38px;height:38px;font-size:11px;box-shadow:0 0 0 4px rgba(18,27,48,.82),0 0 16px rgba(183,145,255,.42); } .mvp-section .mvp-card { gap:14px;padding:16px; } .mvp-section .mvp-card img { width:100px;height:100px; } }
+@media (prefers-reduced-motion:reduce) { .mvp-section .mvp-card::after,#consistencyChampionSection .consistency-player.is-champion { animation:none !important; } }
+
+.head-to-head-section .compare-select { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; padding:16px; border:1px solid rgba(170,145,255,.35); border-radius:20px; background:linear-gradient(120deg,rgba(126,91,220,.12),rgba(255,255,255,.045)); box-shadow:0 10px 26px rgba(0,0,0,.16); }
+.head-to-head-section .compare-select select { min-width: min(220px,38vw); border:1px solid rgba(175,150,255,.55); border-radius:12px; padding:12px 14px; background:#17233b; color:#fff; font-weight:700; }
+.head-to-head-section .compare-select .vs { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; color:#1c1730; background:linear-gradient(145deg,#ffe08c,#a98bff); box-shadow:0 0 18px rgba(174,140,255,.38); font-size:14px; font-weight:1000; }
+.head-to-head-section .compare-select button { border:1px solid rgba(255,226,157,.65); border-radius:999px; padding:12px 24px; color:#21182b; background:linear-gradient(120deg,#ffe08b,#b99aff); font-weight:900; letter-spacing:.3px; box-shadow:0 7px 18px rgba(157,121,255,.25); transition:transform .2s ease,box-shadow .2s ease; }
+.head-to-head-section .compare-select button:hover { transform:translateY(-2px); box-shadow:0 11px 24px rgba(157,121,255,.36); }
+@media (max-width:600px) { .head-to-head-section .compare-select { gap:9px; } .head-to-head-section .compare-select select { min-width:100%; } }
