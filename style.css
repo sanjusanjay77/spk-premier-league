@@ -5479,23 +5479,59 @@ body.spk-is-scrolling .award-card {
     -webkit-text-fill-color: #f74557 !important;
 }
 
-/* Hall of Fame — Highest Score */
+/* Hall of Fame — Highest Score: box colour only */
 .hall-of-fame .hof-grid > .hof-card:first-child {
-    border-color: rgba(44,242,54,.62) !important;
-    box-shadow: 0 12px 28px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.1), 0 0 18px rgba(44,242,54,.10) !important;
+    border-color: rgba(44, 242, 54, .62) !important;
+    box-shadow:
+        0 12px 28px rgba(0,0,0,.2),
+        inset 0 1px rgba(255,255,255,.1),
+        0 0 18px rgba(44,242,54,.20) !important;
 }
+
 .hall-of-fame .hof-grid > .hof-card:first-child::before {
-    background: linear-gradient(90deg, #2cf236, #b4f8b9, #2cf236) !important;
-}
-.hall-of-fame .hof-grid > .hof-card:first-child h3,
-.hall-of-fame .hof-grid > .hof-card:first-child p {
-    color: #2cf236 !important;
-    -webkit-text-fill-color: #2cf236 !important;
-    text-shadow: 0 0 15px rgba(44,242,54,.24) !important;
+    background: linear-gradient(
+        90deg,
+        #2cf236,
+        #b4f8b9,
+        #2cf236
+    ) !important;
 }
 
 /* Top In Board */
 .top-in-board-section .top-board-overall-wins .top-board-match-count {
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
+}
+
+
+/* Tournament Records — Most Sixes Hit */
+.records-grid .record-card.sixes {
+    --spk-border-a: #ed9639;
+    --spk-border-b: #ed9639;
+    --spk-border-c: #ed9639;
+    --spk-border-d: #ed9639;
+}
+
+/* Tournament Records — Most Catches */
+.records-grid .record-card.catches-record {
+    --spk-border-a: #de509e;
+    --spk-border-b: #de509e;
+    --spk-border-c: #de509e;
+    --spk-border-d: #de509e;
+}
+
+/* Top In Board — Most Sixes in a Day (first card) */
+.top-in-board-section .top-board-card:nth-child(1) {
+    --spk-border-a: #f0ed41;
+    --spk-border-b: #f0ed41;
+    --spk-border-c: #f0ed41;
+    --spk-border-d: #f0ed41;
+}
+
+/* Top In Board — Most Catches in a Day (fifth card) */
+.top-in-board-section .top-board-card:nth-child(5) {
+    --spk-border-a: #b56edb;
+    --spk-border-b: #b56edb;
+    --spk-border-c: #b56edb;
+    --spk-border-d: #b56edb;
 }
