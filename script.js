@@ -3748,7 +3748,7 @@ function logoHit() {
         window.setTimeout(function () {
 
             stage.replaceChildren();
-            stage.classList.add("active");
+            stage.classList.remove("active");
 
             if (logoArea) {
                 logoArea.classList.remove("logo-hit");
