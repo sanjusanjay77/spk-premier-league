@@ -2186,29 +2186,19 @@ function comparePlayers() {
                         ${escapeHTML(player1)}
                     </h2>
 
-                    <div class="compare-stat">
-                        🏏 Runs: ${a.runs}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="runs">🏏 Runs: ${a.runs}</button>
 
-                    <div class="compare-stat">
-                        🎯 Wickets: ${a.wickets}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="wickets">🎯 Wickets: ${a.wickets}</button>
 
-                    <div class="compare-stat">
-                        💥 Sixes: ${a.sixes}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="sixes">💥 Sixes: ${a.sixes}</button>
 
-                    <div class="compare-stat">
-                        4️⃣ Fours: ${a.fours}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="fours">4️⃣ Fours: ${a.fours}</button>
 
-                    <div class="compare-stat">
-                        ⚡ SR: ${avgSR1.toFixed(1)}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="strikeRate">⚡ SR: ${avgSR1.toFixed(1)}</button>
 
-                    <div class="compare-stat">
-                        🛡 ECO: ${eco1.toFixed(2)}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="economy">🛡 ECO: ${eco1.toFixed(2)}</button>
+                    <button type="button" class="compare-stat" data-comparison-stat="catches">🧤 Catches: ${a.catches}</button>
+                    <button type="button" class="compare-stat" data-comparison-stat="ballsBowled">🎳 Balls Bowled: ${a.ballsBowled} <small>(${Math.floor(a.ballsBowled / 6)}.${a.ballsBowled % 6} overs)</small></button>
 
                 </div>
 
@@ -2221,34 +2211,27 @@ function comparePlayers() {
                         ${escapeHTML(player2)}
                     </h2>
 
-                    <div class="compare-stat">
-                        🏏 Runs: ${b.runs}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="runs">🏏 Runs: ${b.runs}</button>
 
-                    <div class="compare-stat">
-                        🎯 Wickets: ${b.wickets}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="wickets">🎯 Wickets: ${b.wickets}</button>
 
-                    <div class="compare-stat">
-                        💥 Sixes: ${b.sixes}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="sixes">💥 Sixes: ${b.sixes}</button>
 
-                    <div class="compare-stat">
-                        4️⃣ Fours: ${b.fours}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="fours">4️⃣ Fours: ${b.fours}</button>
 
-                    <div class="compare-stat">
-                        ⚡ SR: ${avgSR2.toFixed(1)}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="strikeRate">⚡ SR: ${avgSR2.toFixed(1)}</button>
 
-                    <div class="compare-stat">
-                        🛡 ECO: ${eco2.toFixed(2)}
-                    </div>
+                    <button type="button" class="compare-stat" data-comparison-stat="economy">🛡 ECO: ${eco2.toFixed(2)}</button>
+                    <button type="button" class="compare-stat" data-comparison-stat="catches">🧤 Catches: ${b.catches}</button>
+                    <button type="button" class="compare-stat" data-comparison-stat="ballsBowled">🎳 Balls Bowled: ${b.ballsBowled} <small>(${Math.floor(b.ballsBowled / 6)}.${b.ballsBowled % 6} overs)</small></button>
 
                 </div>
 
             </div>
 
+            <div class="comparison-metric-detail" id="comparisonMetricDetail" aria-live="polite">
+                <span class="comparison-metric-hint">Select any statistic to compare the difference.</span>
+            </div>
 
             <div class="winner-box">
 
@@ -2281,6 +2264,26 @@ function comparePlayers() {
         </div>
 
     `;
+
+    const metricLabels = { runs: "Runs", wickets: "Wickets", sixes: "Sixes", fours: "Fours", strikeRate: "Strike Rate", economy: "Economy", catches: "Catches", ballsBowled: "Balls Bowled" };
+    result.querySelectorAll("[data-comparison-stat]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const key = button.dataset.comparisonStat;
+            const valueA = key === "strikeRate" ? avgSR1 : key === "economy" ? eco1 : num(a[key]);
+            const valueB = key === "strikeRate" ? avgSR2 : key === "economy" ? eco2 : num(b[key]);
+            const max = Math.max(valueA, valueB, 1);
+            const left = (valueA / max) * 100;
+            const right = (valueB / max) * 100;
+            const difference = Math.abs(valueA - valueB);
+            const detail = result.querySelector("#comparisonMetricDetail");
+            if (!detail) return;
+            detail.innerHTML = `<h3>${metricLabels[key]} Difference</h3>
+                <div class="comparison-metric-values"><strong>${escapeHTML(player1)}: ${Number(valueA.toFixed(2))}</strong><strong>${escapeHTML(player2)}: ${Number(valueB.toFixed(2))}</strong></div>
+                <div class="comparison-connector"><span class="comparison-endpoint" style="left:${left}%"></span><span class="comparison-line"></span><span class="comparison-endpoint second" style="left:${right}%"></span><b class="comparison-difference">Difference: ${Number(difference.toFixed(2))}</b></div>
+                <p>${difference === 0 ? "Both players are equal." : `${escapeHTML(valueA > valueB ? player1 : player2)} leads by ${Number(difference.toFixed(2))} ${metricLabels[key]}.`}</p>`;
+            result.querySelectorAll("[data-comparison-stat]").forEach(el => el.classList.toggle("is-selected", el.dataset.comparisonStat === key));
+        });
+    });
 
 }
 
@@ -4114,13 +4117,14 @@ function renderTopInBoard() {
         const name = String(p.name || "").trim();
         if (!date || !name) return;
         const key = `${date}||${name}`;
-        if (!daily[key]) daily[key] = { date, name, runs: 0, sixes: 0, fours: 0, wickets: 0, catches: 0, matchIds: new Set() };
+        if (!daily[key]) daily[key] = { date, name, runs: 0, sixes: 0, fours: 0, wickets: 0, catches: 0, ballsBowled: 0, matchIds: new Set() };
         const d = daily[key];
         d.runs += num(p.runs);
         d.sixes += num(p.sixes);
         d.fours += num(p.fours);
         d.wickets += num(p.wickets);
         d.catches += num(p.catches);
+        d.ballsBowled += num(p.ballsBowled);
         d.matchIds.add(String(p.matchNo || date).trim());
     });
 
@@ -4130,7 +4134,8 @@ function renderTopInBoard() {
         { key: "fours", title: "Most Fours in a Day", icon: "4️⃣", unit: "fours" },
         { key: "wickets", title: "Most Wickets in a Day", icon: "🎯", unit: "wickets" },
         { key: "runs", title: "Most Runs in a Day", icon: "🏏", unit: "runs" },
-        { key: "catches", title: "Most Catches in a Day", icon: "🧤", unit: "catches" }
+        { key: "catches", title: "Most Catches in a Day", icon: "🧤", unit: "catches" },
+        { key: "ballsBowled", title: "Most Balls Bowled in a Day", icon: "🎳", unit: "balls bowled", color: "#21ebd3" }
     ];
 
     const cards = records.map((record) => {
@@ -4143,7 +4148,7 @@ function renderTopInBoard() {
             <article class="top-board-card">
                 <div class="top-board-icon">${record.icon}</div>
                 <h3>${record.title}</h3>
-                <strong class="top-board-value">${highest}</strong>
+                <strong class="top-board-value"${record.color ? ` style="color:${record.color};text-shadow:0 0 16px ${record.color}55"` : ""}>${highest}</strong>
                 <span class="top-board-unit">${record.unit}</span>
                 <div class="top-board-winner">${winnerText}</div>
             </article>`;
