@@ -2174,99 +2174,55 @@ function comparePlayers() {
     }
 
 
+    const duelStats = [
+        ["runs", "🏏 Runs", a.runs, b.runs],
+        ["wickets", "🎯 Wickets", a.wickets, b.wickets],
+        ["sixes", "💥 Sixes", a.sixes, b.sixes],
+        ["fours", "4️⃣ Fours", a.fours, b.fours],
+        ["strikeRate", "⚡ Strike rate", avgSR1, avgSR2, 1],
+        ["economy", "🛡 Economy", eco1, eco2, 2],
+        ["catches", "🧤 Catches", a.catches, b.catches],
+        ["ballsBowled", "🎳 Balls bowled", a.ballsBowled, b.ballsBowled]
+    ];
+    let leadsA = 0, leadsB = 0;
+    const rows = duelStats.map(([key, label, x, y, decimals = 0], i) => {
+        // Lower economy is better, and only counts when both players have bowled.
+        const comparable = key !== "economy" || (a.ballsBowled > 0 && b.ballsBowled > 0);
+        const aLeads = comparable && (key === "economy" ? x < y : x > y);
+        const bLeads = comparable && (key === "economy" ? y < x : y > x);
+        if (aLeads) leadsA++;
+        if (bLeads) leadsB++;
+        const max = Math.max(x, y) || 1;
+        const show = (value, balls) => key === "economy" && !balls ? "—" : value.toFixed(decimals);
+        const overs = balls => key === "ballsBowled" ? ` <small>(${consistencyOvers(balls)})</small>` : "";
+        return `<button type="button" class="duel-row" data-comparison-stat="${key}">
+            <span class="duel-val ${aLeads ? "lead" : ""}">${show(x, a.ballsBowled)}${overs(a.ballsBowled)}</span>
+            <span class="duel-label">${label}</span>
+            <span class="duel-val b ${bLeads ? "lead" : ""}">${show(y, b.ballsBowled)}${overs(b.ballsBowled)}</span>
+            <span class="duel-bars" style="animation-delay:${i * 0.07}s">
+                <span class="duel-bar" style="animation-delay:inherit"><i style="width:${x / max * 100}%"></i></span>
+                <span class="duel-bar b" style="animation-delay:inherit"><i style="width:${y / max * 100}%"></i></span>
+            </span>
+        </button>`;
+    }).join("");
+    const side = (p, name, leads, cls) => `<div class="duel-player ${cls}">
+        <img src="${p.photo}" alt="${escapeHTML(name)}" decoding="async">
+        <h3>${escapeHTML(name)}</h3><small>Leads ${leads} of ${duelStats.length} stats</small></div>`;
+
     result.innerHTML = `
-
-        <div class="compare-card">
-
-            <div class="compare-grid">
-
-                <div class="h2h-vs-badge" aria-hidden="true">VS</div>
-                <div class="compare-player">
-
-                    <img src="${a.photo}" loading="lazy" decoding="async">
-
-                    <h2>
-                        ${escapeHTML(player1)}
-                    </h2>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="runs">🏏 Runs: ${a.runs}</button>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="wickets">🎯 Wickets: ${a.wickets}</button>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="sixes">💥 Sixes: ${a.sixes}</button>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="fours">4️⃣ Fours: ${a.fours}</button>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="strikeRate">⚡ SR: ${avgSR1.toFixed(1)}</button>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="economy">🛡 ECO: ${eco1.toFixed(2)}</button>
-                    <button type="button" class="compare-stat" data-comparison-stat="catches">🧤 Catches: ${a.catches}</button>
-                    <button type="button" class="compare-stat" data-comparison-stat="ballsBowled">🎳 Balls Bowled: ${a.ballsBowled} <small>(${Math.floor(a.ballsBowled / 6)}.${a.ballsBowled % 6} overs)</small></button>
-
-                </div>
-
-
-                <div class="compare-player">
-
-                    <img src="${b.photo}" loading="lazy" decoding="async">
-
-                    <h2>
-                        ${escapeHTML(player2)}
-                    </h2>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="runs">🏏 Runs: ${b.runs}</button>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="wickets">🎯 Wickets: ${b.wickets}</button>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="sixes">💥 Sixes: ${b.sixes}</button>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="fours">4️⃣ Fours: ${b.fours}</button>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="strikeRate">⚡ SR: ${avgSR2.toFixed(1)}</button>
-
-                    <button type="button" class="compare-stat" data-comparison-stat="economy">🛡 ECO: ${eco2.toFixed(2)}</button>
-                    <button type="button" class="compare-stat" data-comparison-stat="catches">🧤 Catches: ${b.catches}</button>
-                    <button type="button" class="compare-stat" data-comparison-stat="ballsBowled">🎳 Balls Bowled: ${b.ballsBowled} <small>(${Math.floor(b.ballsBowled / 6)}.${b.ballsBowled % 6} overs)</small></button>
-
-                </div>
-
-            </div>
-
+        <div class="duel">
+            <div class="duel-top">${side(a, player1, leadsA, "")}<div class="duel-vs">VS</div>${side(b, player2, leadsB, "b")}</div>
+            <div class="duel-rows">${rows}</div>
             <div class="comparison-metric-detail" id="comparisonMetricDetail" aria-live="polite">
                 <span class="comparison-metric-hint">Select any statistic to compare the difference.</span>
             </div>
-
-            <div class="winner-box">
-
-                🏆 Head-to-Head Winner:
-                ${escapeHTML(winner)}
-
-            </div>
-
-
+            <div class="duel-winner">🏆 Head-to-Head Winner: ${escapeHTML(winner)}<small>Points = runs + 20 × wickets (${pointsA} vs ${pointsB})</small></div>
             <div class="lead-box">
-
-                <h3>
-                    📊 Lead Analysis
-                </h3>
-
-                <p>
-                    🏏 ${escapeHTML(runLeader)}
-                    leads by
-                    <b>${runLead} Runs</b>
-                </p>
-
-                <p>
-                    🎯 ${escapeHTML(wicketLeader)}
-                    leads by
-                    <b>${wicketLead} Wickets</b>
-                </p>
-
+                <h3>📊 Lead Analysis</h3>
+                <p>🏏 ${escapeHTML(runLeader)} leads by <b>${runLead} Runs</b></p>
+                <p>🎯 ${escapeHTML(wicketLeader)} leads by <b>${wicketLead} Wickets</b></p>
             </div>
-
-        </div>
-
-    `;
+        </div>`;
 
     const metricLabels = { runs: "Runs", wickets: "Wickets", sixes: "Sixes", fours: "Fours", strikeRate: "Strike Rate", economy: "Economy", catches: "Catches", ballsBowled: "Balls Bowled" };
     result.querySelectorAll("[data-comparison-stat]").forEach((button) => {
@@ -2283,7 +2239,7 @@ function comparePlayers() {
             detail.innerHTML = `<h3>${metricLabels[key]} Difference</h3>
                 <div class="comparison-metric-values"><strong>${escapeHTML(player1)}: ${Number(valueA.toFixed(2))}</strong><strong>${escapeHTML(player2)}: ${Number(valueB.toFixed(2))}</strong></div>
                 <div class="comparison-connector"><span class="comparison-endpoint" style="left:${left}%"></span><span class="comparison-line"></span><span class="comparison-endpoint second" style="left:${right}%"></span><b class="comparison-difference">Difference: ${Number(difference.toFixed(2))}</b></div>
-                <p>${difference === 0 ? "Both players are equal." : `${escapeHTML(valueA > valueB ? player1 : player2)} leads by ${Number(difference.toFixed(2))} ${metricLabels[key]}.`}</p>`;
+                <p>${difference === 0 ? "Both players are equal." : `${escapeHTML((key === "economy" ? valueA < valueB : valueA > valueB) ? player1 : player2)} leads by ${Number(difference.toFixed(2))} ${metricLabels[key]}.`}</p>`;
             result.querySelectorAll("[data-comparison-stat]").forEach(el => el.classList.toggle("is-selected", el.dataset.comparisonStat === key));
         });
     });
