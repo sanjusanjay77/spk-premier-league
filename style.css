@@ -5950,31 +5950,92 @@ body.spk-is-scrolling .award-card {
     box-sizing: border-box;
 }
 
-/* On narrow screens, preserve all three columns with horizontal scrolling
-   rather than shrinking the cards or stacking them vertically. */
-@media (max-width: 700px) {
-    .win-section #winPercentageContainer,
-    #datePerformanceContainer,
-    .consistency-leaderboard {
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        padding-bottom: 10px;
-    }
-    .win-section #winPercentageContainer .win-grid,
-    .date-performance-grid,
-    .consistency-leaderboard {
-        grid-template-columns: repeat(3, minmax(220px, 1fr)) !important;
-        min-width: 700px;
-    }
-    .win-section #winPercentageContainer .win-card,
-    .date-performance-grid .date-player-card,
-    .consistency-player {
-        min-height: 250px;
-    }
-}
-
 /* Only change the Most Match Wins Overall value color. */
 .top-board-overall-wins .top-board-value {
     color: #fa57fa !important;
     text-shadow: 0 0 16px rgba(250, 87, 250, .32) !important;
 }
+
+
+/* =========================================================
+   THREE-ACROSS LAYOUT (no horizontal scrolling) + TOP CARD COLOUR
+   ========================================================= */
+/* The container was a 3-column grid, squeezing all cards into one column. */
+body #datePerformanceContainer { display:block !important; width:100%; overflow:visible; }
+
+body .win-section #winPercentageContainer { overflow:visible; }
+body .win-section #winPercentageContainer .win-grid,
+body #datePerformanceContainer .date-performance-grid,
+body #consistencyChampionSection .consistency-leaderboard {
+    display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:clamp(6px,2vw,22px) !important; min-width:0 !important; width:100%; align-items:stretch;
+}
+.win-section { width:100%; max-width:1200px; margin-inline:auto; box-sizing:border-box; padding-inline:20px; }
+
+/* Win % boxes use the same style as Match Day boxes */
+body .win-section #winPercentageContainer .win-card,
+body #datePerformanceContainer .date-player-card {
+    display:flex; flex-direction:column; align-items:center; min-width:0; min-height:0; box-sizing:border-box;
+    padding:clamp(12px,2.2vw,25px) clamp(6px,1.8vw,20px) !important;
+    border-radius:22px !important; text-align:center;
+    background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04)) !important;
+    box-shadow:0 15px 35px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.12) !important;
+}
+body .win-section #winPercentageContainer .win-card img,
+body #datePerformanceContainer .date-player-img {
+    width:clamp(72px,11vw,125px); height:clamp(72px,11vw,125px); max-width:100%;
+    box-sizing:border-box; border-radius:50%; object-fit:cover; padding:3px; margin:0 auto;
+    border:3px solid #ffd700; box-shadow:0 0 20px rgba(255,215,0,.35);
+}
+body .win-section #winPercentageContainer .win-card h2,
+body #datePerformanceContainer .date-player-card h3 {
+    margin:12px 0; font-size:clamp(15px,2.2vw,22px); color:#fff; overflow-wrap:anywhere;
+}
+body .win-section #winPercentageContainer .win-rate-track { width:100%; }
+body .win-section #winPercentageContainer .win-stat-line,
+body #datePerformanceContainer .date-stat {
+    display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 10px;
+    width:100%; box-sizing:border-box; margin:8px 0 0; padding:10px 6px; border-radius:12px;
+    background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.08);
+    font-size:clamp(12px,1.5vw,16px); font-weight:600; text-align:center;
+}
+#datePerformanceContainer .date-stat small { display:block; font-size:clamp(11px,1.2vw,13px); opacity:.8; }
+#datePerformanceContainer .date-stat strong { font-size:clamp(20px,2.6vw,28px); }
+#datePerformanceContainer .runs-stat { color:#ffd700; }
+#datePerformanceContainer .wickets-stat { color:#b98cff; }
+#datePerformanceContainer .date-match-count { margin-top:10px; font-size:clamp(12px,1.4vw,15px); }
+
+/* Consistency Champion tiles: stacked content so three fit across */
+body #consistencyChampionSection .consistency-player {
+    display:flex !important; flex-direction:column; align-items:center; justify-content:flex-start;
+    gap:8px; min-width:0; min-height:0; box-sizing:border-box; text-align:center;
+    padding:16px clamp(5px,1.4vw,17px) !important;
+}
+#consistencyChampionSection .consistency-player-main { align-items:center; }
+#consistencyChampionSection .consistency-rank { font-size:clamp(14px,2vw,22px); }
+#consistencyChampionSection .consistency-score { font-size:clamp(18px,2.6vw,26px); }
+#consistencyChampionSection .consistency-stat-columns { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:clamp(6px,1.4vw,14px); }
+#consistencyChampionSection .consistency-stat-columns section { min-width:0; overflow-wrap:anywhere; }
+#consistencyChampionSection .consistency-stat-list span { flex-wrap:wrap; }
+
+@media (max-width:600px) {
+    .win-section, body .date-performance-section, body #consistencyChampionSection { padding-inline:6px !important; }
+    #consistencyChampionSection .consistency-detail { padding:10px; }
+    #consistencyChampionSection .consistency-stat-columns section { padding:8px 5px; }
+}
+
+/* Most Match Wins Overall: full-width top card, #fa57fa */
+body .top-in-board-section #topInBoardContainer .top-board-card.top-board-overall-wins {
+    grid-column:1 / -1; order:-1;
+    border:2px solid #fa57fa !important;
+    background:linear-gradient(145deg,rgba(250,87,250,.24),rgba(250,87,250,.08),rgba(20,27,48,.92)) !important;
+    box-shadow:0 0 18px rgba(250,87,250,.32),inset 0 0 18px rgba(250,87,250,.12) !important;
+}
+body .top-in-board-section .top-board-overall-wins::before { background:#fa57fa !important; }
+body .top-in-board-section .top-board-overall-wins h3,
+body .top-in-board-section #topInBoardContainer .top-board-overall-wins .top-board-value {
+    color:#fa57fa !important; -webkit-text-fill-color:#fa57fa !important;
+    text-shadow:0 0 14px rgba(250,87,250,.45) !important;
+}
+/* Keep the "TIED #1" badge clear of the player name on phones. */
+body #consistencyChampionSection .consistency-rank { width:auto !important; height:auto !important; max-width:100%; line-height:1.3 !important; white-space:normal; flex:none; }
