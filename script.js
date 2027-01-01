@@ -980,7 +980,7 @@ function preloadPlayerProfileVideo(playerName, isMVP = false) {
     const source = getSPKProfileVideoSource(playerName, isMVP);
     const video = document.getElementById("playerProfileBackgroundVideo");
     if (!source || !video || (video.src && video.src.endsWith(source))) return;
-    video.preload = "auto";
+    video.preload = "metadata";
     video.src = source;
     video.load();
 }
@@ -993,22 +993,6 @@ function startPlayerProfileVideo(playerName, isMVP = false) {
     const source = getSPKProfileVideoSource(playerName, isMVP);
     if (!source) return;
 
-    // Run profile dancing only while the background video is actually playing.
-    if (video.dataset.spkDanceEventsReady !== "true") {
-        video.dataset.spkDanceEventsReady = "true";
-        video.addEventListener("play", function() {
-            const profileModal = document.getElementById("playerModal");
-            if (profileModal) profileModal.classList.add("profile-video-dancing");
-        });
-        video.addEventListener("pause", function() {
-            const profileModal = document.getElementById("playerModal");
-            if (profileModal) profileModal.classList.remove("profile-video-dancing");
-        });
-        video.addEventListener("ended", function() {
-            const profileModal = document.getElementById("playerModal");
-            if (profileModal) profileModal.classList.remove("profile-video-dancing");
-        });
-    }
 
     // Keep sound enabled. This function is called synchronously from the profile/MVP click.
     // Do not call load() before play(): on some mobile browsers it can interrupt the
@@ -1021,7 +1005,7 @@ function startPlayerProfileVideo(playerName, isMVP = false) {
     video.muted = false;
     video.volume = 1;
     video.autoplay = true;
-    video.preload = "auto";
+    video.preload = "metadata";
     video.loop = true;
     video.playsInline = true;
     video.setAttribute("playsinline", "");
@@ -2638,6 +2622,7 @@ function generateWinPercentage() {
                 <img src="${playerPhotos[name] || ""}" alt="${escapeHTML(name)}" loading="lazy" decoding="async">
                 <h2>${escapeHTML(name)}</h2>
                 <div class="win-percent">${winPercent}%</div>
+                <div class="win-rate-track" role="img" aria-label="${winPercent}% win rate"><span style="width:${Math.max(0, Math.min(100, Number(winPercent)))}%"></span></div>
                 <p class="win-stat-line">🏆 Wins: ${wins}</p>
                 <p class="win-stat-line">🎯 Matches: ${matches}</p>
             </div>`;
