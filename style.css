@@ -6141,3 +6141,8 @@ select, button { touch-action:manipulation; }
     .arena-go:hover, button.duel-row:hover, .consistency-player:hover, .compare-player:hover,
     .top-board-card:hover, .date-player-card:hover, .win-card:hover, #dateSelector:hover { transform:none !important; }
 }
+
+/* Smooth popup video: nothing else animates while it plays. */
+#playerModal .modal-img, #playerModal .stat-row { animation:none !important; }
+body.spk-video-open > *:not(#playerModal), body.spk-video-open > *:not(#playerModal) *, body.spk-video-open > *:not(#playerModal) *::before { animation-play-state:paused !important; }
+body.spk-video-open .party { display:none !important; }
