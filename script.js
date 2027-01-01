@@ -2291,6 +2291,22 @@ function comparePlayers() {
 }
 
 
+
+
+/* Close the comparison result when the user moves to another section. */
+document.addEventListener("click", function(event) {
+    const section = document.querySelector(".head2head");
+    const result = document.getElementById("comparisonResult");
+    if (!section || !result || !result.innerHTML.trim()) return;
+    if (!section.contains(event.target)) {
+        result.innerHTML = "";
+        const p1 = document.getElementById("player1");
+        const p2 = document.getElementById("player2");
+        if (p1) p1.value = "";
+        if (p2) p2.value = "";
+    }
+}, true);
+
 /* =========================================================
    HALL OF FAME
    ========================================================= */
@@ -4191,7 +4207,7 @@ function renderTopInBoard() {
             }).join('<br>') : 'Awaiting match data'}</div>
         </article>`;
 
-    container.innerHTML = cards.join("") + winsCard;
+    container.innerHTML = winsCard + cards.join("");
 }
 
 
