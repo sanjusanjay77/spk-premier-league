@@ -2216,7 +2216,7 @@ function comparePlayers() {
             <div class="comparison-metric-detail" id="comparisonMetricDetail" aria-live="polite">
                 <span class="comparison-metric-hint">Select any statistic to compare the difference.</span>
             </div>
-            <div class="duel-winner">🏆 Head-to-Head Winner: ${escapeHTML(winner)}<small>Points = runs + 20 × wickets (${pointsA} vs ${pointsB})</small></div>
+            <div class="duel-winner">🏆 Head-to-Head Winner: ${escapeHTML(winner)}</div>
             <div class="lead-box">
                 <h3>📊 Lead Analysis</h3>
                 <p>🏏 ${escapeHTML(runLeader)} leads by <b>${runLead} Runs</b></p>
@@ -4036,19 +4036,16 @@ allPlayers.forEach(function(name, i) {
     const sixes = sixerWins[name] || 0;
     const total = orange + purple + sixes;
 
+    const rank = allPlayers.filter(n => (orangeWins[n] || 0) + (purpleWins[n] || 0) + (sixerWins[n] || 0) > total).length;
+    const medal = ["🥇", "🥈", "🥉"][rank] || rank + 1;
     html += `
-        <article class="cab-card fx ${best && total === best ? "is-leader" : ""}" style="--i:${i}">
-            <img src="${playerPhotos[name] || ""}" alt="${escapeHTML(name)}" decoding="async">
-            <h3>${escapeHTML(name)}</h3>
-            <div class="cab-cup">🏆</div>
-            <strong class="cab-total" data-count="${total}">${total}</strong>
-            <span class="cab-caption">Total trophies</span>
-            <ul>
-                <li class="o"><span>🟠 Orange Cap</span><b data-count="${orange}">${orange}</b></li>
-                <li class="p"><span>🟣 Purple Cap</span><b data-count="${purple}">${purple}</b></li>
-                <li class="s"><span>💥 Sixer King</span><b data-count="${sixes}">${sixes}</b></li>
-            </ul>
-        </article>`;
+        <tr class="fx ${best && total === best ? "is-leader" : ""}" style="--i:${i}">
+            <th scope="row"><img src="${playerPhotos[name] || ""}" alt=""><span>${medal} ${escapeHTML(name)}</span></th>
+            <td data-count="${orange}">${orange}</td>
+            <td data-count="${purple}">${purple}</td>
+            <td data-count="${sixes}">${sixes}</td>
+            <td class="tt-total"><b data-count="${total}">${total}</b><i><u style="width:${best ? total / best * 100 : 0}%"></u></i></td>
+        </tr>`;
 });
 
 
@@ -4336,34 +4333,6 @@ document.addEventListener('click', event => {
     if (event.target.closest('.award-card') || event.target.closest('#awardHistory')) return;
     closeAwardHistory();
 });
-
-// Lightweight, one-shot falling sparkles when Top In Board enters the viewport.
-function setupTopBoardFireworks() {
-    const section = document.getElementById('top-in-board-section') || document.querySelector('.top-in-board-section');
-    if (!section || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting || section.dataset.sparklesPlayed) return;
-            section.dataset.sparklesPlayed = 'true';
-            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            const layer = document.createElement('div');
-            layer.className = 'top-board-sparkles';
-            for (let i = 0; i < 12; i++) {
-                const spark = document.createElement('i');
-                spark.style.left = `${(i * 37 + 11) % 100}%`;
-                spark.style.animationDelay = `${(i % 6) * 0.16}s`;
-                spark.style.setProperty('--spark-drift', `${((i % 5) - 2) * 24}px`);
-                layer.appendChild(spark);
-            }
-            section.appendChild(layer);
-            window.setTimeout(() => layer.remove(), 1800);
-            observer.disconnect();
-        });
-    }, { threshold: 0.25 });
-    observer.observe(section);
-}
-
-setupTopBoardFireworks();
 
 // Light one-time entrance motion for the visual sections as they enter view.
 (function setupSectionEntranceEffects() {
@@ -4669,7 +4638,7 @@ function showDatePerformance() {
             isOpen: () => !!byId('comparisonResult')?.innerHTML.trim(),
             close: () => {
                 byId('comparisonResult').innerHTML = '';
-                ['player1', 'player2'].forEach(id => { if (byId(id)) byId(id).value = ''; });
+                [1, 2].forEach(n => { byId('player' + n).value = ''; showPickFace(n); });
             }
         },
         {
@@ -4756,3 +4725,63 @@ if ('IntersectionObserver' in window) {
     const pauser = new IntersectionObserver(entries => entries.forEach(e => e.target.classList.toggle('spk-offscreen', !e.isIntersecting)), { rootMargin: '100px' });
     document.querySelectorAll('body > section, body > header').forEach(el => pauser.observe(el));
 }
+
+function showPickFace(n) {
+    const name = document.getElementById('player' + n).value, face = document.getElementById('face' + n);
+    face.innerHTML = name ? `<img src="${playerPhotos[name] || ''}" alt="${escapeHTML(name)}">` : '?';
+}
+
+/* Slow fireworks + party paper, replayed every time these sections come into view. */
+(function setupCelebrations() {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'party';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const colors = ['#ffd54a', '#fa57fa', '#4fd8ff', '#7dff8a', '#ff6b6b', '#fff'];
+    const pick = () => colors[Math.random() * colors.length | 0];
+    const DURATION = 4.5;
+    let bits = [], frame = 0, age = 0, last = 0, nextBurst = 0, w = 0, h = 0;
+
+    function burst() {
+        const x = w * (.15 + Math.random() * .7), y = h * (.15 + Math.random() * .35), color = pick();
+        for (let i = 0; i < 36; i++) {
+            const angle = i / 36 * Math.PI * 2, speed = 50 + Math.random() * 60;
+            bits.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, color, life: 2.2, spark: true });
+        }
+    }
+    function tick(now) {
+        const dt = Math.min(.05, (now - last) / 1000 || 0);
+        last = now; age += dt;
+        if (age > nextBurst && age < DURATION - 1.5) { burst(); nextBurst += .7; }
+        ctx.clearRect(0, 0, w, h);
+        bits = bits.filter(p => {
+            p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+            p.vy += (p.spark ? 25 : 12) * dt;
+            if (p.spark) { p.vx *= .99; p.vy *= .99; }
+            if (p.life <= 0 || p.y > h + 20) return false;
+            ctx.globalAlpha = Math.min(1, p.life);
+            ctx.fillStyle = p.color;
+            if (p.spark) { ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill(); }
+            else ctx.fillRect(p.x + Math.sin(age * 2 + p.phase) * 14, p.y, 8 * Math.abs(Math.cos(age * 3 + p.phase)) + 1, 12);
+            return true;
+        });
+        if (age < DURATION) frame = requestAnimationFrame(tick);
+        else { ctx.clearRect(0, 0, w, h); bits = []; frame = 0; }
+    }
+    function celebrate() {
+        const scale = Math.min(window.devicePixelRatio || 1, 1.5);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = w * scale; canvas.height = h * scale;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        bits = Array.from({ length: w < 600 ? 60 : 110 }, () => ({ x: Math.random() * w, y: -Math.random() * h * .6,
+            vx: Math.random() * 20 - 10, vy: 70 + Math.random() * 60, color: pick(), life: DURATION, phase: Math.random() * 7 }));
+        age = 0; nextBurst = 0; last = performance.now();
+        if (!frame) frame = requestAnimationFrame(tick);
+    }
+    // Fires when a section reaches the middle of the screen; re-arms once it leaves.
+    const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) celebrate(); }),
+        { rootMargin: '-35% 0px -35% 0px' });
+    document.querySelectorAll('.top-in-board-section, .cap-section, .hall-of-fame, .mvp-section').forEach(s => observer.observe(s));
+})();
