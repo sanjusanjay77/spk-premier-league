@@ -47,3 +47,27 @@ body #cabinet{position:relative;max-width:560px;gap:10px;padding:10px 26px;borde
 .burst{position:absolute;left:50%;top:35%;font-style:normal;color:#ffe066;pointer-events:none;animation:burst .9s ease-out forwards}
 @keyframes burst{to{translate:var(--x) var(--y);opacity:0;rotate:180deg}}
 @media (prefers-reduced-motion:reduce){#cabinet::before,#cabinet::after,.stands figure svg,.stands figure::before,.stands figure::after{animation:none!important}}
+
+/* calmer, lifelike cabinet */
+body #cabinet{background:repeating-linear-gradient(91deg,#0000 0 9px,#00000030 9px 11px,#0000 11px 23px,#ffffff0d 23px 24px),linear-gradient(90deg,#2c160a,#5a3218 12%,#3d2010 50%,#5a3218 88%,#2c160a)}
+#cabinet::before,#cabinet::after{width:6px;left:10px;box-shadow:0 0 8px #ffc96a88;animation-duration:1.6s;opacity:.85}
+#cabinet::after{left:auto;right:10px}
+.case,.case.champ{border-top:3px solid #fff1c8;background:radial-gradient(ellipse 80% 75% at 50% 0,#ffe9b84d,transparent 70%),repeating-linear-gradient(90deg,#3a0d16 0 14px,#33090f 14px 28px);box-shadow:inset 0 0 30px #000c}
+.plate{background:linear-gradient(100deg,#8c6a24,#e9cf85 35%,#a98634 60%,#d8ba68);box-shadow:0 2px 5px #000a}
+.stands{border-bottom:7px solid #bfe3ff66;box-shadow:0 8px 10px -6px #000}
+.stands figure:not(.none) svg{animation:none;filter:drop-shadow(0 0 5px #ffd87a66);-webkit-box-reflect:below -6px linear-gradient(#0000 75%,#0004)}
+.stands figure:not(.none)::before,.stands figure:not(.none)::after{font-size:.6rem;animation-duration:3.2s}
+.stands figure.spin svg{animation:turn .9s ease}
+/* win percentage: same cards, richer finish */
+body .win-section .win-card{position:relative;overflow:hidden;border:2px solid transparent!important;border-radius:22px!important;background:linear-gradient(165deg,#1b2a52,#0a1024) padding-box,conic-gradient(from var(--a),#3ddc97,#38bdf8,#a78bfa,#ffd166,#3ddc97) border-box!important;color:#fff;animation:rim 5s linear infinite;transition:translate .25s}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes rim{to{--a:360deg}}
+body .win-section .win-card:hover{translate:0 -6px}
+body .win-section .win-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#ffffff1f 50%,transparent 60%) 150% 0/250% 100% no-repeat;transition:background-position .7s}
+body .win-section .win-card:hover::after{background-position:-50% 0}
+body .win-section .win-percent{font-size:2.4rem;font-weight:900;background:linear-gradient(#fff6c8,#ffb020);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+body .win-section .win-rate-track{height:12px;border-radius:99px;overflow:hidden;background:#ffffff1c}
+body .win-section .win-rate-track span{display:block;height:100%;background:repeating-linear-gradient(115deg,#3ddc97 0 10px,#22b87c 10px 20px)}
+body .win-section .win-card.is-leader{box-shadow:0 0 28px #ffd16688}
+body .win-section .win-card.is-leader h2::before{content:"👑 "}
+@media (prefers-reduced-motion:reduce){body .win-section .win-card{animation:none}}
