@@ -2583,6 +2583,7 @@ function generateWinPercentage() {
     const summary = getSPKMatchWinSummary();
     const names = [...summary.appearances.keys()];
     let html = '<div class="win-grid">';
+    const bestRate = Math.max(0, ...names.map(n => (summary.wins.get(n) || 0) / (summary.appearances.get(n)?.size || 1)));
 
     names.forEach(function(name, index) {
         const matches = summary.appearances.get(name)?.size || 0;
@@ -2590,10 +2591,10 @@ function generateWinPercentage() {
         const winPercent = matches > 0 ? (wins / matches * 100).toFixed(1) : "0.0";
         let glowClass = name === "Sanjay" ? "sanjay-glow" : name === "Karthick" ? "karthick-glow" : name === "Pranesh" ? "pranesh-glow" : "";
         html += `
-            <div class="win-card ${glowClass}" style="--win-card-delay:${(index % 6) * 0.11}s">
-                <img src="${playerPhotos[name] || ""}" alt="${escapeHTML(name)}" loading="lazy" decoding="async">
+            <div class="win-card fx ${glowClass} ${bestRate && wins / matches === bestRate ? "is-leader" : ""}" style="--i:${index};--p:${winPercent}">
+                <div class="win-ring"><img src="${playerPhotos[name] || ""}" alt="${escapeHTML(name)}" decoding="async"></div>
                 <h2>${escapeHTML(name)}</h2>
-                <div class="win-percent">${winPercent}%</div>
+                <div class="win-percent" data-count="${winPercent}" data-decimals="1" data-suffix="%">${winPercent}%</div>
                 <div class="win-rate-track" role="img" aria-label="${winPercent}% win rate"><span style="width:${Math.max(0, Math.min(100, Number(winPercent)))}%"></span></div>
                 <p class="win-stat-line">🏆 Wins: ${wins}</p>
                 <p class="win-stat-line">🎯 Matches: ${matches}</p>
@@ -2601,6 +2602,7 @@ function generateWinPercentage() {
     });
     html += "</div>";
     setHTML("winPercentageContainer", html);
+    spkAnimate(document.getElementById("winPercentageContainer"));
 }
 
 /* =========================================================
@@ -4025,52 +4027,28 @@ allPlayers.sort(function(a, b) {
 // CREATE TABLE
 // ==========================================
 
+const best = Math.max(0, ...allPlayers.map(n => (orangeWins[n] || 0) + (purpleWins[n] || 0) + (sixerWins[n] || 0)));
 let html = "";
 
-
-allPlayers.forEach(function(name) {
-
-    const orange =
-        orangeWins[name] || 0;
-
-    const purple =
-        purpleWins[name] || 0;
-
-    const sixes =
-        sixerWins[name] || 0;
-
-    const total =
-        orange +
-        purple +
-        sixes;
-
+allPlayers.forEach(function(name, i) {
+    const orange = orangeWins[name] || 0;
+    const purple = purpleWins[name] || 0;
+    const sixes = sixerWins[name] || 0;
+    const total = orange + purple + sixes;
 
     html += `
-        <tr>
-
-            <td class="trophy-player">
-                ${name}
-            </td>
-
-            <td class="orange-count">
-                ${orange}
-            </td>
-
-            <td class="purple-count">
-                ${purple}
-            </td>
-
-            <td class="sixes-count">
-                ${sixes}
-            </td>
-
-            <td class="total-trophies">
-                ${total}
-            </td>
-
-        </tr>
-    `;
-
+        <article class="cab-card fx ${best && total === best ? "is-leader" : ""}" style="--i:${i}">
+            <img src="${playerPhotos[name] || ""}" alt="${escapeHTML(name)}" decoding="async">
+            <h3>${escapeHTML(name)}</h3>
+            <div class="cab-cup">🏆</div>
+            <strong class="cab-total" data-count="${total}">${total}</strong>
+            <span class="cab-caption">Total trophies</span>
+            <ul>
+                <li class="o"><span>🟠 Orange Cap</span><b data-count="${orange}">${orange}</b></li>
+                <li class="p"><span>🟣 Purple Cap</span><b data-count="${purple}">${purple}</b></li>
+                <li class="s"><span>💥 Sixer King</span><b data-count="${sixes}">${sixes}</b></li>
+            </ul>
+        </article>`;
 });
 
 
@@ -4087,6 +4065,7 @@ const table =
 if (table) {
 
     table.innerHTML = html;
+    spkAnimate(table);
 
 }
 
@@ -4288,14 +4267,15 @@ function renderConsistencyChampion() {
         previousScore = p.overall;
         const tied = rankings.filter(x => sameScore(x.overall, p.overall)).length > 1;
         const rankLabel = currentRank === 1 ? (tied ? '🤝 TIED #1' : '🏆 #1') : `#${currentRank}${tied ? ' TIED' : ''}`;
-        return `<button type="button" class="consistency-player ${currentRank === 1 ? 'is-champion' : ''}" data-consistency-player="${escapeHTML(p.name)}" aria-label="View ${escapeHTML(p.name)} consistency summary">
+        return `<button type="button" class="consistency-player fx ${currentRank === 1 ? 'is-champion' : ''}" style="--i:${index};--p:${p.overall.toFixed(1)}" data-consistency-player="${escapeHTML(p.name)}" aria-label="View ${escapeHTML(p.name)} consistency summary">
             <span class="consistency-rank">${rankLabel}</span>
             <span class="consistency-player-main"><strong>${escapeHTML(p.name)}</strong>
             <small>${p.matches.length} matches · ${p.totalRuns} runs · ${p.totalWickets} wickets · ${p.totalCatches} catches</small></span>
-            <span class="consistency-score">${p.overall.toFixed(1)}%</span><span class="consistency-open">View player summary ↗</span>
+            <span class="cons-ring"><img src="${playerPhotos[p.name] || ""}" alt="" decoding="async"></span><span class="consistency-score" data-count="${p.overall.toFixed(1)}" data-decimals="1" data-suffix="%">${p.overall.toFixed(1)}%</span><span class="consistency-open">View player summary ↗</span>
         </button>`;
     }).join('');
 
+    spkAnimate(leaderboard);
     leaderboard.querySelectorAll('[data-consistency-player]').forEach(button => {
         button.addEventListener('click', () => {
             const player = rankings.find(p => p.name === button.dataset.consistencyPlayer);
@@ -4328,9 +4308,9 @@ function renderConsistencyPlayerDetail(player) {
     detail.innerHTML = `
         <div class="consistency-detail-heading"><div><span class="consistency-kicker">PLAYER TOURNAMENT SUMMARY</span><h3>${escapeHTML(player.name)}</h3><p>${rows.length} completed match appearances · independently calculated</p></div><div class="consistency-overall"><strong>${player.overall.toFixed(1)}%</strong><span>Overall consistency</span></div></div>
         <div class="consistency-metric-grid">
-            <article><span>🏏 Batting consistency</span><strong>${player.batting.toFixed(1)}%</strong><small>${player.battingSuccess}/${rows.length} matches with 10+ runs</small></article>
-            <article><span>🎯 Bowling consistency</span><strong>${player.bowling === null ? 'N/A' : player.bowling.toFixed(1) + '%'}</strong><small>${player.bowling === null ? 'No bowling entries recorded' : `${player.bowlingSuccess} successful bowling appearances`}</small></article>
-            <article><span>🧤 Fielding consistency</span><strong>${player.fielding.toFixed(1)}%</strong><small>${player.fieldingSuccess}/${rows.length} matches with catches</small></article>
+            <article><span>🏏 Batting consistency</span><strong>${player.batting.toFixed(1)}%</strong><small>${player.battingSuccess}/${rows.length} matches with 10+ runs</small><i class="cons-bar"><u style="width:${player.batting}%"></u></i></article>
+            <article><span>🎯 Bowling consistency</span><strong>${player.bowling === null ? 'N/A' : player.bowling.toFixed(1) + '%'}</strong><small>${player.bowling === null ? 'No bowling entries recorded' : `${player.bowlingSuccess} successful bowling appearances`}</small><i class="cons-bar"><u style="width:${player.bowling || 0}%"></u></i></article>
+            <article><span>🧤 Fielding consistency</span><strong>${player.fielding.toFixed(1)}%</strong><small>${player.fieldingSuccess}/${rows.length} matches with catches</small><i class="cons-bar"><u style="width:${player.fielding}%"></u></i></article>
         </div>
         <div class="consistency-stat-columns">
             <section><h4>🏏 Batting totals</h4><div class="consistency-stat-list"><span>Runs <b>${totalRuns}</b></span><span>Balls faced <b>${totalBalls}</b></span><span>Strike rate <b>${strikeRate}</b></span><span>Fours <b>${totalFours}</b></span><span>Sixes <b>${totalSixes}</b></span></div></section>
@@ -4356,32 +4336,6 @@ document.addEventListener('click', event => {
     if (event.target.closest('.award-card') || event.target.closest('#awardHistory')) return;
     closeAwardHistory();
 });
-
-// Close daily batting/bowling history only after scrolling DOWN past its final match row.
-// Do not close merely because the opened panel is initially below the viewport.
-(function setupAwardAutoCollapse() {
-    const panel = document.getElementById('awardHistory');
-    if (!panel) return;
-    let previousY = window.scrollY || 0;
-    let scheduled = false;
-    const checkPanelExit = () => {
-        scheduled = false;
-        const currentY = window.scrollY || 0;
-        const scrollingDown = currentY > previousY;
-        previousY = currentY;
-        if (!scrollingDown || !panel.classList.contains('award-open')) return;
-        const rows = panel.querySelectorAll('.daily-award-card, .award-card');
-        const lastRow = rows.length ? rows[rows.length - 1] : panel.lastElementChild;
-        if (!lastRow) return;
-        // Close when the last displayed match record has completely passed above the screen.
-        if (lastRow.getBoundingClientRect().bottom < 0) closeAwardHistory();
-    };
-    window.addEventListener('scroll', () => {
-        if (scheduled) return;
-        scheduled = true;
-        window.requestAnimationFrame(checkPanelExit);
-    }, { passive: true });
-})();
 
 // Lightweight, one-shot falling sparkles when Top In Board enters the viewport.
 function setupTopBoardFireworks() {
@@ -4425,25 +4379,6 @@ setupTopBoardFireworks();
     sections.forEach(section => observer.observe(section));
 })();
 
-
-/* Pause expensive decorative paint during active scrolling, then restore it. */
-(function setupScrollPerformanceMode() {
-    let endScrollTimer = 0;
-    let framePending = false;
-    window.addEventListener("scroll", function() {
-        if (!framePending) {
-            framePending = true;
-            window.requestAnimationFrame(function() {
-                document.body.classList.add("spk-is-scrolling");
-                framePending = false;
-            });
-        }
-        window.clearTimeout(endScrollTimer);
-        endScrollTimer = window.setTimeout(function() {
-            document.body.classList.remove("spk-is-scrolling");
-        }, 150);
-    }, { passive: true });
-})();
 
 /* =========================================================
    START WEBSITE
@@ -4753,6 +4688,11 @@ function showDatePerformance() {
                 document.querySelectorAll('.consistency-player.is-selected').forEach(el => el.classList.remove('is-selected'));
             }
         }
+        ,{
+            section: document.querySelector('.awards-section'),
+            isOpen: () => !!byId('awardHistory')?.classList.contains('award-open'),
+            close: closeAwardHistory
+        }
     ].filter(panel => panel.section);
 
     // Close a panel while keeping what the viewer is looking at in place.
@@ -4786,3 +4726,33 @@ function showDatePerformance() {
     });
     panels.forEach(panel => observer.observe(panel.section));
 })();
+
+/* Entrance and count-up animation, played once when a card first appears on screen. */
+function spkAnimate(root) {
+    if (!root) return;
+    const items = root.querySelectorAll('.fx');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('go')); return; }
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        entry.target.classList.add('go');
+        entry.target.querySelectorAll('[data-count]').forEach(el => {
+            const end = Number(el.dataset.count), places = Number(el.dataset.decimals || 0), suffix = el.dataset.suffix || '';
+            let start;
+            requestAnimationFrame(function step(now) {
+                start ??= now;
+                const t = Math.min(1, (now - start) / 900);
+                el.textContent = (end * (1 - Math.pow(1 - t, 3))).toFixed(places) + suffix;
+                if (t < 1) requestAnimationFrame(step);
+            });
+        });
+    }), { threshold: 0.2 });
+    items.forEach(el => observer.observe(el));
+}
+
+/* Speed: pause looping animations in sections that are off screen. */
+if ('IntersectionObserver' in window) {
+    const pauser = new IntersectionObserver(entries => entries.forEach(e => e.target.classList.toggle('spk-offscreen', !e.isIntersecting)), { rootMargin: '100px' });
+    document.querySelectorAll('body > section, body > header').forEach(el => pauser.observe(el));
+}
