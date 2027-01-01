@@ -6146,3 +6146,25 @@ select, button { touch-action:manipulation; }
 #playerModal .modal-img, #playerModal .stat-row { animation:none !important; }
 body.spk-video-open > *:not(#playerModal), body.spk-video-open > *:not(#playerModal) *, body.spk-video-open > *:not(#playerModal) *::before { animation-play-state:paused !important; }
 body.spk-video-open .party { display:none !important; }
+
+
+/* ===== MVP date picker and points table ===== */
+#mvpDateSelector { display:block; margin:0 auto 16px; padding:11px 22px; border-radius:12px; border:2px solid #ffd45c; background:#17233b; color:#fff; font-weight:700; }
+#mvpBreakdown { max-width:820px; margin:18px auto 0; overflow-x:auto; }
+#mvpBreakdown .mvp-table { width:100% !important; min-width:0 !important; margin:0 !important; border-collapse:collapse; background:#0e1630; color:#fff; text-align:center; border-radius:14px; overflow:hidden; }
+#mvpBreakdown .mvp-table tr > * { padding:9px 3px !important; min-width:0 !important; border:0; border-bottom:1px solid rgba(255,255,255,.1); background:transparent !important; color:#fff; font-size:clamp(11px,1.8vw,16px); white-space:normal !important; }
+#mvpBreakdown .mvp-table thead th { color:#ffe28b; }
+#mvpBreakdown .mvp-table small { display:block; font-size:.75em; opacity:.65; }
+#mvpBreakdown .mvp-table tr.is-mvp > * { background:#3a2f16 !important; }
+#mvpBreakdown .mvp-table .mvp-total { color:#ffd45c; font-weight:900; font-size:clamp(14px,2.2vw,20px); }
+.mvp-rule { margin:8px 0 0; text-align:center; font-size:12px; opacity:.75; }
+.duel-winner small { display:block; margin-top:6px; font-size:.65em; opacity:.85; }
+
+/* ===== Glow: Tournament Records and Top In Board ===== */
+body .records-grid .record-card.record-card,
+body .top-in-board-section #topInBoardContainer .top-board-card {
+    box-shadow:
+        0 0 10px var(--spk-border-a, #ffd45c),
+        0 0 28px var(--spk-border-b, #ffd45c),
+        inset 0 0 18px rgba(255,255,255,.08) !important;
+}
