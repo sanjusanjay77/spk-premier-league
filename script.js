@@ -4764,3 +4764,69 @@ function showDatePerformance() {
     );
 
 }
+
+
+/* =========================================================
+   AUTO-CLOSE: comparison, match day and consistency panels
+   close when you tap elsewhere or scroll past the section.
+   ========================================================= */
+(function setupPanelAutoClose() {
+    const byId = id => document.getElementById(id);
+    const panels = [
+        {
+            section: document.querySelector('.head2head'),
+            isOpen: () => !!byId('comparisonResult')?.innerHTML.trim(),
+            close: () => {
+                byId('comparisonResult').innerHTML = '';
+                ['player1', 'player2'].forEach(id => { if (byId(id)) byId(id).value = ''; });
+            }
+        },
+        {
+            section: document.querySelector('.date-performance-section'),
+            isOpen: () => !!byId('datePerformanceContainer')?.innerHTML.trim(),
+            close: () => {
+                byId('datePerformanceContainer').innerHTML = '';
+                byId('dateSelector').value = '';
+            }
+        },
+        {
+            section: byId('consistencyChampionSection'),
+            isOpen: () => !!document.querySelector('#consistencyPlayerDetail .consistency-detail-heading'),
+            close: () => {
+                byId('consistencyPlayerDetail').innerHTML = '<div class="consistency-empty">Select any player above to view their overall tournament summary.</div>';
+                document.querySelectorAll('.consistency-player.is-selected').forEach(el => el.classList.remove('is-selected'));
+            }
+        }
+    ].filter(panel => panel.section);
+
+    // Close a panel while keeping what the viewer is looking at in place.
+    function closeSteady(panel, anchor, edge) {
+        const root = document.documentElement;
+        const before = anchor.getBoundingClientRect()[edge];
+        root.style.overflowAnchor = 'none';
+        panel.close();
+        if (anchor.isConnected) {
+            const shift = anchor.getBoundingClientRect()[edge] - before;
+            if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+        }
+        requestAnimationFrame(() => { root.style.overflowAnchor = ''; });
+    }
+
+    document.addEventListener('click', event => {
+        panels.forEach(panel => {
+            if (panel.section.contains(event.target) || !panel.isOpen()) return;
+            closeSteady(panel, event.target, 'top');
+        });
+    }, true);
+
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            const panel = panels.find(p => p.section === entry.target);
+            if (entry.isIntersecting || !panel || !panel.isOpen()) return;
+            if (entry.boundingClientRect.bottom <= 0) closeSteady(panel, panel.section, 'bottom');
+            else panel.close();
+        });
+    });
+    panels.forEach(panel => observer.observe(panel.section));
+})();
