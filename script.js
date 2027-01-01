@@ -1667,9 +1667,9 @@ function generateCharts() {
 /* =========================================================
    MVP POINTS
    1 run = 2, 1 wicket = 10, 1 four = +2, 1 six = +4,
-   Catches are shown but not scored.
+   Each catch = 2.
    ========================================================= */
-const MVP_POINTS = { run: 2, wicket: 10, four: 2, six: 4 };
+const MVP_POINTS = { run: 2, wicket: 10, four: 2, six: 4, catch: 2 };
  
 function getPointsBreakdown(p) {
     const round = value => Math.round(value * 10) / 10;
@@ -1678,9 +1678,9 @@ function getPointsBreakdown(p) {
         wickets: num(p.wickets) * MVP_POINTS.wicket,
         fours: num(p.fours) * MVP_POINTS.four,
         sixes: num(p.sixes) * MVP_POINTS.six,
-        catches: num(p.catches)
+        catches: num(p.catches) * MVP_POINTS.catch
     };
-    parts.total = round(parts.runs + parts.wickets + parts.fours + parts.sixes);
+    parts.total = round(parts.runs + parts.wickets + parts.fours + parts.sixes + parts.catches);
     return parts;
 }
  
@@ -1745,12 +1745,12 @@ function showMVPForDate() {
                     ${cell(r.wickets, r.points.wickets)}
                     ${cell(r.fours, r.points.fours)}
                     ${cell(r.sixes, r.points.sixes)}
-                    <td>${r.catches}</td>
+                    ${cell(r.catches, r.points.catches)}
                     <td class="mvp-total">${r.points.total}</td>
                 </tr>`).join("")}
             </tbody>
         </table>
-        <p class="mvp-rule">Run 2 · Wicket 10 · Four +2 · Six +4</p>`);
+        <p class="mvp-rule">Run 2 · Wicket 10 · Four +2 · Six +4 · Catch +2</p>`);
  
 }
  
@@ -4182,15 +4182,17 @@ function renderConsistencyChampion() {
         const bowlingRows = rows.filter(r => r.hasBowlingRecord);
         const battingSuccess = battingRows.filter(r => r.runs >= 10).length;
         const bowlingSuccess = bowlingRows.filter(r => r.wickets >= 1 || (r.ballsBowled >= 6 && (r.runsConceded / (r.ballsBowled / 6)) <= 6)).length;
-        const fieldingSuccess = rows.filter(r => r.catches >= 1).length;
+        const fieldingRows = rows.filter(r => parseInt(String(r.matchNo).replace(/\D/g, ''), 10) >= 168);
+        const fieldingSuccess = fieldingRows.filter(r => r.catches >= 1).length;
         const batting = consistencyPct(battingSuccess, battingRows.length);
         const bowling = bowlingRows.length ? consistencyPct(bowlingSuccess, bowlingRows.length) : null;
-        const fielding = consistencyPct(fieldingSuccess, rows.length);
+        const fielding = fieldingRows.length ? consistencyPct(fieldingSuccess, fieldingRows.length) : null;
         // Equal-weight average of available categories; no comparison against another player's totals.
-        const activeScores = [batting, fielding];
+        const activeScores = [batting];
+        if (fielding !== null) activeScores.push(fielding);
         if (bowling !== null) activeScores.push(bowling);
         const overall = activeScores.reduce((a, b) => a + b, 0) / activeScores.length;
-        return { ...player, batting, bowling, fielding, overall, battingSuccess, bowlingSuccess, fieldingSuccess,
+        return { ...player, batting, bowling, fielding, overall, battingSuccess, bowlingSuccess, fieldingSuccess, fieldingMatches: fieldingRows.length,
             totalRuns: rows.reduce((s, r) => s + r.runs, 0),
             totalWickets: rows.reduce((s, r) => s + r.wickets, 0),
             totalCatches: rows.reduce((s, r) => s + r.catches, 0),
@@ -4251,7 +4253,7 @@ function renderConsistencyPlayerDetail(player) {
         <div class="consistency-metric-grid">
             <article><span>🏏 Batting consistency</span><strong>${player.batting.toFixed(1)}%</strong><small>${player.battingSuccess}/${rows.length} matches with 10+ runs</small><i class="cons-bar"><u style="width:${player.batting}%"></u></i></article>
             <article><span>🎯 Bowling consistency</span><strong>${player.bowling === null ? 'N/A' : player.bowling.toFixed(1) + '%'}</strong><small>${player.bowling === null ? 'No bowling entries recorded' : `${player.bowlingSuccess} successful bowling appearances`}</small><i class="cons-bar"><u style="width:${player.bowling || 0}%"></u></i></article>
-            <article><span>🧤 Fielding consistency</span><strong>${player.fielding.toFixed(1)}%</strong><small>${player.fieldingSuccess}/${rows.length} matches with catches</small><i class="cons-bar"><u style="width:${player.fielding}%"></u></i></article>
+            <article><span>🧤 Fielding consistency</span><strong>${player.fielding === null ? 'N/A' : player.fielding.toFixed(1) + '%'}</strong><small>${player.fieldingSuccess}/${player.fieldingMatches} matches (from match 168) with catches</small><i class="cons-bar"><u style="width:${player.fielding}%"></u></i></article>
         </div>
         <div class="consistency-stat-columns">
             <section><h4>🏏 Batting totals</h4><div class="consistency-stat-list"><span>Runs <b>${totalRuns}</b></span><span>Balls faced <b>${totalBalls}</b></span><span>Strike rate <b>${strikeRate}</b></span><span>Fours <b>${totalFours}</b></span><span>Sixes <b>${totalSixes}</b></span></div></section>
