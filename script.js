@@ -993,6 +993,23 @@ function startPlayerProfileVideo(playerName, isMVP = false) {
     const source = getSPKProfileVideoSource(playerName, isMVP);
     if (!source) return;
 
+    // Run profile dancing only while the background video is actually playing.
+    if (video.dataset.spkDanceEventsReady !== "true") {
+        video.dataset.spkDanceEventsReady = "true";
+        video.addEventListener("play", function() {
+            const profileModal = document.getElementById("playerModal");
+            if (profileModal) profileModal.classList.add("profile-video-dancing");
+        });
+        video.addEventListener("pause", function() {
+            const profileModal = document.getElementById("playerModal");
+            if (profileModal) profileModal.classList.remove("profile-video-dancing");
+        });
+        video.addEventListener("ended", function() {
+            const profileModal = document.getElementById("playerModal");
+            if (profileModal) profileModal.classList.remove("profile-video-dancing");
+        });
+    }
+
     // Keep sound enabled. This function is called synchronously from the profile/MVP click.
     // Do not call load() before play(): on some mobile browsers it can interrupt the
     // click's user-activation window and cause audible playback to be rejected.
@@ -1029,6 +1046,8 @@ function stopPlayerProfileVideo() {
     const video = document.getElementById("playerProfileBackgroundVideo");
     if (!video) return;
     video.pause();
+    const modal = document.getElementById("playerModal");
+    if (modal) modal.classList.remove("profile-video-dancing");
     // Keep the selected source attached so the browser can retain its buffered
     // data/cache. Removing src here forced a full network fetch on every reopen.
     try { video.currentTime = 0; } catch (error) {}
@@ -2609,18 +2628,18 @@ function generateWinPercentage() {
     const names = [...summary.appearances.keys()];
     let html = '<div class="win-grid">';
 
-    names.forEach(function(name) {
+    names.forEach(function(name, index) {
         const matches = summary.appearances.get(name)?.size || 0;
         const wins = summary.wins.get(name) || 0;
         const winPercent = matches > 0 ? (wins / matches * 100).toFixed(1) : "0.0";
         let glowClass = name === "Sanjay" ? "sanjay-glow" : name === "Karthick" ? "karthick-glow" : name === "Pranesh" ? "pranesh-glow" : "";
         html += `
-            <div class="win-card ${glowClass}">
+            <div class="win-card ${glowClass}" style="--win-card-delay:${(index % 6) * 0.11}s">
                 <img src="${playerPhotos[name] || ""}" alt="${escapeHTML(name)}" loading="lazy" decoding="async">
                 <h2>${escapeHTML(name)}</h2>
                 <div class="win-percent">${winPercent}%</div>
-                <p>🏆 Wins: ${wins}</p>
-                <p>🎯 Matches: ${matches}</p>
+                <p class="win-stat-line">🏆 Wins: ${wins}</p>
+                <p class="win-stat-line">🎯 Matches: ${matches}</p>
             </div>`;
     });
     html += "</div>";
@@ -3572,6 +3591,21 @@ function showFireworks(color) {
 let logoHitInProgress = false;
 let spkFormationTimer = null;
 
+function setupSPKLogoSound() {
+    const sound = document.getElementById("hitSound");
+    if (!sound || sound.dataset.spkCustomSoundReady === "true") return;
+    sound.dataset.spkCustomSoundReady = "true";
+    sound.src = "logo-hit-sound.mp3";
+    sound.preload = "auto";
+    sound.load();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupSPKLogoSound, { once: true });
+} else {
+    setupSPKLogoSound();
+}
+
 function logoHit() {
 
     if (logoHitInProgress) return;
@@ -3598,8 +3632,8 @@ function logoHit() {
     try {
         sound.pause();
         sound.currentTime = 0;
-        sound.playbackRate = 2;
-        sound.defaultPlaybackRate = 2;
+        sound.playbackRate = 1;
+        sound.defaultPlaybackRate = 1;
 
         const promise = sound.play();
         if (promise) promise.catch(function () {});
@@ -4150,6 +4184,7 @@ function renderTopInBoard() {
                 <h3>${record.title}</h3>
                 <strong class="top-board-value"${record.color ? ` style="color:${record.color};text-shadow:0 0 16px ${record.color}55"` : ""}>${highest}</strong>
                 <span class="top-board-unit">${record.unit}</span>
+                ${record.key === "ballsBowled" ? `<span class="top-board-overs">(${Math.floor(highest / 6)}.${highest % 6} overs)</span>` : ""}
                 <div class="top-board-winner">${winnerText}</div>
             </article>`;
     });
