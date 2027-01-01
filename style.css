@@ -6115,3 +6115,29 @@ body .win-section #winPercentageContainer .win-card * { animation:none !importan
 .trophy-section .tt thead tr > :first-child { width:32% !important; }
 .cap-section .capx-halo { height:auto !important; }
 .cap-section .capx-halo img { width:90% !important; height:auto !important; aspect-ratio:1 !important; margin:0 !important; padding:0 !important; border:0 !important; transform:none !important; animation:none !important; }
+
+/* ===== Trophy cabinet: compact award board, small photos ===== */
+.trophy-section .tt-wrap { background:none; padding:0; max-width:900px; margin:0 auto; }
+.trophy-section .tt { border-collapse:separate !important; border-spacing:0 10px; background:transparent; overflow:visible; }
+.trophy-section .tt thead tr > * { background:transparent !important; padding-block:4px !important; }
+.trophy-section .tt tbody tr, .trophy-section .tt tbody tr.is-leader { background:none; }
+.trophy-section .tt tbody tr > * { background:#131d3a !important; border:0; border-block:1px solid rgba(255,255,255,.14); padding-block:12px !important; }
+.trophy-section .tt tbody tr > :first-child { border-left:5px solid #7f8bb0; border-radius:14px 0 0 14px; }
+.trophy-section .tt tbody tr > :last-child { border-radius:0 14px 14px 0; border-right:1px solid rgba(255,255,255,.14); }
+.trophy-section .tt tbody tr.is-leader > * { background:#3a2f16 !important; border-color:#ffd45c; }
+.trophy-section .tt .tt-name { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.trophy-section .tt .tt-name img { width:34px !important; height:34px !important; margin:0 !important; border-width:1px !important; }
+.trophy-section .tt .tt-name small { margin-left:4px; }
+.trophy-section .tt td:not(.tt-total) { font-size:clamp(18px,2.6vw,26px); }
+@media (min-width:600px) { .trophy-section .tt .tt-name { flex-direction:row; justify-content:center; gap:10px; } }
+
+/* ===== Smoothness and reliable taps ===== */
+.party { display:none; }
+.bg-3d, .bg-3d span, .background-glow { animation:none !important; }
+body *:not(#playerModal) { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+.arena-vs { pointer-events:none; }
+select, button { touch-action:manipulation; }
+@media (hover:none) {
+    .arena-go:hover, button.duel-row:hover, .consistency-player:hover, .compare-player:hover,
+    .top-board-card:hover, .date-player-card:hover, .win-card:hover, #dateSelector:hover { transform:none !important; }
+}
