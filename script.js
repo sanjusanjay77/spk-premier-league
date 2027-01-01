@@ -1667,9 +1667,9 @@ function generateCharts() {
 /* =========================================================
    MVP POINTS
    1 run = 2, 1 wicket = 10, 1 four = +2, 1 six = +4,
-   10 dot balls = 3 (pro rata: 0.3 per dot ball).
+   Catches are shown but not scored.
    ========================================================= */
-const MVP_POINTS = { run: 2, wicket: 10, four: 2, six: 4, dotBall: 0.3 };
+const MVP_POINTS = { run: 2, wicket: 10, four: 2, six: 4 };
  
 function getPointsBreakdown(p) {
     const round = value => Math.round(value * 10) / 10;
@@ -1678,9 +1678,9 @@ function getPointsBreakdown(p) {
         wickets: num(p.wickets) * MVP_POINTS.wicket,
         fours: num(p.fours) * MVP_POINTS.four,
         sixes: num(p.sixes) * MVP_POINTS.six,
-        dots: round(num(p.dotBalls) * MVP_POINTS.dotBall)
+        catches: num(p.catches)
     };
-    parts.total = round(parts.runs + parts.wickets + parts.fours + parts.sixes + parts.dots);
+    parts.total = round(parts.runs + parts.wickets + parts.fours + parts.sixes);
     return parts;
 }
  
@@ -1689,8 +1689,8 @@ function getDatePoints(date) {
     const totals = {};
     players.forEach(p => {
         if (p.date !== date) return;
-        const t = totals[p.name] ||= { name: p.name, runs: 0, wickets: 0, fours: 0, sixes: 0, dotBalls: 0 };
-        ["runs", "wickets", "fours", "sixes", "dotBalls"].forEach(key => t[key] += num(p[key]));
+        const t = totals[p.name] ||= { name: p.name, runs: 0, wickets: 0, fours: 0, sixes: 0, catches: 0 };
+        ["runs", "wickets", "fours", "sixes", "catches"].forEach(key => t[key] += num(p[key]));
     });
     return Object.values(totals)
         .map(t => ({ ...t, points: getPointsBreakdown(t) }))
@@ -1737,7 +1737,7 @@ function showMVPForDate() {
     const cell = (count, points) => `<td>${count}<small>${points} pts</small></td>`;
     setHTML("mvpBreakdown", `
         <table class="mvp-table">
-            <thead><tr><th>Player</th><th>Runs</th><th>Wkts</th><th>4s</th><th>6s</th><th>Dots</th><th>Total</th></tr></thead>
+            <thead><tr><th>Player</th><th>Runs</th><th>Wkts</th><th>4s</th><th>6s</th><th>Catches</th><th>Total</th></tr></thead>
             <tbody>${rows.map(r => `
                 <tr class="${r.points.total === best ? "is-mvp" : ""}">
                     <th scope="row">${escapeHTML(r.name)}</th>
@@ -1745,12 +1745,12 @@ function showMVPForDate() {
                     ${cell(r.wickets, r.points.wickets)}
                     ${cell(r.fours, r.points.fours)}
                     ${cell(r.sixes, r.points.sixes)}
-                    ${cell(r.dotBalls, r.points.dots)}
+                    <td>${r.catches}</td>
                     <td class="mvp-total">${r.points.total}</td>
                 </tr>`).join("")}
             </tbody>
         </table>
-        <p class="mvp-rule">Run 2 · Wicket 10 · Four +2 · Six +4 · 10 dot balls 3 (0.3 each)</p>`);
+        <p class="mvp-rule">Run 2 · Wicket 10 · Four +2 · Six +4</p>`);
  
 }
  
@@ -2106,24 +2106,6 @@ function comparePlayers() {
             ) /
             b.ballsBowled
             : 0;
- 
- 
-    // Overall points across every match in the sheet.
-    const pointsA = getPointsBreakdown(a).total;
-    const pointsB = getPointsBreakdown(b).total;
- 
- 
-    let winner = "Tie";
- 
- 
-    if (pointsA > pointsB) {
-        winner = player1;
-    }
-    else if (pointsB > pointsA) {
-        winner = player2;
-    }
- 
- 
     const result =
         document.getElementById(
             "comparisonResult"
@@ -2136,7 +2118,6 @@ function comparePlayers() {
  
  
     const duelStats = [
-        ["points", "⭐ MVP points", pointsA, pointsB, 1],
         ["runs", "🏏 Runs", a.runs, b.runs],
         ["wickets", "🎯 Wickets", a.wickets, b.wickets],
         ["sixes", "💥 Sixes", a.sixes, b.sixes],
@@ -2167,6 +2148,7 @@ function comparePlayers() {
             </span>
         </button>`;
     }).join("");
+    const winner = leadsA > leadsB ? player1 : leadsB > leadsA ? player2 : "Tie";
     const side = (p, name, leads, cls) => `<div class="duel-player ${cls}">
         <img src="${p.photo}" alt="${escapeHTML(name)}" decoding="async">
         <h3>${escapeHTML(name)}</h3><small>Leads ${leads} of ${duelStats.length} stats</small></div>`;
@@ -2178,7 +2160,7 @@ function comparePlayers() {
             <div class="comparison-metric-detail" id="comparisonMetricDetail" aria-live="polite">
                 <span class="comparison-metric-hint">Select any statistic to compare the difference.</span>
             </div>
-            <div class="duel-winner">🏆 Head-to-Head Winner: ${escapeHTML(winner)}<small>${escapeHTML(player1)} ${pointsA} pts · ${escapeHTML(player2)} ${pointsB} pts (all matches)</small></div>
+            <div class="duel-winner">🏆 Head-to-Head Winner: ${escapeHTML(winner)}</div>
             <div class="lead-box">
                 <h3>📊 Lead Analysis</h3>
                 <p>🏏 ${escapeHTML(runLeader)} leads by <b>${runLead} Runs</b></p>
@@ -2186,7 +2168,7 @@ function comparePlayers() {
             </div>
         </div>`;
  
-    const metricLabels = { points: "MVP Points", runs: "Runs", wickets: "Wickets", sixes: "Sixes", fours: "Fours", strikeRate: "Strike Rate", economy: "Economy", catches: "Catches", ballsBowled: "Balls Bowled" };
+    const metricLabels = { runs: "Runs", wickets: "Wickets", sixes: "Sixes", fours: "Fours", strikeRate: "Strike Rate", economy: "Economy", catches: "Catches", ballsBowled: "Balls Bowled" };
     result.querySelectorAll("[data-comparison-stat]").forEach((button) => {
         button.addEventListener("click", () => {
             const key = button.dataset.comparisonStat;
