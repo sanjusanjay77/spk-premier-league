@@ -4771,3 +4771,20 @@ function showPickFace(n) {
     new MutationObserver(() => document.body.classList.toggle('spk-video-open', isOpen()))
         .observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
 })();
+
+/* =========================================================
+   VISITOR LOG: saves visit time and typed name to your Google Sheet.
+   Stays off until you paste your web app URL below.
+   ========================================================= */
+const VISIT_URL = "https://script.google.com/macros/s/AKfycbyKJ7NsL9HwoUU1qqL4FGYK2HZkrlSyjv_aqxOnwsysNZjSx3JklLZD_3WZWhnfUlMK/exec";
+
+(function logVisit() {
+    if (!VISIT_URL.startsWith("https://")) return;
+    let name = "";
+    try { name = localStorage.getItem("spkVisitor") || ""; } catch (e) {}
+    if (!name) {
+        name = (prompt("Enter your name. Your name and visit time are saved for the site owner. Press Cancel to stay a Guest.") || "").trim() || "Guest";
+        try { localStorage.setItem("spkVisitor", name); } catch (e) {}
+    }
+    fetch(VISIT_URL, { method: "POST", mode: "no-cors", body: name }).catch(() => {});
+})();
