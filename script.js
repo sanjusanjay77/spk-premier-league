@@ -3554,7 +3554,7 @@ function setupSPKLogoSound() {
     const sound = document.getElementById("hitSound");
     if (!sound || sound.dataset.spkCustomSoundReady === "true") return;
     sound.dataset.spkCustomSoundReady = "true";
-    sound.src = "logo-hit-sound.mp3";
+    sound.src = "logo-song.mp3";
     sound.preload = "auto";
     sound.load();
 }
@@ -4793,4 +4793,19 @@ function showPickFace(n) {
         new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) celebrate(); }), { threshold: .6 }).observe(logo);
         logo.addEventListener('click', celebrate);
     }
+})();
+
+/* Keep the popup video running: resume unexpected pauses and quieten the page behind it. */
+(function keepProfileVideoPlaying() {
+    const video = document.getElementById('playerProfileBackgroundVideo');
+    const modal = document.getElementById('playerModal');
+    if (!video || !modal) return;
+    const isOpen = () => getComputedStyle(modal).display !== 'none';
+    const resume = () => setTimeout(() => {
+        if (isOpen() && !document.hidden && video.paused) video.play().catch(() => {});
+    }, 150);
+    video.addEventListener('pause', resume);
+    document.addEventListener('visibilitychange', resume);
+    new MutationObserver(() => document.body.classList.toggle('spk-video-open', isOpen()))
+        .observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
 })();
