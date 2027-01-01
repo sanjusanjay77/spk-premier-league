@@ -5579,3 +5579,19 @@ body.spk-is-scrolling .award-card {
     will-change: transform, opacity;
     pointer-events: none;
 }
+
+
+/* SPK comparison metric selection and connecting difference line */
+.compare-stat[data-comparison-stat] { display:block; width:100%; text-align:left; color:inherit; font:inherit; cursor:pointer; border:1px solid rgba(255,255,255,.12); border-radius:9px; padding:8px 10px; background:rgba(255,255,255,.045); }
+.compare-stat[data-comparison-stat]:hover,.compare-stat[data-comparison-stat].is-selected { background:rgba(255,215,0,.13); border-color:rgba(255,215,0,.65); }
+.compare-stat small { opacity:.72; font-size:.78em; }
+.comparison-metric-detail { margin:20px 0 4px; padding:18px; border:1px solid rgba(255,255,255,.16); border-radius:14px; background:rgba(8,15,35,.55); text-align:center; }
+.comparison-metric-detail h3 { margin:0 0 12px; color:#ffe28b; }
+.comparison-metric-values { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:14px; }
+.comparison-connector { height:52px; margin:12px 5% 0; position:relative; display:flex; align-items:center; }
+.comparison-line { position:absolute; left:0; right:0; top:25px; height:3px; border-radius:4px; background:linear-gradient(90deg,#ffb347,#63b8ff); }
+.comparison-endpoint { position:absolute; top:17px; width:18px; height:18px; border-radius:50%; background:#ffb347; border:3px solid #fff; transform:translateX(-50%); z-index:1; }
+.comparison-endpoint.second { background:#63b8ff; }
+.comparison-difference { position:absolute; left:50%; top:-2px; transform:translateX(-50%); padding:4px 10px; border-radius:20px; background:#17213a; color:#fff; white-space:nowrap; font-size:13px; z-index:2; }
+.comparison-metric-detail p { margin:8px 0 0; font-weight:700; }
+.top-in-board-section .top-board-card:has(.top-board-value[style*="#21ebd3"]) { --spk-border-a:#21ebd3; --spk-border-b:#21ebd3; --spk-border-c:#21ebd3; --spk-border-d:#21ebd3; }
