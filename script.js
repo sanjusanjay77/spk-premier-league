@@ -162,6 +162,9 @@ async function loadPlayers() {
         // Ignore empty lines before parsing; this avoids creating useless player rows.
         const rows = csv.trim().split(/\r?\n/);
 
+        // Dot balls are read from whichever column header contains "dot".
+        const dotColumn = parseCSVLine(rows[0]).findIndex(header => /dot/i.test(header));
+
         players = rows
             .slice(1)
             .filter(row => row.trim())
@@ -215,6 +218,10 @@ async function loadPlayers() {
                     // Column N: wicket mode code A / B / C.
                     wicketMode:
                         String(cols[13] || "").trim().toUpperCase(),
+
+                    // Dot balls bowled (0 until the sheet has a "Dot Balls" column).
+                    dotBalls:
+                        dotColumn >= 0 ? num(cols[dotColumn]) : 0,
 
 
                 };
@@ -428,6 +435,7 @@ function getPlayerTotals() {
 
                 ballsFaced: 0,
                 ballsBowled: 0,
+                dotBalls: 0,
 
                 runsConceded: 0,
                 sixesGiven: 0,
@@ -458,6 +466,9 @@ function getPlayerTotals() {
 
         totals[name].ballsBowled +=
             num(player.ballsBowled);
+
+        totals[name].dotBalls +=
+            num(player.dotBalls);
 
         totals[name].runsConceded +=
             num(player.runsConceded);
@@ -964,7 +975,7 @@ function generatePlayerCards() {
 
 function openMVPProfile() {
     const mvpNameElement = document.getElementById("mvpName");
-    const mvpName = mvpNameElement ? mvpNameElement.textContent.trim() : "";
+    const mvpName = mvpNameElement ? mvpNameElement.textContent.split(" & ")[0].trim() : "";
     if (!mvpName || mvpName === "Loading...") return;
     openPlayer(mvpName, true);
 }
@@ -1654,131 +1665,92 @@ function generateCharts() {
 
 
 /* =========================================================
-   MVP
+   MVP POINTS
+   1 run = 2, 1 wicket = 10, 1 four = +2, 1 six = +4,
+   10 dot balls = 3 (pro rata: 0.3 per dot ball).
    ========================================================= */
+const MVP_POINTS = { run: 2, wicket: 10, four: 2, six: 4, dotBall: 0.3 };
+
+function getPointsBreakdown(p) {
+    const round = value => Math.round(value * 10) / 10;
+    const parts = {
+        runs: num(p.runs) * MVP_POINTS.run,
+        wickets: num(p.wickets) * MVP_POINTS.wicket,
+        fours: num(p.fours) * MVP_POINTS.four,
+        sixes: num(p.sixes) * MVP_POINTS.six,
+        dots: round(num(p.dotBalls) * MVP_POINTS.dotBall)
+    };
+    parts.total = round(parts.runs + parts.wickets + parts.fours + parts.sixes + parts.dots);
+    return parts;
+}
+
+// Every player's combined figures and points for one date, highest first.
+function getDatePoints(date) {
+    const totals = {};
+    players.forEach(p => {
+        if (p.date !== date) return;
+        const t = totals[p.name] ||= { name: p.name, runs: 0, wickets: 0, fours: 0, sixes: 0, dotBalls: 0 };
+        ["runs", "wickets", "fours", "sixes", "dotBalls"].forEach(key => t[key] += num(p[key]));
+    });
+    return Object.values(totals)
+        .map(t => ({ ...t, points: getPointsBreakdown(t) }))
+        .sort((a, b) => b.points.total - a.points.total);
+}
 
 function calculateMVP() {
 
-    if (!players.length) {
-        return;
+    if (!players.length) return;
+
+    const selector = document.getElementById("mvpDateSelector");
+
+    if (selector) {
+        // Newest date first; the latest is selected by default.
+        const dates = [...new Set(players.map(p => p.date).filter(Boolean))].reverse();
+        selector.innerHTML = dates
+            .map(date => `<option value="${escapeHTML(date)}">${escapeHTML(date)}</option>`)
+            .join("");
     }
 
+    showMVPForDate();
 
-    const latestDate =
-        players[players.length - 1].date;
+}
 
+function showMVPForDate() {
 
-    const latestDatePlayers =
-        players.filter(function(player) {
+    const selector = document.getElementById("mvpDateSelector");
+    const latestDate = players[players.length - 1].date;
+    const date = selector?.value || latestDate;
+    const rows = getDatePoints(date);
+    if (!rows.length) return;
 
-            return player.date ===
-                latestDate;
+    // Players level on points share the award.
+    const best = rows[0].points.total;
+    const winners = rows.filter(r => r.points.total === best);
 
-        });
+    setText("mvpTitle", date === latestDate ? "👑 MVP of the Week" : "👑 MVP of " + date);
+    setText("mvpName", winners.map(w => w.name).join(" & "));
+    setHTML("mvpStats", `📅 ${escapeHTML(date)}<br>⭐ ${best} MVP Points`);
 
+    const photo = document.getElementById("mvpPhoto");
+    if (photo) photo.src = playerPhotos[winners[0].name] || "";
 
-    const totals = {};
-
-
-    latestDatePlayers.forEach(
-        function(player) {
-
-            if (!totals[player.name]) {
-
-                totals[player.name] = {
-
-                    runs: 0,
-                    wickets: 0,
-                    sixes: 0
-
-                };
-
-            }
-
-
-            totals[player.name].runs +=
-                num(player.runs);
-
-            totals[player.name].wickets +=
-                num(player.wickets);
-
-            totals[player.name].sixes +=
-                num(player.sixes);
-
-        }
-    );
-
-
-    let mvpName = "";
-    let highestPoints = -1;
-
-
-    Object.keys(totals)
-        .forEach(function(name) {
-
-            const points =
-                totals[name].runs +
-                (
-                    totals[name].wickets *
-                    20
-                ) +
-                (
-                    totals[name].sixes *
-                    3
-                );
-
-
-            if (
-                points >
-                highestPoints
-            ) {
-
-                highestPoints =
-                    points;
-
-                mvpName =
-                    name;
-
-            }
-
-        });
-
-
-    setHTML(
-        "mvpTitle",
-        "👑 MVP of the Week"
-    );
-
-
-    setHTML(
-        "mvpName",
-        mvpName
-    );
-
-
-    const mvpPhoto =
-        document.getElementById(
-            "mvpPhoto"
-        );
-
-
-    if (mvpPhoto) {
-
-        mvpPhoto.src =
-            playerPhotos[mvpName] || "";
-
-    }
-
-
-    setHTML(
-        "mvpStats",
-        "📅 " +
-        latestDate +
-        "<br>" +
-        "⭐ " +
-        highestPoints +
-        " MVP Points"
-    );
+    const cell = (count, points) => `<td>${count}<small>${points} pts</small></td>`;
+    setHTML("mvpBreakdown", `
+        <table class="mvp-table">
+            <thead><tr><th>Player</th><th>Runs</th><th>Wkts</th><th>4s</th><th>6s</th><th>Dots</th><th>Total</th></tr></thead>
+            <tbody>${rows.map(r => `
+                <tr class="${r.points.total === best ? "is-mvp" : ""}">
+                    <th scope="row">${escapeHTML(r.name)}</th>
+                    ${cell(r.runs, r.points.runs)}
+                    ${cell(r.wickets, r.points.wickets)}
+                    ${cell(r.fours, r.points.fours)}
+                    ${cell(r.sixes, r.points.sixes)}
+                    ${cell(r.dotBalls, r.points.dots)}
+                    <td class="mvp-total">${r.points.total}</td>
+                </tr>`).join("")}
+            </tbody>
+        </table>
+        <p class="mvp-rule">Run 2 · Wicket 10 · Four +2 · Six +4 · 10 dot balls 3 (0.3 each)</p>`);
 
 }
 
@@ -2136,20 +2108,9 @@ function comparePlayers() {
             : 0;
 
 
-    const pointsA =
-        a.runs +
-        (
-            a.wickets *
-            20
-        );
-
-
-    const pointsB =
-        b.runs +
-        (
-            b.wickets *
-            20
-        );
+    // Overall points across every match in the sheet.
+    const pointsA = getPointsBreakdown(a).total;
+    const pointsB = getPointsBreakdown(b).total;
 
 
     let winner = "Tie";
@@ -2175,6 +2136,7 @@ function comparePlayers() {
 
 
     const duelStats = [
+        ["points", "⭐ MVP points", pointsA, pointsB, 1],
         ["runs", "🏏 Runs", a.runs, b.runs],
         ["wickets", "🎯 Wickets", a.wickets, b.wickets],
         ["sixes", "💥 Sixes", a.sixes, b.sixes],
@@ -2216,7 +2178,7 @@ function comparePlayers() {
             <div class="comparison-metric-detail" id="comparisonMetricDetail" aria-live="polite">
                 <span class="comparison-metric-hint">Select any statistic to compare the difference.</span>
             </div>
-            <div class="duel-winner">🏆 Head-to-Head Winner: ${escapeHTML(winner)}</div>
+            <div class="duel-winner">🏆 Head-to-Head Winner: ${escapeHTML(winner)}<small>${escapeHTML(player1)} ${pointsA} pts · ${escapeHTML(player2)} ${pointsB} pts (all matches)</small></div>
             <div class="lead-box">
                 <h3>📊 Lead Analysis</h3>
                 <p>🏏 ${escapeHTML(runLeader)} leads by <b>${runLead} Runs</b></p>
@@ -2224,7 +2186,7 @@ function comparePlayers() {
             </div>
         </div>`;
 
-    const metricLabels = { runs: "Runs", wickets: "Wickets", sixes: "Sixes", fours: "Fours", strikeRate: "Strike Rate", economy: "Economy", catches: "Catches", ballsBowled: "Balls Bowled" };
+    const metricLabels = { points: "MVP Points", runs: "Runs", wickets: "Wickets", sixes: "Sixes", fours: "Fours", strikeRate: "Strike Rate", economy: "Economy", catches: "Catches", ballsBowled: "Balls Bowled" };
     result.querySelectorAll("[data-comparison-stat]").forEach((button) => {
         button.addEventListener("click", () => {
             const key = button.dataset.comparisonStat;
