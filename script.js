@@ -980,7 +980,7 @@ function preloadPlayerProfileVideo(playerName, isMVP = false) {
     const source = getSPKProfileVideoSource(playerName, isMVP);
     const video = document.getElementById("playerProfileBackgroundVideo");
     if (!source || !video || (video.src && video.src.endsWith(source))) return;
-    video.preload = "metadata";
+    video.preload = "auto";
     video.src = source;
     video.load();
 }
@@ -1005,7 +1005,7 @@ function startPlayerProfileVideo(playerName, isMVP = false) {
     video.muted = false;
     video.volume = 1;
     video.autoplay = true;
-    video.preload = "metadata";
+    video.preload = "auto";
     video.loop = true;
     video.playsInline = true;
     video.setAttribute("playsinline", "");
