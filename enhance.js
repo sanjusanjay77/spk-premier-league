@@ -10,12 +10,12 @@ function spkByDate(date) {
   return Object.values(t);
 }
 
-let spkWinSort = "rate", spkWinRange = 0;
+let spkWinSort = "rate";
 generateWinPercentage = function () {
   const s = getSPKMatchWinSummary();
   const no = k => parseInt(k.split("||")[1].replace(/\D/g, ""), 10) || 0;
   const keys = [...s.matches.keys()].sort((a, b) => dateSortValue(a.split("||")[0]) - dateSortValue(b.split("||")[0]) || no(a) - no(b));
-  const used = spkWinRange ? keys.slice(-spkWinRange) : keys;
+  const used = keys;
   const list = [...s.appearances.keys()].map(name => {
     const mine = used.filter(k => s.matches.get(k).has(name));
     const w = mine.filter(k => s.winnerByMatch.get(k) === name).length, m = mine.length;
@@ -24,15 +24,14 @@ generateWinPercentage = function () {
   const top = Math.max(0, ...list.map(p => p[spkWinSort]));
   const btn = (attr, v, l, on) => `<button type="button" ${attr}="${v}" aria-pressed="${on}">${l}</button>`;
   setHTML("winPercentageContainer",
-    `<div class="wr-tabs">${[[0, "All matches"], [20, "Last 20"], [10, "Last 10"]].map(([v, l]) => btn("data-range", v, l, v === spkWinRange)).join("")}</div>
-     <div class="wr-tabs">${[["rate", "Win %"], ["w", "Wins"], ["m", "Played"]].map(([v, l]) => btn("data-sort", v, l, v === spkWinSort)).join("")}</div>` +
+    `<div class="wr-tabs">${[["rate", "Win %"], ["w", "Wins"], ["m", "Played"]].map(([v, l]) => btn("data-sort", v, l, v === spkWinSort)).join("")}</div>` +
     list.map((p, i) => `<div class="wr-row ${top && p[spkWinSort] === top ? "lead" : ""}" style="--i:${i};--p:${p.rate}">
       <div class="wr-ring"><img src="${spkPhoto(p.name)}" alt=""></div>
       <div><h3>${top && p[spkWinSort] === top ? "👑 " : ""}${escapeHTML(p.name)}</h3><div class="wr-bar"><i></i></div>
       <small>${p.w} wins in ${p.m} matches</small><div class="wr-form" aria-label="Recent results, oldest first">${p.form.map(w => `<em class="${w ? "w" : ""}">${w ? "W" : "L"}</em>`).join("")}</div></div>
       <b>${p.rate.toFixed(1)}%</b></div>`).join(""));
   document.querySelectorAll("#winPercentageContainer button").forEach(x => x.onclick = () => {
-    if (x.dataset.sort) spkWinSort = x.dataset.sort; else spkWinRange = +x.dataset.range;
+    spkWinSort = x.dataset.sort;
     generateWinPercentage();
   });
 };
@@ -47,11 +46,25 @@ updateTrophyCabinet = function () {
   if (!cab) { wrap.insertAdjacentHTML("beforebegin", '<div id="cabinet"></div>'); cab = document.getElementById("cabinet"); wrap.hidden = true; }
   const rows = [...body.rows].map(r => ({ name: r.querySelector(".tt-name>span").firstChild.textContent,
     v: [...r.querySelectorAll("[data-count]")].map(e => +e.dataset.count) })).sort((a, b) => b.v[3] - a.v[3]);
-  cab.innerHTML = rows.map(p => `<details class="shelf" ${p.v[3] === rows[0].v[3] ? "open" : ""}>
-    <summary><img src="${spkPhoto(p.name)}" alt=""><span>${escapeHTML(p.name)}</span><b>🏆 ${p.v[3]}</b></summary>
-    <div class="shelf-items">${["Orange Cap", "Purple Cap", "Sixer King"].map((l, i) =>
-      `<div class="cup c${i} ${p.v[i] ? "" : "none"}"><svg viewBox="0 0 64 72" aria-hidden="true"><path class="m" d="M16 6h32v18c0 12-7 19-16 19S16 36 16 24z"/><path class="h" d="M16 12H6c0 11 5 16 12 16M48 12h10c0 11-5 16-12 16"/><path class="m" d="M28 42h8v12h8v6H20v-6h8z"/><path fill="#4a2a10" d="M14 60h36v10H14z"/><path fill="#fff" opacity=".5" d="M21 10h5v18q-5-3-5-10z"/></svg><strong>×${p.v[i]}</strong><small>${l}</small></div>`).join("")}</div></details>`).join("");
+  cab.innerHTML = spkDefs + rows.map(p => `<div class="case ${p.v[3] && p.v[3] === rows[0].v[3] ? "champ" : ""}">
+    <div class="plate"><img src="${spkPhoto(p.name)}" alt=""><span>${escapeHTML(p.name)}</span><b>${p.v[3]} total</b></div>
+    <div class="stands">${["Orange Cap", "Purple Cap", "Sixer King"].map((l, i) =>
+      `<figure class="${p.v[i] ? "" : "none"}">${spkCup(i)}<figcaption><strong>${p.v[i]}</strong>${l}</figcaption></figure>`).join("")}</div></div>`).join("");
 };
+
+const spkGrad = (id, a, b, c) => `<linearGradient id="${id}" x1="0" x2="1"><stop stop-color="${c}"/><stop offset=".3" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+const spkDefs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${spkGrad("tO", "#fff0d6", "#ff8a1f", "#7a3200")}${spkGrad("tP", "#f3e6ff", "#9b4dff", "#36106b")}${spkGrad("tG", "#fffbe0", "#e8b923", "#6e4b00")}</defs></svg>`;
+function spkCup(i) {
+  const art = [
+    // Orange: two-handled championship chalice
+    `<path fill="none" stroke="url(#tO)" stroke-width="5" d="M27 28C4 22 8 60 39 62M73 28c23-6 19 32-12 34"/><path fill="url(#tO)" d="M24 20h52c0 32-8 46-22 50l1 20q2 8 12 10H33q10-2 12-10l1-20C32 66 24 52 24 20z"/><ellipse cx="50" cy="20" rx="26" ry="5" fill="#5a2500" stroke="url(#tO)" stroke-width="3"/>`,
+    // Purple: cricket ball held on a twisted column
+    `<path fill="url(#tP)" d="M36 100c20-22-8-36 8-56h12c-16 20 20 34 8 56z"/><path fill="url(#tP)" d="M30 42q20 14 40 0l-8 14H38z"/><circle cx="50" cy="27" r="21" fill="url(#tP)"/><path fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2" d="M38 10q14 17 0 34M45 7q14 20 0 40"/>`,
+    // Gold: bat striking a ball into the stars
+    `<g transform="rotate(32 50 60)"><rect x="46" y="8" width="8" height="30" rx="3" fill="url(#tG)"/><path fill="url(#tG)" d="M40 36h20l2 60q-12 8-24 0z"/></g><circle cx="27" cy="31" r="11" fill="url(#tG)"/><path fill="#fff3b0" d="M18 3l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/>`
+  ][i];
+  return `<svg viewBox="0 0 100 132" aria-hidden="true">${art}<path fill="#23150c" d="M30 100h40l5 26H25z"/><rect x="36" y="107" width="28" height="11" rx="2" fill="url(#tG)"/></svg>`;
+}
 
 const spkCaps = generateCapHolders;
 generateCapHolders = function () {
@@ -70,17 +83,3 @@ generateCapHolders = function () {
     card.onpointerleave = () => card.style.transform = "";
   });
 };
-
-const spkDay = showDatePerformance;
-showDatePerformance = function () {
-  spkDay();
-  const date = document.getElementById("dateSelector").value.trim();
-  const rows = date ? spkByDate(date).sort((a, b) => b.points - a.points) : [];
-  if (!rows.length) return;
-  const max = k => Math.max(1, ...rows.map(r => r[k]));
-  const stats = [["runs", "🏏 Runs"], ["wickets", "🎯 Wickets"], ["catches", "🧤 Catches"], ["fours", "4️⃣ Fours"], ["sixes", "💥 Sixes"]];
-  setHTML("datePerformanceContainer", `<h3 class="md-title">${escapeHTML(date)}</h3><div class="md-grid">` + rows.map((r, i) => `
-    <article class="md-card" style="--i:${i}"><header><img src="${spkPhoto(r.name)}" alt=""><h4>${escapeHTML(r.name)}</h4><strong>${r.points}<small>pts</small></strong></header>
-    ${stats.map(([k, l]) => `<div class="md-stat"><span>${l}</span><div class="wr-bar" style="--p:${r[k] / max(k) * 100}"><i></i></div><b>${r[k]}</b></div>`).join("")}</article>`).join("") + "</div>");
-};
-
