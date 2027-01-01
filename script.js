@@ -16,9 +16,9 @@ const SHEET_URL =
    ========================================================= */
 
 const playerPhotos = {
-    "Sanjay": "images/sanjay.webp",
-    "Pranesh": "images/pranesh.webp",
-    "Karthick": "images/karthick.webp"
+    "Sanjay": "images/WhatsApp Image 2026-08-06 at 8.35.40 PM.jpeg",
+    "Pranesh": "images/WhatsApp Image 2026-08-05 at 3.16.37 PM.jpeg",
+    "Karthick": "images/WhatsApp Image 2026-08-05 at 3.18.47 PM.jpeg"
 };
 
 function escapeHTML(str) {
