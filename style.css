@@ -5252,13 +5252,6 @@ html {
     font-weight: 700 !important;
     letter-spacing: .2px;
 }
-.top-board-overall-wins {
-    border-color: rgba(255, 215, 0, .48) !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .16), 0 0 18px rgba(255, 215, 0, .09);
-}
-.top-board-overall-wins .top-board-value {
-    text-shadow: 0 0 14px rgba(255, 215, 0, .28);
-}
 /* Keep scrolling smooth without adding JavaScript scroll listeners or heavy effects. */
 html { scroll-behavior: smooth; }
 #consistencyChampionSection,
@@ -5308,7 +5301,6 @@ html { scroll-behavior: smooth; }
 }
 .win-section .win-card::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; box-shadow:inset 0 0 24px rgba(255,215,100,.07); }
 .win-section .win-percent { font-weight:900; letter-spacing:-1px; text-shadow:0 0 16px rgba(255,215,100,.38); }
-.top-in-board-section .top-board-overall-wins { background:linear-gradient(145deg,rgba(255,205,90,.16),rgba(20,27,48,.92)) !important; }
 #consistencyChampionSection .consistency-player.is-champion { animation:spkChampionPulse 3s ease-in-out infinite; }
 @keyframes spkChampionPulse { 0%,100% { box-shadow:0 0 12px rgba(255,215,0,.2),0 0 25px rgba(255,174,0,.08); } 50% { box-shadow:0 0 18px rgba(255,215,0,.36),0 0 34px rgba(255,174,0,.17); } }
 .compare-card { position:relative; overflow:hidden; border-color:rgba(178,145,255,.85) !important; background:radial-gradient(circle at 50% 0%,rgba(134,93,255,.22),transparent 42%),linear-gradient(145deg,#111a31,#18253e 55%,#101827) !important; box-shadow:0 14px 36px rgba(0,0,0,.3),0 0 26px rgba(153,117,255,.18) !important; }
@@ -5401,36 +5393,7 @@ body.spk-is-scrolling .award-card {
 }
 @media (prefers-reduced-motion: reduce) {
   body.spk-is-scrolling *, body.spk-is-scrolling *::before, body.spk-is-scrolling *::after { animation: none !important; }
-}
-
-/* MOST MATCH WINS — GOLDEN GLASS */
-.top-in-board-section .top-board-card.top-board-overall-wins,
-.top-in-board-section #topInBoardContainer .top-board-overall-wins {
-    background:
-        linear-gradient(145deg, rgba(255, 193, 7, .30), rgba(255, 215, 0, .12), rgba(20, 27, 48, .90)) padding-box,
-        linear-gradient(135deg, #ffd700, #fff2a6, #ffb300, #ffd700) border-box !important;
-
-    border: 2px solid transparent !important;
-    box-shadow:
-        0 0 18px rgba(255, 215, 0, .30),
-        inset 0 0 18px rgba(255, 215, 0, .12) !important;
-}
-
-.top-in-board-section .top-board-card.top-board-overall-wins .top-board-value {
-    color: #ffdf32 !important;
-    text-shadow: 0 0 14px rgba(255, 215, 0, .8) !important;
-}
-
-
-
-/* MOST MATCH WINS — VISIBLE STAT NUMBER */
-.top-in-board-section .top-board-card.top-board-overall-wins .top-board-value {
-    color: #ffffff !important;
-    font-weight: 900 !important;
-    text-shadow:
-        0 1px 3px rgba(0, 0, 0, .65),
-        0 0 8px rgba(255, 255, 255, .25) !important;
-}
+}/* MOST MATCH WINS — GOLDEN GLASS *//* MOST MATCH WINS — VISIBLE STAT NUMBER */
 
 
 
@@ -5499,13 +5462,7 @@ body.spk-is-scrolling .award-card {
         #b4f8b9,
         #2cf236
     ) !important;
-}
-
-/* Top In Board */
-.top-in-board-section .top-board-overall-wins .top-board-match-count {
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-}
+}/* Top In Board */
 
 
 /* Tournament Records — Most Sixes Hit */
@@ -5948,13 +5905,7 @@ body.spk-is-scrolling .award-card {
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
-}
-
-/* Only change the Most Match Wins Overall value color. */
-.top-board-overall-wins .top-board-value {
-    color: #fa57fa !important;
-    text-shadow: 0 0 16px rgba(250, 87, 250, .32) !important;
-}
+}/* Only change the Most Match Wins Overall value color. */
 
 
 /* =========================================================
@@ -6022,20 +5973,48 @@ body #consistencyChampionSection .consistency-player {
     .win-section, body .date-performance-section, body #consistencyChampionSection { padding-inline:6px !important; }
     #consistencyChampionSection .consistency-detail { padding:10px; }
     #consistencyChampionSection .consistency-stat-columns section { padding:8px 5px; }
-}
-
-/* Most Match Wins Overall: full-width top card, #fa57fa */
-body .top-in-board-section #topInBoardContainer .top-board-card.top-board-overall-wins {
-    grid-column:1 / -1; order:-1;
-    border:2px solid #fa57fa !important;
-    background:linear-gradient(145deg,rgba(250,87,250,.24),rgba(250,87,250,.08),rgba(20,27,48,.92)) !important;
-    box-shadow:0 0 18px rgba(250,87,250,.32),inset 0 0 18px rgba(250,87,250,.12) !important;
-}
-body .top-in-board-section .top-board-overall-wins::before { background:#fa57fa !important; }
-body .top-in-board-section .top-board-overall-wins h3,
-body .top-in-board-section #topInBoardContainer .top-board-overall-wins .top-board-value {
-    color:#fa57fa !important; -webkit-text-fill-color:#fa57fa !important;
-    text-shadow:0 0 14px rgba(250,87,250,.45) !important;
-}
+}/* Most Match Wins Overall: full-width top card, #fa57fa */
 /* Keep the "TIED #1" badge clear of the player name on phones. */
 body #consistencyChampionSection .consistency-rank { width:auto !important; height:auto !important; max-width:100%; line-height:1.3 !important; white-space:normal; flex:none; }
+
+/* Most Match Wins Overall: same box design as the other cards, filled with #fa57fa, full width on top. */
+body .top-in-board-section #topInBoardContainer .top-board-card.top-board-overall-wins {
+    grid-column:1 / -1; order:-1;
+    --spk-border-a:#fa57fa; --spk-border-b:#fa57fa; --spk-border-c:#fa57fa; --spk-border-d:#fa57fa;
+}
+
+/* ================= HEAD-TO-HEAD DUEL ================= */
+.duel { --a:#ffb347; --b:#4fc3ff; margin-top:22px; padding:clamp(12px,3vw,28px); border-radius:26px; color:#fff; text-align:center;
+  background:radial-gradient(circle at 0 0,rgba(255,179,71,.28),transparent 45%),radial-gradient(circle at 100% 0,rgba(79,195,255,.28),transparent 45%),#0d1529;
+  border:1px solid rgba(255,255,255,.16); box-shadow:0 20px 45px rgba(0,0,0,.35); }
+.duel-top { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; }
+.duel-player { min-width:0; animation:duelLeft .5s cubic-bezier(.2,.8,.2,1) both; }
+.duel-player.b { animation-name:duelRight; }
+.duel-player img { width:clamp(82px,18vw,140px); height:clamp(82px,18vw,140px); border-radius:50%; object-fit:cover; border:4px solid var(--a); box-shadow:0 0 28px var(--a); }
+.duel-player.b img { border-color:var(--b); box-shadow:0 0 28px var(--b); }
+.duel-player h3 { margin:12px 0 2px; font-size:clamp(17px,3vw,26px); overflow-wrap:anywhere; }
+.duel-player small { opacity:.75; }
+.duel-vs { display:grid; place-items:center; width:clamp(42px,8vw,62px); aspect-ratio:1; border-radius:50%; font-weight:900; color:#121a30; background:linear-gradient(135deg,var(--a),var(--b)); animation:duelPulse 1.6s ease-in-out 3; }
+.duel-rows { display:grid; gap:9px; margin-top:22px; }
+button.duel-row { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:6px 10px; width:100%; padding:10px 12px; cursor:pointer; color:inherit; font:inherit; border-radius:14px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.045); transition:transform .18s,border-color .18s,background .18s; }
+button.duel-row:hover,button.duel-row:focus-visible { transform:scale(1.015); border-color:rgba(255,255,255,.5); }
+button.duel-row.is-selected { background:rgba(255,255,255,.12); border-color:#ffe28b; }
+.duel-val { font-size:clamp(17px,3vw,23px); font-weight:800; text-align:left; opacity:.6; }
+.duel-val.b { text-align:right; }
+.duel-val.lead { opacity:1; color:var(--a); text-shadow:0 0 14px var(--a); }
+.duel-val.b.lead { color:var(--b); text-shadow:0 0 14px var(--b); }
+.duel-label { align-self:center; font-size:clamp(12px,2vw,15px); font-weight:700; }
+.duel-bars { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+.duel-bar { height:8px; border-radius:8px; overflow:hidden; display:flex; justify-content:flex-end; background:rgba(255,255,255,.09); }
+.duel-bar.b { justify-content:flex-start; }
+.duel-bar i { display:block; height:100%; border-radius:8px; background:var(--a); transform-origin:right; animation:duelGrow .8s cubic-bezier(.2,.8,.2,1) both; animation-delay:inherit; }
+.duel-bar.b i { background:var(--b); transform-origin:left; }
+.duel-winner { margin-top:18px; padding:16px; border-radius:16px; font-size:clamp(18px,3vw,25px); font-weight:900; color:#221a05; background:linear-gradient(110deg,#ffd45c,#fff1b8,#ffd45c); animation:duelPop .5s .7s both; }
+.duel-winner small { display:block; font-size:12px; font-weight:600; }
+.duel .lead-box { margin-top:12px; background:rgba(255,255,255,.05); }
+@keyframes duelLeft { from { opacity:0; transform:translateX(-40px); } }
+@keyframes duelRight { from { opacity:0; transform:translateX(40px); } }
+@keyframes duelGrow { from { transform:scaleX(0); } }
+@keyframes duelPop { from { opacity:0; transform:scale(.8); } }
+@keyframes duelPulse { 50% { transform:scale(1.14); } }
+@media (prefers-reduced-motion:reduce) { .duel * { animation:none !important; transition:none !important; } }
