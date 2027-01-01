@@ -1,46 +1,46 @@
 /* =========================================================
    SPK PREMIER LEAGUE - MAIN JAVASCRIPT
    ========================================================= */
-
+ 
 let players = [];
-
+ 
 let orangeCapPlayer = "";
 let purpleCapPlayer = "";
-
+ 
 const SHEET_URL =
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vS244ZM4MSH1YiHrQRcurfp58WixmJhUPW93RW1D6ROcsA2IDt8hWBMj3373RDfYsICp0bWiY6DFR3-/pub?output=csv";
-
-
+ 
+ 
 /* =========================================================
    PLAYER PHOTOS
    ========================================================= */
-
+ 
 const playerPhotos = {
     "Sanjay": "images/WhatsApp Image 2026-08-06 at 8.35.40 PM.jpeg",
     "Pranesh": "images/WhatsApp Image 2026-08-05 at 3.16.37 PM.jpeg",
     "Karthick": "images/WhatsApp Image 2026-08-05 at 3.18.47 PM.jpeg"
 };
-
+ 
 function escapeHTML(str) {
-
+ 
     return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
-
+ 
 }   
 /* =========================================================
    SAFE NUMBER
    ========================================================= */
-
+ 
 function num(value) {
     const n = Number(value);
     return Number.isFinite(n) ? n : 0;
 }
-
-
+ 
+ 
 // Parse common Google Sheets date formats consistently (dd/mm/yyyy, yyyy-mm-dd, etc.).
 function dateSortValue(value) {
     const raw = String(value ?? "").trim();
@@ -56,13 +56,13 @@ function dateSortValue(value) {
     const parsed = Date.parse(raw);
     return Number.isNaN(parsed) ? 0 : parsed;
 }
-
+ 
 function wicketModeLabel(value) {
     const code = String(value ?? "").trim().toUpperCase();
     return ({ A: "Adichu", B: "Bowled", C: "Catched" })[code] || (code ? code : "-");
 }
-
-
+ 
+ 
 /* =========================================================
    DISMISSAL / DUCK HELPERS
    Google Sheet column 12 (L) should contain IsOut:
@@ -73,29 +73,29 @@ function isDismissed(value) {
     const status = String(value ?? "").trim().toLowerCase();
     return ["true", "yes", "y", "1", "out", "dismissed", "wicket"].includes(status);
 }
-
+ 
 function isDuck(player) {
     return num(player.runs) === 0;
 }
-
-
+ 
+ 
 /* =========================================================
    CSV PARSER
    Handles commas inside quoted values
    ========================================================= */
-
+ 
 function parseCSVLine(line) {
-
+ 
     const result = [];
     let current = "";
     let insideQuotes = false;
-
+ 
     for (let i = 0; i < line.length; i++) {
-
+ 
         const char = line[i];
-
+ 
         if (char === '"') {
-
+ 
             if (
                 insideQuotes &&
                 line[i + 1] === '"'
@@ -106,7 +106,7 @@ function parseCSVLine(line) {
             else {
                 insideQuotes = !insideQuotes;
             }
-
+ 
         }
         else if (
             char === "," &&
@@ -119,113 +119,113 @@ function parseCSVLine(line) {
             current += char;
         }
     }
-
+ 
     result.push(current.trim());
-
+ 
     return result;
 }
-
-
+ 
+ 
 /* =========================================================
    LOAD GOOGLE SHEET
    ========================================================= */
-
+ 
 async function loadPlayers() {
-
+ 
     // Prevent a stalled Google Sheets request from leaving the page loading forever.
     const controller = new AbortController();
     const requestTimeout = setTimeout(() => controller.abort(), 20000);
-
+ 
     try {
-
+ 
         const response = await fetch(SHEET_URL, {
             signal: controller.signal,
             cache: "no-cache"
         });
-
+ 
         if (!response.ok) {
             throw new Error(
                 "Google Sheet loading failed: " +
                 response.status
             );
         }
-
+ 
         const csv = await response.text();
         clearTimeout(requestTimeout);
-
+ 
         if (!csv.trim()) {
             console.warn("Google Sheet is empty.");
             players = [];
             return;
         }
-
+ 
         // Ignore empty lines before parsing; this avoids creating useless player rows.
         const rows = csv.trim().split(/\r?\n/);
-
+ 
         // Dot balls are read from whichever column header contains "dot".
         const dotColumn = parseCSVLine(rows[0]).findIndex(header => /dot/i.test(header));
-
+ 
         players = rows
             .slice(1)
             .filter(row => row.trim())
             .map(function(row) {
-
+ 
                 const cols = parseCSVLine(row);
-
+ 
                 return {
-
+ 
                     matchNo:
                         cols[0]?.trim() || "",
-
+ 
                     date:
                         cols[1]?.trim() || "",
-
+ 
                     name:
                         cols[2]?.trim() || "",
-
+ 
                     runs:
                         num(cols[3]),
-
+ 
                     ballsFaced:
                         num(cols[4]),
-
+ 
                     fours:
                         num(cols[5]),
-
+ 
                     sixes:
                         num(cols[6]),
-
+ 
                     wickets:
                         num(cols[7]),
-
+ 
                     ballsBowled:
                         num(cols[8]),
-
+ 
                     runsConceded:
                         num(cols[9]),
-
+ 
                     sixesGiven:
                         num(cols[10]),
-
+ 
                     // Column L in Google Sheets: TRUE/FALSE or OUT/NOT OUT
                     isOut:
                         cols[11]?.trim() || "",
-
+ 
                     // Column M: catches taken by this player (fielding).
                     catches:
                         num(cols[12]),
-
+ 
                     // Column N: wicket mode code A / B / C.
                     wicketMode:
                         String(cols[13] || "").trim().toUpperCase(),
-
+ 
                     // Dot balls bowled (0 until the sheet has a "Dot Balls" column).
                     dotBalls:
                         dotColumn >= 0 ? num(cols[dotColumn]) : 0,
-
-
+ 
+ 
                 };
-
+ 
             })
             .filter(function(player) {
                 return player.name;
@@ -234,19 +234,19 @@ async function loadPlayers() {
             .map(player => ({ player, sortDate: dateSortValue(player.date) }))
             .sort((a, b) => a.sortDate - b.sortDate)
             .map(item => item.player);
-
-
+ 
+ 
         console.log(
             "Players loaded:",
             players.length
         );
-
-
+ 
+ 
         /* =================================================
            RUN DASHBOARD SECTIONS ONE BY ONE
            ================================================= */
         const tasks = [
-
+ 
     updateDashboard,
     updateRecords,
     generateCapHolders,
@@ -261,25 +261,25 @@ async function loadPlayers() {
     loadDateSelector,
     renderTopInBoard,
     renderConsistencyChampion
-
+ 
 ];
-
-
+ 
+ 
         let index = 0;
-
-
+ 
+ 
         function runNextTask() {
-
+ 
             if (index >= tasks.length) {
-
+ 
                 console.log(
                     "Dashboard completely loaded"
                 );
-
+ 
                 return;
             }
-
-
+ 
+ 
             // Render a small batch per frame: quicker initial completion without one
             // long synchronous burst that blocks scrolling and clicks.
             const frameEnd = Math.min(index + 2, tasks.length);
@@ -291,43 +291,43 @@ async function loadPlayers() {
                 }
                 index++;
             }
-
+ 
             if (index < tasks.length) requestAnimationFrame(runNextTask);
-
+ 
         }
-
-
+ 
+ 
         requestAnimationFrame(
             runNextTask
         );
-
+ 
     }
     catch (error) {
-
+ 
         clearTimeout(requestTimeout);
         console.error(
             error.name === "AbortError" ? "Google Sheet request timed out after 20 seconds." : "Google Sheet loading error:",
             error
         );
-
+ 
     }
-
+ 
 }
-
+ 
 function generateLeaderboard() {
-
+ 
     const tableBody =
         document.getElementById("leaderboardBody");
-
+ 
     if (!tableBody) {
         console.warn("leaderboardBody not found");
         return;
     }
-
+ 
     let html = "";
-
+ 
     players.forEach(function(player) {
-
+ 
         const runs = Number(player.runs) || 0;
         const ballsFaced = Number(player.ballsFaced) || 0;
         const fours = Number(player.fours) || 0;
@@ -336,29 +336,29 @@ function generateLeaderboard() {
         const runsConceded = Number(player.runsConceded) || 0;
         const ballsBowled = Number(player.ballsBowled) || 0;
         const sixesGiven = Number(player.sixesGiven) || 0;
-
+ 
         const strikeRate =
             ballsFaced > 0
                 ? ((runs / ballsFaced) * 100).toFixed(1)
                 : "-";
-
+ 
         const economy =
             ballsBowled > 0
                 ? ((runsConceded * 6) / ballsBowled).toFixed(2)
                 : "-";
-
+ 
         const safeName =
             String(player.name || "")
                 .replace(/\\/g, "\\\\")
                 .replace(/'/g, "\\'");
-
+ 
         html += `
             <tr>
-
+ 
                 <td>${player.matchNo || "-"}</td>
-
+ 
                 <td>${player.date || "-"}</td>
-
+ 
                 <td
                     onclick="openPlayer('${safeName}')"
                     style="
@@ -369,60 +369,60 @@ function generateLeaderboard() {
                 >
                     ${player.name}
                 </td>
-
+ 
                 <td>${runs}</td>
-
+ 
                 <td>${ballsFaced}</td>
-
+ 
                 <td>${sixes}</td>
-
+ 
                 <td>${fours}</td>
-
+ 
                 <td>${strikeRate}</td>
-
+ 
                 <td>${wickets}</td>
-
+ 
                 <td>${runsConceded}</td>
-
+ 
                 <td>${ballsBowled}</td>
-
+ 
                 <td>${sixesGiven}</td>
-
+ 
                 <td>${economy}</td>
                 <td>${escapeHTML(wicketModeLabel(player.wicketMode))}</td>
                 <td>${num(player.catches)}</td>
-
+ 
             </tr>
         `;
     });
-
+ 
     tableBody.innerHTML = html;
 }
-
-
+ 
+ 
 /* =========================================================
    GET PLAYER TOTALS
    ========================================================= */
-
+ 
 function getPlayerTotals() {
-
+ 
     const totals = {};
-
+ 
     players.forEach(function(player) {
-
+ 
         const name =
             String(player.name || "").trim();
-
+ 
         if (!name) {
             return;
         }
-
+ 
         if (!totals[name]) {
-
+ 
             totals[name] = {
-
+ 
                 name: name,
-
+ 
                 runs: 0,
                 wickets: 0,
                 sixes: 0,
@@ -432,245 +432,245 @@ function getPlayerTotals() {
                 modeAdichu: 0,
                 modeBowled: 0,
                 modeCatched: 0,
-
+ 
                 ballsFaced: 0,
                 ballsBowled: 0,
                 dotBalls: 0,
-
+ 
                 runsConceded: 0,
                 sixesGiven: 0,
-
+ 
                 matches: 0,
-
+ 
                 photo:
                     playerPhotos[name] || ""
-
+ 
             };
-
+ 
         }
-
+ 
         totals[name].runs +=
             num(player.runs);
-
+ 
         totals[name].wickets +=
             num(player.wickets);
-
+ 
         totals[name].sixes +=
             num(player.sixes);
-
+ 
         totals[name].fours +=
             num(player.fours);
-
+ 
         totals[name].ballsFaced +=
             num(player.ballsFaced);
-
+ 
         totals[name].ballsBowled +=
             num(player.ballsBowled);
-
+ 
         totals[name].dotBalls +=
             num(player.dotBalls);
-
+ 
         totals[name].runsConceded +=
             num(player.runsConceded);
-
+ 
         totals[name].sixesGiven +=
             num(player.sixesGiven);
-
+ 
         totals[name].matches++;
         totals[name].catches += num(player.catches);
         if (player.wicketMode === "A") totals[name].modeAdichu++;
         if (player.wicketMode === "B") totals[name].modeBowled++;
         if (player.wicketMode === "C") totals[name].modeCatched++;
-
+ 
         /* Count only confirmed dismissals for zero runs. */
         if (isDuck(player)) {
             totals[name].ducks++;
         }
-
+ 
     });
-
+ 
     return Object.values(totals);
-
+ 
 }
-
-
+ 
+ 
 /* =========================================================
    DASHBOARD
    ========================================================= */
-
+ 
 function updateDashboard() {
-
+ 
     const totalRuns =
         players.reduce(function(total, player) {
-
+ 
             return total + num(player.runs);
-
+ 
         }, 0);
-
-
+ 
+ 
     const totalWickets =
         players.reduce(function(total, player) {
-
+ 
             return total + num(player.wickets);
-
+ 
         }, 0);
-
-
+ 
+ 
     const totalSixes =
         players.reduce(function(total, player) {
             return total + num(player.sixes);
         }, 0);
-
+ 
     const totalFours = players.reduce((total, player) => total + num(player.fours), 0);
     const totalBallsBowled = players.reduce((total, player) => total + num(player.ballsBowled), 0);
-
+ 
     const totalMatches =
         new Set(
             players.map(function(player) {
                 return player.matchNo;
             })
         ).size;
-
-
+ 
+ 
     const runsElement =
         document.getElementById("totalRuns");
-
+ 
     const wicketsElement =
         document.getElementById("totalWickets");
-
+ 
     const sixesElement =
         document.getElementById("totalSixes");
     const foursElement = document.getElementById("totalFours");
     const ballsBowledElement = document.getElementById("totalBallsBowled");
-
+ 
     const matchesElement =
         document.getElementById("totalMatches");
-
-
+ 
+ 
     if (runsElement) {
         runsElement.textContent =
             totalRuns;
     }
-
+ 
     if (wicketsElement) {
         wicketsElement.textContent =
             totalWickets;
     }
-
+ 
     if (sixesElement) {
         sixesElement.textContent =
             totalSixes;
     }
-
+ 
     if (foursElement) foursElement.textContent = totalFours;
     if (ballsBowledElement) ballsBowledElement.textContent = totalBallsBowled;
-
+ 
     if (matchesElement) {
         matchesElement.textContent =
             totalMatches;
     }
-
+ 
 }
-
-
+ 
+ 
 /* =========================================================
    TOURNAMENT RECORDS
    TIES ARE DISPLAYED
    ========================================================= */
-
+ 
 function updateRecords() {
-
+ 
     const totals = getPlayerTotals();
-
+ 
     if (!totals || totals.length === 0) return;
-
+ 
     totals.forEach(player => {
-
+ 
         player.strikeRate =
             player.ballsFaced > 0
                 ? (player.runs / player.ballsFaced) * 100
                 : 0;
-
+ 
         player.economy =
             player.ballsBowled > 0
                 ? (player.runsConceded * 6) / player.ballsBowled
                 : null;
-
+ 
     });
-
+ 
     const highestRuns =
         Math.max(...totals.map(p => p.runs));
-
+ 
     const highestWickets =
         Math.max(...totals.map(p => p.wickets));
-
+ 
     const highestSixes =
         Math.max(...totals.map(p => p.sixes));
-
+ 
     const highestCatches =
         Math.max(...totals.map(p => p.catches || 0));
-
+ 
     const highestFours =
         Math.max(...totals.map(p => p.fours));
-
+ 
     const highestDucks =
         Math.max(...totals.map(p => p.ducks));
-
+ 
     const highestSR =
         Math.max(...totals.map(p => p.strikeRate));
-
+ 
     const bowlingPlayers =
         totals.filter(p => p.ballsBowled > 0);
-
+ 
     const bestEconomy =
         bowlingPlayers.length
             ? Math.min(...bowlingPlayers.map(p => p.economy))
             : null;
-
+ 
     const mostRuns =
         totals.filter(p => p.runs === highestRuns);
-
+ 
     const mostWickets =
         totals.filter(p => p.wickets === highestWickets);
-
+ 
     const mostSixes =
         totals.filter(p => p.sixes === highestSixes);
-
+ 
     const mostCatches =
         totals.filter(p => (p.catches || 0) === highestCatches);
-
+ 
     const mostFours =
         totals.filter(p => p.fours === highestFours);
-
+ 
     const mostDucks =
         totals.filter(p => p.ducks === highestDucks);
-
+ 
     const highestStrikeRate =
         totals.filter(p => p.strikeRate === highestSR);
-
+ 
     const bestEconomyPlayers =
         bowlingPlayers.filter(
             p => p.economy === bestEconomy
         );
-
+ 
     orangeCapPlayer =
         mostRuns.map(p => p.name).join(" & ");
-
+ 
     purpleCapPlayer =
         mostWickets.map(p => p.name).join(" & ");
-
+ 
     setHTML("mostRuns", `${mostRuns.map(p => escapeHTML(p.name)).join(" & ")}<br>${highestRuns}`);
-
+ 
     setHTML("mostWickets", `${mostWickets.map(p => escapeHTML(p.name)).join(" & ")}<br>${highestWickets}`);
-
+ 
     setHTML("mostSixes", `${mostSixes.map(p => escapeHTML(p.name)).join(" & ")}<br>${highestSixes}`);
-
+ 
     setHTML("mostCatches", highestCatches > 0
         ? `${mostCatches.map(p => escapeHTML(p.name)).join(" & ")}<br>${highestCatches}`
         : "No Catches Yet");
-
+ 
     setHTML("mostFours", `${mostFours.map(p => escapeHTML(p.name)).join(" & ")}<br>${highestFours}`);
-
+ 
     setHTML(
     "mostDucks",
     highestDucks > 0
@@ -678,100 +678,100 @@ function updateRecords() {
         : "No Ducks Yet"
 );
     setHTML("highestSR", `${highestStrikeRate.map(p => escapeHTML(p.name)).join(" & ")}<br>${highestSR.toFixed(1)}`);
-
+ 
     setHTML("bestEconomy",
         bestEconomyPlayers.length
             ? `${bestEconomyPlayers.map(p => escapeHTML(p.name)).join(" & ")}<br>${bestEconomy.toFixed(2)}`
             : "-");
-
+ 
 }
-
+ 
 /* =========================================================
    SAFE HTML SETTER
    ========================================================= */
-
+ 
 function setHTML(id, value) {
-
+ 
     const element =
         document.getElementById(id);
-
+ 
     if (element) {
         element.innerHTML = value;
     }
-
+ 
 }
-
+ 
 function generateCapHolders() {
-
+ 
     if (!players.length) return;
-
+ 
     // Get latest date
     const latestDate =
         players[players.length - 1].date;
-
+ 
     // Only players from latest date
     const latestPlayers =
         players.filter(
             p => p.date === latestDate
         );
-
+ 
     const totals = {};
-
+ 
     latestPlayers.forEach(player => {
-
+ 
         const name =
             String(player.name || "").trim();
-
+ 
         if (!totals[name]) {
-
+ 
             totals[name] = {
                 runs: 0,
                 wickets: 0,
                 photo:
                     playerPhotos[name] || ""
             };
-
+ 
         }
-
+ 
         totals[name].runs +=
             Number(player.runs) || 0;
-
+ 
         totals[name].wickets +=
             Number(player.wickets) || 0;
-
+ 
     });
-
+ 
     const allPlayers =
         Object.entries(totals);
-
+ 
     if (!allPlayers.length) return;
-
+ 
     const highestRuns =
         Math.max(
             ...allPlayers.map(
                 ([n, d]) => d.runs
             )
         );
-
+ 
     const highestWickets =
         Math.max(
             ...allPlayers.map(
                 ([n, d]) => d.wickets
             )
         );
-
+ 
     const orangeHolders =
         allPlayers.filter(
             ([n, d]) =>
                 d.runs === highestRuns
         );
-
+ 
     const purpleHolders =
         allPlayers.filter(
             ([n, d]) =>
                 d.wickets === highestWickets
         );
-
+ 
     // Orange Cap
     document.getElementById(
         "orangeCapName"
@@ -779,14 +779,14 @@ function generateCapHolders() {
         orangeHolders
             .map(([n]) => n)
             .join(" & ");
-
+ 
     document.getElementById(
         "orangeCapRuns"
     ).innerHTML =
         highestRuns +
         " Runs<br>" +
         latestDate;
-
+ 
     // Purple Cap
     document.getElementById(
         "purpleCapName"
@@ -794,100 +794,100 @@ function generateCapHolders() {
         purpleHolders
             .map(([n]) => n)
             .join(" & ");
-
+ 
     document.getElementById(
         "purpleCapWickets"
     ).innerHTML =
         highestWickets +
         " Wickets<br>" +
         latestDate;
-
+ 
     // Photos
     const orangePhoto =
         document.getElementById(
             "orangeCapPhoto"
         );
-
+ 
     const purplePhoto =
         document.getElementById(
             "purpleCapPhoto"
         );
-
+ 
     if (orangeHolders.length === 1) {
-
+ 
         orangePhoto.src =
             orangeHolders[0][1].photo;
-
+ 
         orangePhoto.style.display =
             "block";
-
+ 
     } else {
-
+ 
         orangePhoto.style.display =
             "none";
-
+ 
     }
-
+ 
     if (purpleHolders.length === 1) {
-
+ 
         purplePhoto.src =
             purpleHolders[0][1].photo;
-
+ 
         purplePhoto.style.display =
             "block";
-
+ 
     } else {
-
+ 
         purplePhoto.style.display =
             "none";
-
+ 
     }
-
+ 
 }
-
+ 
 /* =========================================================
    PLAYER CARDS
    ========================================================= */
-
+ 
 function generatePlayerCards() {
-
+ 
     const container =
         document.getElementById(
             "playerGrid"
         );
-
-
+ 
+ 
     if (!container) {
         return;
     }
-
-
+ 
+ 
     container.innerHTML = "";
-
-
+ 
+ 
     const playerMap = {};
-
-
+ 
+ 
     players.forEach(function(player) {
-
+ 
         const name =
             String(player.name || "").trim();
-
-
+ 
+ 
         if (!name) {
             return;
         }
-
-
+ 
+ 
         if (!playerMap[name]) {
-
+ 
             playerMap[name] = {
-
+ 
                 name: name,
-
+ 
                 photo:
                     playerPhotos[name] || "",
-
+ 
                 runs: 0,
                 wickets: 0,
                 sixes: 0,
@@ -896,90 +896,90 @@ function generatePlayerCards() {
                 modeAdichu: 0,
                 modeBowled: 0,
                 modeCatched: 0,
-
+ 
                 ballsFaced: 0,
                 ballsBowled: 0,
                 runsConceded: 0,
-
+ 
                 matches: 0
-
+ 
             };
-
+ 
         }
-
-
+ 
+ 
         playerMap[name].runs +=
             num(player.runs);
-
+ 
         playerMap[name].wickets +=
             num(player.wickets);
-
+ 
         playerMap[name].sixes +=
             num(player.sixes);
-
+ 
         playerMap[name].ballsFaced +=
             num(player.ballsFaced);
-
+ 
         playerMap[name].ballsBowled +=
             num(player.ballsBowled);
-
+ 
         playerMap[name].runsConceded +=
             num(player.runsConceded);
         playerMap[name].catches += num(player.catches);
         if (player.wicketMode === "A") playerMap[name].modeAdichu++;
         if (player.wicketMode === "B") playerMap[name].modeBowled++;
         if (player.wicketMode === "C") playerMap[name].modeCatched++;
-
+ 
         if (isDuck(player)) {
             playerMap[name].ducks++;
         }
-
+ 
         playerMap[name].matches++;
-
+ 
     });
-
-
+ 
+ 
     Object.values(playerMap)
         .forEach(function(player) {
-
+ 
             container.innerHTML += `
-
+ 
                 <div
                     class="player-card"
                     onclick="openPlayer('${escapeHTML(player.name)}')"
                     onmouseenter="preloadPlayerProfileVideo('${escapeHTML(player.name)}')"
                     onfocus="preloadPlayerProfileVideo('${escapeHTML(player.name)}')"
                 >
-
+ 
                     <img src="${player.photo}" loading="lazy" decoding="async">
-
+ 
                     <h3>
                         ${escapeHTML(player.name)}
                     </h3>
-
+ 
                     
                      <div class="player-card-front-stats">
                          <p>🏏 ${player.runs} Runs</p>
                          <p>🎯 ${player.wickets} Wickets</p>
                          <p>🤲 ${player.catches} Catches</p>
                      </div>
-
-
+ 
+ 
                 </div>
-
+ 
             `;
-
+ 
         });
-
+ 
 }
-
+ 
 function openMVPProfile() {
     const mvpNameElement = document.getElementById("mvpName");
     const mvpName = mvpNameElement ? mvpNameElement.textContent.split(" & ")[0].trim() : "";
     if (!mvpName || mvpName === "Loading...") return;
     openPlayer(mvpName, true);
 }
-
+ 
 function getSPKProfileVideoSource(playerName, isMVP = false) {
     const key = String(playerName || "").trim().toLowerCase();
     const sources = { karthick: "videos/karthick.mp4", pranesh: "videos/pranesh.mp4", sanjay: "videos/sanjay.mp4", saanjay: "videos/sanjay.mp4" };
@@ -995,16 +995,16 @@ function preloadPlayerProfileVideo(playerName, isMVP = false) {
     video.src = source;
     video.load();
 }
-
+ 
 function startPlayerProfileVideo(playerName, isMVP = false) {
     setupPlayerProfileVideoVisibilityGuard();
     const video = document.getElementById("playerProfileBackgroundVideo");
     if (!video) return;
-
+ 
     const source = getSPKProfileVideoSource(playerName, isMVP);
     if (!source) return;
-
-
+ 
+ 
     // Keep sound enabled. This function is called synchronously from the profile/MVP click.
     // Do not call load() before play(): on some mobile browsers it can interrupt the
     // click's user-activation window and cause audible playback to be rejected.
@@ -1023,7 +1023,7 @@ function startPlayerProfileVideo(playerName, isMVP = false) {
     video.setAttribute("webkit-playsinline", "");
     video.setAttribute("disablepictureinpicture", "");
     video.setAttribute("controlslist", "nodownload noplaybackrate nofullscreen");
-
+ 
     // Assign the new source and immediately request playback with sound from the tap.
     if (!video.src || !video.src.endsWith(source)) {
         video.src = source;
@@ -1036,7 +1036,7 @@ function startPlayerProfileVideo(playerName, isMVP = false) {
         });
     }
 }
-
+ 
 function stopPlayerProfileVideo() {
     const video = document.getElementById("playerProfileBackgroundVideo");
     if (!video) return;
@@ -1047,7 +1047,7 @@ function stopPlayerProfileVideo() {
     // data/cache. Removing src here forced a full network fetch on every reopen.
     try { video.currentTime = 0; } catch (error) {}
 }
-
+ 
 /* Stop profile video whenever its visual profile is no longer on screen. */
 function isPlayerProfileVideoVisible(video) {
     if (!video || !video.isConnected || document.hidden) return false;
@@ -1065,16 +1065,16 @@ function isPlayerProfileVideoVisible(video) {
         rect.bottom > 0 && rect.right > 0 &&
         rect.top < window.innerHeight && rect.left < window.innerWidth;
 }
-
+ 
 function setupPlayerProfileVideoVisibilityGuard() {
     const video = document.getElementById("playerProfileBackgroundVideo");
     if (!video || video.dataset.visibilityGuardReady === "true") return;
     video.dataset.visibilityGuardReady = "true";
-
+ 
     const stopIfHidden = function() {
         if (!isPlayerProfileVideoVisible(video)) video.pause();
     };
-
+ 
     if ("IntersectionObserver" in window) {
         const observer = new IntersectionObserver(function(entries) {
             entries.forEach(function(entry) {
@@ -1085,7 +1085,7 @@ function setupPlayerProfileVideoVisibilityGuard() {
         }, { threshold: [0, 0.05, 0.25] });
         observer.observe(video);
     }
-
+ 
     document.addEventListener("visibilitychange", stopIfHidden);
     window.addEventListener("pagehide", function() { video.pause(); });
     window.addEventListener("blur", stopIfHidden);
@@ -1102,7 +1102,7 @@ function setupPlayerProfileVideoVisibilityGuard() {
     }, true);
     window.addEventListener("scroll", stopIfHidden, { passive: true });
     window.addEventListener("resize", stopIfHidden, { passive: true });
-
+ 
     const modal = document.getElementById("playerModal");
     if (modal && "MutationObserver" in window) {
         const modalObserver = new MutationObserver(stopIfHidden);
@@ -1112,9 +1112,9 @@ function setupPlayerProfileVideoVisibilityGuard() {
         });
     }
 }
-
+ 
 document.addEventListener("DOMContentLoaded", setupPlayerProfileVideoVisibilityGuard);
-
+ 
 function stopAllProfileSongs() {
     ["songKarthick", "songSanjay", "songPranesh", "songMVP"].forEach(function(id) {
         const audio = document.getElementById(id);
@@ -1124,10 +1124,10 @@ function stopAllProfileSongs() {
         }
     });
 }
-
+ 
 function playPlayerProfileSong(playerName, isMVP) {
     stopAllProfileSongs();
-
+ 
     let audioId = "";
     if (isMVP) {
         audioId = "songMVP";
@@ -1137,10 +1137,10 @@ function playPlayerProfileSong(playerName, isMVP) {
         else if (normalizedName === "sanjay") audioId = "songSanjay";
         else if (normalizedName === "pranesh") audioId = "songPranesh";
     }
-
+ 
     const audio = audioId ? document.getElementById(audioId) : null;
     if (!audio) return;
-
+ 
     try {
         audio.currentTime = 0;
         const result = audio.play();
@@ -1153,35 +1153,35 @@ function playPlayerProfileSong(playerName, isMVP) {
         console.warn("Profile song could not be played:", error);
     }
 }
-
+ 
 function openPlayer(name, isMVP = false) {
-
+ 
     /* =========================================
        GET ALL RECORDS FOR SELECTED PLAYER
        ========================================= */
-
+ 
     const records = players.filter(function(player) {
         return String(player.name || "").trim() === String(name).trim();
     });
-
+ 
     if (!records.length) {
         console.warn("No records found for:", name);
         return;
     }
-
-
+ 
+ 
     /* =========================================
        TOTAL STATISTICS
        ========================================= */
-
+ 
     let totalRuns = 0;
     let totalWickets = 0;
     let totalSixes = 0;
     let totalFours = 0;
-
+ 
     let totalBallsFaced = 0;
     let totalBallsBowled = 0;
-
+ 
     let totalRunsConceded = 0;
     let totalSixesGiven = 0;
     let totalDucks = 0;
@@ -1189,45 +1189,45 @@ function openPlayer(name, isMVP = false) {
     let modeAdichu = 0;
     let modeBowled = 0;
     let modeCatched = 0;
-
-
+ 
+ 
     records.forEach(function(record) {
-
+ 
         totalRuns += Number(record.runs) || 0;
-
+ 
         totalWickets += Number(record.wickets) || 0;
-
+ 
         totalSixes += Number(record.sixes) || 0;
-
+ 
         totalFours += Number(record.fours) || 0;
-
+ 
         totalBallsFaced +=
             Number(record.ballsFaced) || 0;
-
+ 
         totalBallsBowled +=
             Number(record.ballsBowled) || 0;
-
+ 
         totalRunsConceded +=
             Number(record.runsConceded) || 0;
-
+ 
         totalSixesGiven +=
             Number(record.sixesGiven) || 0;
         totalCatches += num(record.catches);
         if (record.wicketMode === "A") modeAdichu++;
         if (record.wicketMode === "B") modeBowled++;
         if (record.wicketMode === "C") modeCatched++;
-
+ 
         if (isDuck(record)) {
             totalDucks++;
         }
-
+ 
     });
-
-
+ 
+ 
     /* =========================================
        STRIKE RATE
        ========================================= */
-
+ 
     const strikeRate =
         totalBallsFaced > 0
             ? (
@@ -1235,171 +1235,171 @@ function openPlayer(name, isMVP = false) {
                 totalBallsFaced
             ) * 100
             : 0;
-
-
+ 
+ 
     /* =========================================
        ECONOMY
        ========================================= */
-
+ 
     const economy =
         totalBallsBowled > 0
             ? (
                 totalRunsConceded * 6
             ) / totalBallsBowled
             : 0;
-
-
+ 
+ 
     /* =========================================
        PLAYER PHOTO
        ========================================= */
-
+ 
     const modalImg =
         document.getElementById("modalImg");
-
+ 
     if (modalImg) {
-
+ 
         modalImg.src =
             playerPhotos[name] || "";
-
+ 
     }
-
-
+ 
+ 
     /* =========================================
        BASIC PLAYER DETAILS
        ========================================= */
-
+ 
     const modalName =
         document.getElementById("modalName");
-
+ 
     if (modalName) {
         modalName.textContent = name;
     }
-
-
+ 
+ 
     /* =========================================
        UPDATE POPUP STATISTICS
        ========================================= */
-
+ 
     const modalRuns =
         document.getElementById("modalRuns");
-
+ 
     if (modalRuns) {
         modalRuns.textContent =
             totalRuns;
     }
-
-
+ 
+ 
     const modalWickets =
         document.getElementById("modalWickets");
-
+ 
     if (modalWickets) {
         modalWickets.textContent =
             totalWickets;
     }
-
-
+ 
+ 
     const modalFours =
         document.getElementById("modalFours");
-
+ 
     if (modalFours) {
         modalFours.textContent =
             totalFours;
     }
-
-
+ 
+ 
     const modalSixes =
         document.getElementById("modalSixes");
-
+ 
     if (modalSixes) {
         modalSixes.textContent =
             totalSixes;
     }
-
-
+ 
+ 
     const modalSR =
         document.getElementById("modalSR");
-
+ 
     if (modalSR) {
         modalSR.textContent =
             strikeRate.toFixed(1);
     }
-
-
+ 
+ 
     const modalEconomy =
         document.getElementById("modalEconomy");
-
+ 
     if (modalEconomy) {
         modalEconomy.textContent =
             economy.toFixed(2);
     }
-
-
+ 
+ 
     const modalBallsFaced =
         document.getElementById("modalBallsFaced");
-
+ 
     if (modalBallsFaced) {
         modalBallsFaced.textContent =
             totalBallsFaced;
     }
-
-
+ 
+ 
     const modalBallsBowled =
         document.getElementById("modalBallsBowled");
-
+ 
     if (modalBallsBowled) {
         modalBallsBowled.textContent =
             totalBallsBowled;
     }
-
-
+ 
+ 
     /* =========================================
        ⭐ RUNS CONCEDED
        THIS IS THE IMPORTANT PART
        ========================================= */
-
+ 
     const modalRunsConceded =
         document.getElementById("modalRunsConceded");
-
+ 
     if (modalRunsConceded) {
-
+ 
         modalRunsConceded.textContent =
             totalRunsConceded;
-
+ 
     } else {
-
+ 
         console.error(
             "modalRunsConceded element NOT FOUND in HTML"
         );
-
+ 
     }
-
-
+ 
+ 
     const modalSixesGiven =
         document.getElementById("modalSixesGiven");
-
+ 
     if (modalSixesGiven) {
         modalSixesGiven.textContent =
             totalSixesGiven;
     }
-
-
+ 
+ 
     const modalDucks =
         document.getElementById("modalDucks");
-
+ 
     if (modalDucks) {
         modalDucks.textContent = totalDucks;
     }
-
-
+ 
+ 
     const modalMatches =
         document.getElementById("modalMatches");
-
+ 
     if (modalMatches) {
         modalMatches.textContent =
             records.length;
     }
-
-
+ 
+ 
     const modalCatches = document.getElementById("modalCatches");
     if (modalCatches) modalCatches.textContent = totalCatches;
     const modalAdichu = document.getElementById("modalAdichu");
@@ -1408,269 +1408,269 @@ function openPlayer(name, isMVP = false) {
     if (modalBowled) modalBowled.textContent = modeBowled;
     const modalCatched = document.getElementById("modalCatched");
     if (modalCatched) modalCatched.textContent = modeCatched;
-
+ 
     /* =========================================
        DEBUG
        ========================================= */
-
+ 
     console.log(
         "Player:",
         name
     );
-
+ 
     console.log(
         "Balls Bowled:",
         totalBallsBowled
     );
-
+ 
     console.log(
         "Runs Conceded:",
         totalRunsConceded
     );
-
-
+ 
+ 
     /* =========================================
        ORANGE / PURPLE CAP EFFECT
        Fireworks removed: cap holders no longer trigger repeated effects.
        ========================================= */
-
-
+ 
+ 
     /* =========================================
        SHOW MODAL
        ========================================= */
-
+ 
     // Show the profile first, then start the selected video with sound in the same click flow.
     stopAllProfileSongs();
-
+ 
     const modal = document.getElementById("playerModal");
     if (modal) modal.style.display = "flex";
-
+ 
     startPlayerProfileVideo(name, isMVP);
-
-
+ 
+ 
     /* =========================================
        DOWNLOAD DATE/TIME
        ========================================= */
-
+ 
     const downloadDateTime =
         document.getElementById(
             "downloadDateTime"
         );
-
+ 
     if (downloadDateTime) {
-
+ 
         downloadDateTime.textContent =
             new Date().toLocaleString("en-IN");
-
+ 
     }
-
+ 
 }
-
-
+ 
+ 
 /* =========================================================
    SAFE TEXT SETTER
    ========================================================= */
-
+ 
 function setText(id, value) {
-
+ 
     const element =
         document.getElementById(id);
-
+ 
     if (element) {
         element.textContent = value;
     }
-
+ 
 }
-
-
-
-
+ 
+ 
+ 
+ 
 /* =========================================================
    CHARTS
    ========================================================= */
-
+ 
 function generateCharts() {
-
+ 
     if (
         typeof Chart ===
         "undefined"
     ) {
-
+ 
         console.warn(
             "Chart.js is not loaded."
         );
-
+ 
         return;
     }
-
-
+ 
+ 
     const canvasRuns =
         document.getElementById(
             "runsChart"
         );
-
-
+ 
+ 
     const canvasWickets =
         document.getElementById(
             "wicketsChart"
         );
-
-
+ 
+ 
     if (
         !canvasRuns ||
         !canvasWickets
     ) {
         return;
     }
-
-
+ 
+ 
     const totals =
         getPlayerTotals();
-
-
+ 
+ 
     const playerNames =
         totals.map(function(player) {
             return player.name;
         });
-
-
+ 
+ 
     const totalRuns =
         totals.map(function(player) {
             return player.runs;
         });
-
-
+ 
+ 
     const totalWickets =
         totals.map(function(player) {
             return player.wickets;
         });
-
-
+ 
+ 
     const existingRuns =
         Chart.getChart(
             "runsChart"
         );
-
-
+ 
+ 
     if (existingRuns) {
         existingRuns.destroy();
     }
-
-
+ 
+ 
     const existingWickets =
         Chart.getChart(
             "wicketsChart"
         );
-
-
+ 
+ 
     if (existingWickets) {
         existingWickets.destroy();
     }
-
-
+ 
+ 
     new Chart(
         canvasRuns,
         {
-
+ 
             type: "bar",
-
+ 
             data: {
-
+ 
                 labels: playerNames,
-
+ 
                 datasets: [
-
+ 
                     {
                         label:
                             "Total Tournament Runs",
-
+ 
                         data:
                             totalRuns
                     }
-
+ 
                 ]
-
+ 
             },
-
+ 
             options: {
-
+ 
                 responsive: true,
-
+ 
                 plugins: {
-
+ 
                     title: {
-
+ 
                         display: true,
-
+ 
                         text:
                             "Tournament Total Runs"
-
+ 
                     }
-
+ 
                 }
-
+ 
             }
-
+ 
         }
     );
-
-
+ 
+ 
     new Chart(
         canvasWickets,
         {
-
+ 
             type: "bar",
-
+ 
             data: {
-
+ 
                 labels: playerNames,
-
+ 
                 datasets: [
-
+ 
                     {
                         label:
                             "Total Tournament Wickets",
-
+ 
                         data:
                             totalWickets
                     }
-
+ 
                 ]
-
+ 
             },
-
+ 
             options: {
-
+ 
                 responsive: true,
-
+ 
                 plugins: {
-
+ 
                     title: {
-
+ 
                         display: true,
-
+ 
                         text:
                             "Tournament Total Wickets"
-
+ 
                     }
-
+ 
                 }
-
+ 
             }
-
+ 
         }
     );
-
+ 
 }
-
-
+ 
+ 
 /* =========================================================
    MVP POINTS
    1 run = 2, 1 wicket = 10, 1 four = +2, 1 six = +4,
    10 dot balls = 3 (pro rata: 0.3 per dot ball).
    ========================================================= */
 const MVP_POINTS = { run: 2, wicket: 10, four: 2, six: 4, dotBall: 0.3 };
-
+ 
 function getPointsBreakdown(p) {
     const round = value => Math.round(value * 10) / 10;
     const parts = {
@@ -1683,7 +1683,7 @@ function getPointsBreakdown(p) {
     parts.total = round(parts.runs + parts.wickets + parts.fours + parts.sixes + parts.dots);
     return parts;
 }
-
+ 
 // Every player's combined figures and points for one date, highest first.
 function getDatePoints(date) {
     const totals = {};
@@ -1696,13 +1696,13 @@ function getDatePoints(date) {
         .map(t => ({ ...t, points: getPointsBreakdown(t) }))
         .sort((a, b) => b.points.total - a.points.total);
 }
-
+ 
 function calculateMVP() {
-
+ 
     if (!players.length) return;
-
+ 
     const selector = document.getElementById("mvpDateSelector");
-
+ 
     if (selector) {
         // Newest date first; the latest is selected by default.
         const dates = [...new Set(players.map(p => p.date).filter(Boolean))].reverse();
@@ -1710,30 +1710,30 @@ function calculateMVP() {
             .map(date => `<option value="${escapeHTML(date)}">${escapeHTML(date)}</option>`)
             .join("");
     }
-
+ 
     showMVPForDate();
-
+ 
 }
-
+ 
 function showMVPForDate() {
-
+ 
     const selector = document.getElementById("mvpDateSelector");
     const latestDate = players[players.length - 1].date;
     const date = selector?.value || latestDate;
     const rows = getDatePoints(date);
     if (!rows.length) return;
-
+ 
     // Players level on points share the award.
     const best = rows[0].points.total;
     const winners = rows.filter(r => r.points.total === best);
-
+ 
     setText("mvpTitle", date === latestDate ? "👑 MVP of the Week" : "👑 MVP of " + date);
     setText("mvpName", winners.map(w => w.name).join(" & "));
     setHTML("mvpStats", `📅 ${escapeHTML(date)}<br>⭐ ${best} MVP Points`);
-
+ 
     const photo = document.getElementById("mvpPhoto");
     if (photo) photo.src = playerPhotos[winners[0].name] || "";
-
+ 
     const cell = (count, points) => `<td>${count}<small>${points} pts</small></td>`;
     setHTML("mvpBreakdown", `
         <table class="mvp-table">
@@ -1751,59 +1751,59 @@ function showMVPForDate() {
             </tbody>
         </table>
         <p class="mvp-rule">Run 2 · Wicket 10 · Four +2 · Six +4 · 10 dot balls 3 (0.3 each)</p>`);
-
+ 
 }
-
-
+ 
+ 
 /* =========================================================
    LATEST MATCH
    ========================================================= */
-
+ 
 function generateLatestMatch() {
-
+ 
     if (!players.length) {
         return;
     }
-
-
+ 
+ 
     const lastMatchNo =
         players[
             players.length - 1
         ].matchNo;
-
-
+ 
+ 
     const latestPlayers =
         players.filter(function(player) {
-
+ 
             return player.matchNo ===
                 lastMatchNo;
-
+ 
         });
-
-
+ 
+ 
     if (!latestPlayers.length) {
         return;
     }
-
-
+ 
+ 
     let html = `
-
+ 
         <div class="latest-match-card">
-
+ 
             <h2>
                 🏏 Latest Match #${lastMatchNo}
             </h2>
-
+ 
             <p>
                 📅 ${latestPlayers[0].date}
             </p>
-
+ 
             <div class="latest-scroll">
-
+ 
                 <table class="latest-table">
-
+ 
                     <tr>
-
+ 
                         <th>Player</th>
                         <th>Runs</th>
                         <th>Balls</th>
@@ -1814,15 +1814,15 @@ function generateLatestMatch() {
                         <th>Runs Given</th>
                         <th>Balls Bowled</th>
                         <th>Economy</th>
-
+ 
                     </tr>
-
+ 
     `;
-
-
+ 
+ 
     latestPlayers.forEach(
         function(player) {
-
+ 
             const sr =
                 player.ballsFaced > 0
                     ? (
@@ -1830,8 +1830,8 @@ function generateLatestMatch() {
                         player.ballsFaced
                     ) * 100
                     : 0;
-
-
+ 
+ 
             const eco =
                 player.ballsBowled > 0
                     ? (
@@ -1840,87 +1840,87 @@ function generateLatestMatch() {
                     ) /
                     player.ballsBowled
                     : 0;
-
-
+ 
+ 
             html += `
-
+ 
                 <tr>
-
+ 
                     <td>
                         ${escapeHTML(
                             player.name
                         )}
                     </td>
-
+ 
                     <td>
                         ${player.runs}
                     </td>
-
+ 
                     <td>
                         ${player.ballsFaced}
                     </td>
-
+ 
                     <td>
                         ${player.fours}
                     </td>
-
+ 
                     <td>
                         ${player.sixes}
                     </td>
-
+ 
                     <td>
                         ${sr.toFixed(1)}
                     </td>
-
+ 
                     <td>
                         ${player.wickets}
                     </td>
-
+ 
                     <td>
                         ${player.runsConceded}
                     </td>
-
+ 
                     <td>
                         ${player.ballsBowled}
                     </td>
-
+ 
                     <td>
                         ${eco.toFixed(2)}
                     </td>
-
+ 
                 </tr>
-
+ 
             `;
-
+ 
         }
     );
-
-
+ 
+ 
     html += `
-
+ 
                 </table>
-
+ 
             </div>
-
+ 
         </div>
-
+ 
     `;
-
-
+ 
+ 
     setHTML(
         "latestMatchCard",
         html
     );
-
+ 
 }
-
-
+ 
+ 
 /* =========================================================
    COMPARISON PLAYER DROPDOWNS
    ========================================================= */
-
+ 
 function loadComparisonPlayers() {
-
+ 
     const uniquePlayers =
         [
             ...new Set(
@@ -1929,147 +1929,147 @@ function loadComparisonPlayers() {
                 })
             )
         ];
-
-
+ 
+ 
     const p1 =
         document.getElementById(
             "player1"
         );
-
-
+ 
+ 
     const p2 =
         document.getElementById(
             "player2"
         );
-
-
+ 
+ 
     if (!p1 || !p2) {
         return;
     }
-
-
+ 
+ 
     p1.innerHTML =
         '<option value="">Select Player 1</option>';
-
-
+ 
+ 
     p2.innerHTML =
         '<option value="">Select Player 2</option>';
-
-
+ 
+ 
     uniquePlayers.forEach(
         function(name) {
-
+ 
             p1.innerHTML +=
                 `<option value="${escapeHTML(name)}">
                     ${escapeHTML(name)}
                 </option>`;
-
-
+ 
+ 
             p2.innerHTML +=
                 `<option value="${escapeHTML(name)}">
                     ${escapeHTML(name)}
                 </option>`;
-
+ 
         }
     );
-
+ 
 }
-
-
+ 
+ 
 /* =========================================================
    COMPARE PLAYERS
    ========================================================= */
-
+ 
 function comparePlayers() {
-
+ 
     const player1 =
         document.getElementById(
             "player1"
         )?.value;
-
-
+ 
+ 
     const player2 =
         document.getElementById(
             "player2"
         )?.value;
-
-
+ 
+ 
     if (
         !player1 ||
         !player2
     ) {
-
+ 
         alert(
             "Select both players."
         );
-
+ 
         return;
     }
-
-
+ 
+ 
     if (
         player1 === player2
     ) {
-
+ 
         alert(
             "Choose different players."
         );
-
+ 
         return;
     }
-
-
+ 
+ 
     const totals =
         getPlayerTotals();
-
-
+ 
+ 
     const a =
         totals.find(function(player) {
             return player.name === player1;
         });
-
-
+ 
+ 
     const b =
         totals.find(function(player) {
             return player.name === player2;
         });
-
-
+ 
+ 
     if (!a || !b) {
         return;
     }
-
-
+ 
+ 
     const runLead =
         Math.abs(
             a.runs -
             b.runs
         );
-
-
+ 
+ 
     const wicketLead =
         Math.abs(
             a.wickets -
             b.wickets
         );
-
-
+ 
+ 
     const runLeader =
         a.runs > b.runs
             ? player1
             : b.runs > a.runs
                 ? player2
                 : "Both";
-
-
+ 
+ 
     const wicketLeader =
         a.wickets > b.wickets
             ? player1
             : b.wickets > a.wickets
                 ? player2
                 : "Both";
-
-
+ 
+ 
     const avgSR1 =
         a.ballsFaced > 0
             ? (
@@ -2077,8 +2077,8 @@ function comparePlayers() {
                 a.ballsFaced
             ) * 100
             : 0;
-
-
+ 
+ 
     const avgSR2 =
         b.ballsFaced > 0
             ? (
@@ -2086,8 +2086,8 @@ function comparePlayers() {
                 b.ballsFaced
             ) * 100
             : 0;
-
-
+ 
+ 
     const eco1 =
         a.ballsBowled > 0
             ? (
@@ -2096,8 +2096,8 @@ function comparePlayers() {
             ) /
             a.ballsBowled
             : 0;
-
-
+ 
+ 
     const eco2 =
         b.ballsBowled > 0
             ? (
@@ -2106,35 +2106,35 @@ function comparePlayers() {
             ) /
             b.ballsBowled
             : 0;
-
-
+ 
+ 
     // Overall points across every match in the sheet.
     const pointsA = getPointsBreakdown(a).total;
     const pointsB = getPointsBreakdown(b).total;
-
-
+ 
+ 
     let winner = "Tie";
-
-
+ 
+ 
     if (pointsA > pointsB) {
         winner = player1;
     }
     else if (pointsB > pointsA) {
         winner = player2;
     }
-
-
+ 
+ 
     const result =
         document.getElementById(
             "comparisonResult"
         );
-
-
+ 
+ 
     if (!result) {
         return;
     }
-
-
+ 
+ 
     const duelStats = [
         ["points", "⭐ MVP points", pointsA, pointsB, 1],
         ["runs", "🏏 Runs", a.runs, b.runs],
@@ -2170,7 +2170,7 @@ function comparePlayers() {
     const side = (p, name, leads, cls) => `<div class="duel-player ${cls}">
         <img src="${p.photo}" alt="${escapeHTML(name)}" decoding="async">
         <h3>${escapeHTML(name)}</h3><small>Leads ${leads} of ${duelStats.length} stats</small></div>`;
-
+ 
     result.innerHTML = `
         <div class="duel">
             <div class="duel-top">${side(a, player1, leadsA, "")}<div class="duel-vs">VS</div>${side(b, player2, leadsB, "b")}</div>
@@ -2185,7 +2185,7 @@ function comparePlayers() {
                 <p>🎯 ${escapeHTML(wicketLeader)} leads by <b>${wicketLead} Wickets</b></p>
             </div>
         </div>`;
-
+ 
     const metricLabels = { points: "MVP Points", runs: "Runs", wickets: "Wickets", sixes: "Sixes", fours: "Fours", strikeRate: "Strike Rate", economy: "Economy", catches: "Catches", ballsBowled: "Balls Bowled" };
     result.querySelectorAll("[data-comparison-stat]").forEach((button) => {
         button.addEventListener("click", () => {
@@ -2205,12 +2205,12 @@ function comparePlayers() {
             result.querySelectorAll("[data-comparison-stat]").forEach(el => el.classList.toggle("is-selected", el.dataset.comparisonStat === key));
         });
     });
-
+ 
 }
-
-
-
-
+ 
+ 
+ 
+ 
 /* Close the comparison result when the user moves to another section. */
 document.addEventListener("click", function(event) {
     const section = document.querySelector(".head2head");
@@ -2224,124 +2224,124 @@ document.addEventListener("click", function(event) {
         if (p2) p2.value = "";
     }
 }, true);
-
+ 
 /* =========================================================
    HALL OF FAME
    ========================================================= */
-
+ 
 function generateHallOfFame() {
-
+ 
     if (!players || players.length === 0) {
         return;
     }
-
+ 
     /*
     =========================================
     HIGHEST SCORE
     =========================================
     */
-
+ 
     const highestScoreValue =
         Math.max(
             ...players.map(function(player) {
                 return num(player.runs);
             })
         );
-
+ 
     const highestScorePlayers =
         players.filter(function(player) {
             return num(player.runs) === highestScoreValue;
         });
-
-
+ 
+ 
     /*
     =========================================
     BEST BOWLING
     =========================================
     */
-
+ 
     const highestWicketsValue =
         Math.max(
             ...players.map(function(player) {
                 return num(player.wickets);
             })
         );
-
+ 
     const bestBowlingPlayers =
         players.filter(function(player) {
             return num(player.wickets) === highestWicketsValue;
         });
-
-
+ 
+ 
     /*
     =========================================
     MOST SIXES
     =========================================
     */
-
+ 
     const highestSixesValue =
         Math.max(
             ...players.map(function(player) {
                 return num(player.sixes);
             })
         );
-
+ 
     const mostSixesPlayers =
         players.filter(function(player) {
             return num(player.sixes) === highestSixesValue;
         });
-
-
+ 
+ 
     /*
     =========================================
     FASTEST FIFTY
     =========================================
     */
-
+ 
     const fiftyPlayers =
         players.filter(function(player) {
-
+ 
             return (
                 num(player.runs) >= 50 &&
                 num(player.ballsFaced) > 0
             );
-
+ 
         });
-
-
+ 
+ 
     let fastestFiftyPlayers = [];
-
+ 
     if (fiftyPlayers.length > 0) {
-
+ 
         const fastestBalls =
             Math.min(
                 ...fiftyPlayers.map(function(player) {
                     return num(player.ballsFaced);
                 })
             );
-
+ 
         fastestFiftyPlayers =
             fiftyPlayers.filter(function(player) {
-
+ 
                 return (
                     num(player.ballsFaced) ===
                     fastestBalls
                 );
-
+ 
             });
-
+ 
     }
-
-
+ 
+ 
     /*
     =========================================
     MOST DUCKS
     =========================================
     */
-
+ 
     const totals =
         getPlayerTotals();
-
+ 
     const highestDucks =
         totals.length
             ? Math.max(
@@ -2350,26 +2350,26 @@ function generateHallOfFame() {
                 })
             )
             : 0;
-
+ 
     const mostDuckPlayers =
         totals.filter(function(player) {
-
+ 
             return (
                 num(player.ducks) ===
                 highestDucks
             );
-
+ 
         });
-
-
+ 
+ 
     /*
     =========================================
     HELPER
     =========================================
     */
-
+ 
     function playerNames(playersList) {
-
+ 
         return playersList
             .map(function(player) {
                 return player.name;
@@ -2378,62 +2378,62 @@ function generateHallOfFame() {
                 return array.indexOf(name) === index;
             })
             .join(" & ");
-
+ 
     }
-
-
+ 
+ 
     /*
     =========================================
     DISPLAY HALL OF FAME
     =========================================
     */
-
+ 
     const highestScoreElement =
         document.getElementById("highestScore");
-
+ 
     if (highestScoreElement) {
-
+ 
         highestScoreElement.innerHTML =
             highestScoreValue +
             " Runs<br>" +
             playerNames(highestScorePlayers);
-
+ 
     }
-
-
+ 
+ 
     const bestBowlingElement =
         document.getElementById("bestBowling");
-
+ 
     if (bestBowlingElement) {
-
+ 
         bestBowlingElement.innerHTML =
             highestWicketsValue +
             " Wickets<br>" +
             playerNames(bestBowlingPlayers);
-
+ 
     }
-
-
+ 
+ 
     const mostSixesElement =
         document.getElementById("mostSixesMatch");
-
+ 
     if (mostSixesElement) {
-
+ 
         mostSixesElement.innerHTML =
             highestSixesValue +
             " Sixes<br>" +
             playerNames(mostSixesPlayers);
-
+ 
     }
-
-
+ 
+ 
     const fastestFiftyElement =
         document.getElementById("fastestFifty");
-
+ 
     if (fastestFiftyElement) {
-
+ 
         if (fastestFiftyPlayers.length > 0) {
-
+ 
             fastestFiftyElement.innerHTML =
                 num(
                     fastestFiftyPlayers[0].ballsFaced
@@ -2442,49 +2442,49 @@ function generateHallOfFame() {
                 playerNames(
                     fastestFiftyPlayers
                 );
-
+ 
         }
         else {
-
+ 
             fastestFiftyElement.innerHTML =
                 "No Fifty Yet";
-
+ 
         }
-
+ 
     }
-
-
+ 
+ 
     /*
     =========================================
     MOST DUCKS
     =========================================
     */
-
+ 
     const mostDucksElement =
         document.getElementById("mostDucks");
-
+ 
     if (mostDucksElement) {
-
+ 
         if (highestDucks > 0) {
-
+ 
             mostDucksElement.innerHTML =
                 highestDucks +
                 " Ducks<br>" +
                 playerNames(mostDuckPlayers);
-
+ 
         }
         else {
-
+ 
             mostDucksElement.innerHTML =
                 "No Ducks Yet";
-
+ 
         }
-
+ 
     }
-
+ 
 }
-
-
+ 
+ 
 /* =========================================================
    SHARED MATCH WINNER CALCULATION
    One unique match = date + match number. Aggregate duplicate rows
@@ -2496,7 +2496,7 @@ let spkMatchWinCache = null;
 function getSPKMatchWinSummary() {
     const signature = JSON.stringify(players.map(p => [p.date, p.matchNo, p.name, num(p.runs), num(p.ballsFaced)]));
     if (spkMatchWinCache && signature === spkMatchWinCacheSignature) return spkMatchWinCache;
-
+ 
     const matches = new Map();
     const appearances = new Map();
     players.forEach(p => {
@@ -2514,7 +2514,7 @@ function getSPKMatchWinSummary() {
         if (!appearances.has(name)) appearances.set(name, new Set());
         appearances.get(name).add(matchKey);
     });
-
+ 
     const wins = new Map();
     const winnerByMatch = new Map();
     matches.forEach((playerMap, matchKey) => {
@@ -2531,22 +2531,22 @@ function getSPKMatchWinSummary() {
         winnerByMatch.set(matchKey, winner.name);
         wins.set(winner.name, (wins.get(winner.name) || 0) + 1);
     });
-
+ 
     spkMatchWinCacheSignature = signature;
     spkMatchWinCache = { matches, appearances, wins, winnerByMatch };
     return spkMatchWinCache;
 }
-
+ 
 /* =========================================================
    WIN PERCENTAGE
    ========================================================= */
-
+ 
 function generateWinPercentage() {
     const summary = getSPKMatchWinSummary();
     const names = [...summary.appearances.keys()];
     let html = '<div class="win-grid">';
     const bestRate = Math.max(0, ...names.map(n => (summary.wins.get(n) || 0) / (summary.appearances.get(n)?.size || 1)));
-
+ 
     names.forEach(function(name, index) {
         const matches = summary.appearances.get(name)?.size || 0;
         const wins = summary.wins.get(name) || 0;
@@ -2566,7 +2566,7 @@ function generateWinPercentage() {
     setHTML("winPercentageContainer", html);
     spkAnimate(document.getElementById("winPercentageContainer"));
 }
-
+ 
 /* =========================================================
    PERSISTENT ROTATING TIE-BREAKER FOR BEST BATSMAN AWARDS
    - Runs first, fewer balls second.
@@ -2574,7 +2574,7 @@ function generateWinPercentage() {
    - Saved locally so refreshes do not change an existing winner.
    ========================================================= */
 const SPK_BATSMAN_TIE_STORAGE_KEY = "spk_batsman_tie_rotation_v1";
-
+ 
 function getSPKBatsmanTieState() {
     try {
         const saved = JSON.parse(localStorage.getItem(SPK_BATSMAN_TIE_STORAGE_KEY) || "{}");
@@ -2586,7 +2586,7 @@ function getSPKBatsmanTieState() {
         return { winners: {}, lastWinner: "" };
     }
 }
-
+ 
 function chooseRotatingBatsmanTieWinner(candidates, eventKey) {
     const eligible = (candidates || [])
         .map(item => typeof item === "string" ? item.trim() : String(item.name || "").trim())
@@ -2594,14 +2594,14 @@ function chooseRotatingBatsmanTieWinner(candidates, eventKey) {
     const uniqueEligible = [...new Set(eligible)].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
     if (!uniqueEligible.length) return null;
     if (uniqueEligible.length === 1) return uniqueEligible[0];
-
+ 
     const state = getSPKBatsmanTieState();
     const savedWinner = state.winners[eventKey];
     if (savedWinner && uniqueEligible.includes(savedWinner)) return savedWinner;
-
+ 
     const allNames = [...new Set(players.map(p => String(p.name || "").trim()).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
-
+ 
     let selected = uniqueEligible[0];
     if (state.lastWinner && allNames.length) {
         const lastIndex = allNames.findIndex(name => name.toLowerCase() === state.lastWinner.toLowerCase());
@@ -2614,7 +2614,7 @@ function chooseRotatingBatsmanTieWinner(candidates, eventKey) {
             }
         }
     }
-
+ 
     state.winners[eventKey] = selected;
     state.lastWinner = selected;
     try {
@@ -2624,66 +2624,66 @@ function chooseRotatingBatsmanTieWinner(candidates, eventKey) {
     }
     return selected;
 }
-
+ 
 /* =========================================================
    AWARD HISTORY
    ========================================================= */
 function generateAwardHistory() {
-
+ 
     const matches = {};
-
+ 
     /* ================================
        GROUP DATA BY MATCH
     ================================= */
-
+ 
     players.forEach(function(player) {
-
+ 
         const matchNo = String(player.matchNo || "").trim();
         if (!matchNo) return;
         const date = String(player.date || "").trim();
         const matchKey = `${date}||${matchNo}`;
         if (!matches[matchKey]) matches[matchKey] = [];
         matches[matchKey].push(player);
-
+ 
     });
-
-
+ 
+ 
     let html = "";
-
-
+ 
+ 
     /* ================================
        SORT MATCHES
     ================================= */
-
+ 
     Object.keys(matches)
         .sort(function(a, b) {
-
+ 
             const numA =
                 parseInt(
                     String(a).replace(/\D/g, ""),
                     10
                 ) || 0;
-
+ 
             const numB =
                 parseInt(
                     String(b).replace(/\D/g, ""),
                     10
                 ) || 0;
-
+ 
             return numB - numA;
-
+ 
         })
         .forEach(function(matchKey) {
-
+ 
             const matchPlayers = matches[matchKey];
             const matchNo = String(matchKey).split("||").slice(1).join("||");
-
-
+ 
+ 
             if (!matchPlayers.length) {
                 return;
             }
-
-
+ 
+ 
             /* ================================
                BEST BATSMAN: RUNS, THEN FEWEST BALLS,
                THEN RANDOM ONLY IF BOTH ARE IDENTICAL
@@ -2709,278 +2709,278 @@ function generateAwardHistory() {
                 );
                 bestBatsmen = bestBatsmen.filter(batter => batter.name === selectedName).slice(0, 1);
             }
-
+ 
             /* ================================
                HIGHEST WICKETS
             ================================= */
-
+ 
             let highestWickets = 0;
-
+ 
             matchPlayers.forEach(function(player) {
-
+ 
                 const wickets =
                     Number(player.wickets) || 0;
-
+ 
                 if (wickets > highestWickets) {
                     highestWickets = wickets;
                 }
-
+ 
             });
-
-
+ 
+ 
             /* ================================
                ALL BEST BOWLERS
             ================================= */
-
+ 
             const bestBowlers = [];
-
+ 
             matchPlayers.forEach(function(player) {
-
+ 
                 const wickets =
                     Number(player.wickets) || 0;
-
+ 
                 if (wickets === highestWickets) {
-
+ 
                     const name =
                         String(
                             player.name || ""
                         ).trim();
-
+ 
                     if (
                         name &&
                         !bestBowlers.includes(name)
                     ) {
                         bestBowlers.push(name);
                     }
-
+ 
                 }
-
+ 
             });
-
-
+ 
+ 
             /* ================================
                DATE
             ================================= */
-
+ 
             const matchDate =
                 String(
                     matchPlayers[0].date || "-"
                 ).trim();
-
-
+ 
+ 
             /* ================================
                BATSMEN DISPLAY
             ================================= */
-
+ 
             let batsmanDisplay = "";
-
+ 
             bestBatsmen.forEach(function(batter) {
                 batsmanDisplay += `<span class="award-holder">${escapeHTML(batter.name)}</span>`;
             });
-
-
+ 
+ 
             /* ================================
                BOWLERS DISPLAY
             ================================= */
-
+ 
             let bowlerDisplay = "";
-
+ 
             bestBowlers.forEach(function(name) {
-
+ 
                 bowlerDisplay += `
                     <span class="award-holder">
                         ${name}
                     </span>
                 `;
-
+ 
             });
-
-
+ 
+ 
             /* ================================
                CREATE AWARD CARD
             ================================= */
-
+ 
             html += `
-
+ 
                 <div class="award-card">
-
+ 
                     <h3>
                         🏏 Match ${matchNo}
                     </h3>
-
+ 
                     <p>
                         📅 ${matchDate}
                     </p>
-
-
+ 
+ 
                     <div class="award-row">
-
-
+ 
+ 
                         <!-- BEST BATSMAN -->
-
+ 
                         <div class="award-box">
-
+ 
                             <h4>
                                 🔥 Best Batsman
                             </h4>
-
+ 
                             <div class="award-names">
                                 ${batsmanDisplay}
                             </div>
-
+ 
                             <p>
                                 <strong>
                                     ${highestRuns} Runs
                                 </strong>
                                 ${bestBatsmen.length ? `<small class="daily-award-match-count">Balls faced: ${bestBatsmen[0].ballsFaced}</small>` : ""}
                             </p>
-
+ 
                         </div>
-
-
+ 
+ 
                         <!-- BEST BOWLER -->
-
+ 
                         <div class="award-box">
-
+ 
                             <h4>
                                 🎯 Best Bowler
                             </h4>
-
+ 
                             <div class="award-names">
                                 ${bowlerDisplay}
                             </div>
-
+ 
                             <p>
                                 <strong>
                                     ${highestWickets} Wickets
                                 </strong>
                             </p>
-
+ 
                         </div>
-
-
+ 
+ 
                     </div>
-
+ 
                 </div>
-
+ 
             `;
-
+ 
         });
-
-
+ 
+ 
     /* ================================
        SHOW AWARDS
     ================================= */
-
+ 
     const awardHistory =
         document.getElementById(
             "awardHistory"
         );
-
+ 
     if (awardHistory) {
-
+ 
         awardHistory.innerHTML =
             html;
-
+ 
     }
-
-
+ 
+ 
     console.log(
         "Award history generated:",
         matches
     );
-
+ 
 }
-
+ 
 function showBestBatsmanHistory() {
-
+ 
     const container =
         document.getElementById("awardHistory");
-
+ 
     if (!container) return;
-
+ 
     /* If batsman results are already open,
        close them */
     if (
         container.classList.contains("award-open") &&
         container.dataset.type === "batsman"
     ) {
-
+ 
         container.classList.remove("award-open");
         container.dataset.type = "";
-
+ 
         setTimeout(function() {
             container.innerHTML = "";
         }, 350);
-
+ 
         return;
     }
-
-
+ 
+ 
     const dailyData = {};
-
+ 
     players.forEach(function(player) {
-
+ 
         const date =
             String(player.date || "").trim();
-
+ 
         const name =
             String(player.name || "").trim();
-
+ 
         if (!date || !name) return;
-
-
+ 
+ 
         if (!dailyData[date]) {
             dailyData[date] = {};
         }
-
-
+ 
+ 
         if (!dailyData[date][name]) {
             dailyData[date][name] = { runs: 0, ballsFaced: 0, matches: new Set() };
         }
-
+ 
         dailyData[date][name].runs += Number(player.runs) || 0;
         dailyData[date][name].ballsFaced += Number(player.ballsFaced) || 0;
         dailyData[date][name].matches.add(String(player.matchNo || date).trim());
-
+ 
     });
-
-
+ 
+ 
     const dates =
         Object.keys(dailyData).sort(function(a, b) {
-
+ 
             return dateSortValue(a) - dateSortValue(b);
-
+ 
         });
-
-
+ 
+ 
     let html = `
-
+ 
         <div class="award-history-title">
-
+ 
             <h3>🏏 Best Batsman</h3>
-
+ 
             <p>
                 Highest runs from each full match day
             </p>
             <button type="button" class="award-history-close" aria-label="Close daily batting records" onclick="closeAwardHistory()">✕ Close</button>
-
+ 
         </div>
-
+ 
         <div class="daily-award-history">
-
+ 
     `;
-
-
+ 
+ 
     dates.forEach(function(date) {
-
+ 
         const dayPlayers =
             Object.entries(dailyData[date]);
-
-
+ 
+ 
         if (!dayPlayers.length) return;
-
-
+ 
+ 
         const highestRuns =
             Math.max.apply(
                 null,
@@ -2988,8 +2988,8 @@ function showBestBatsmanHistory() {
                     return item[1].runs;
                 })
             );
-
-
+ 
+ 
         let tiedBatsmen = dayPlayers.filter(function(item) {
             return item[1].runs === highestRuns;
         });
@@ -3001,36 +3001,36 @@ function showBestBatsmanHistory() {
             ? chooseRotatingBatsmanTieWinner(tiedBatsmen.map(item => item[0]), `daily-award:${date}`)
             : (tiedBatsmen[0] ? tiedBatsmen[0][0] : "");
         const winners = tiedBatsmen.filter(item => item[0] === selectedDailyWinner);
-
-
+ 
+ 
         html += `
-
+ 
             <div class="daily-award-card daily-batting-card">
-
+ 
                 <div class="daily-award-date">
                     📅 ${escapeHTML(date)}
                 </div>
-
+ 
                 <div class="daily-award-title">
                     🏏 Best Batsman
                 </div>
-
+ 
                 <div class="daily-winners">
-
+ 
         `;
-
-
+ 
+ 
         winners.forEach(function(item) {
-
+ 
             const name = item[0];
             const dayMatches = item[1].matches.size;
             const photo = playerPhotos[name] || "";
-
-
+ 
+ 
             html += `
-
+ 
                 <div class="daily-winner">
-
+ 
                     <img
                         src="${escapeHTML(photo)}"
                         class="daily-award-photo"
@@ -3038,144 +3038,144 @@ function showBestBatsmanHistory() {
                         loading="lazy"
                         decoding="async"
                     >
-
+ 
                     <div class="daily-winner-name">
                         ${escapeHTML(name)}
                     </div>
-
+ 
                     <div class="daily-winner-stat">
                         🏏 ${highestRuns} Runs
                         <small class="daily-award-match-count">Matches: ${dayMatches}</small>
                     </div>
-
+ 
                 </div>
-
+ 
             `;
-
+ 
         });
-
-
+ 
+ 
         html += `
-
+ 
                 </div>
-
+ 
             </div>
-
+ 
         `;
-
+ 
     });
-
-
+ 
+ 
     html += `</div>`;
-
-
+ 
+ 
     /* Replace previous results */
-
+ 
     container.innerHTML = html;
-
+ 
     container.dataset.type = "batsman";
-
+ 
     /* Force animation */
-
+ 
     requestAnimationFrame(function() {
-
+ 
         container.classList.add("award-open");
-
+ 
     });
-
+ 
 }
-
+ 
 function showBestBowlerHistory() {
-
+ 
     const container =
         document.getElementById("awardHistory");
-
+ 
     if (!container) return;
-
-
+ 
+ 
     /* If bowler results are already open,
        close them */
-
+ 
     if (
         container.classList.contains("award-open") &&
         container.dataset.type === "bowler"
     ) {
-
+ 
         container.classList.remove("award-open");
         container.dataset.type = "";
-
+ 
         setTimeout(function() {
             container.innerHTML = "";
         }, 350);
-
+ 
         return;
     }
-
-
+ 
+ 
     const dailyData = {};
-
-
+ 
+ 
     players.forEach(function(player) {
-
+ 
         const date =
             String(player.date || "").trim();
-
+ 
         const name =
             String(player.name || "").trim();
-
+ 
         if (!date || !name) return;
-
-
+ 
+ 
         if (!dailyData[date]) {
             dailyData[date] = {};
         }
-
-
+ 
+ 
         if (!dailyData[date][name]) {
             dailyData[date][name] = { wickets: 0, matches: new Set() };
         }
-
+ 
         dailyData[date][name].wickets += Number(player.wickets) || 0;
         dailyData[date][name].matches.add(String(player.matchNo || date).trim());
-
+ 
     });
-
-
+ 
+ 
     const dates =
         Object.keys(dailyData).sort(function(a, b) {
-
+ 
             return dateSortValue(a) - dateSortValue(b);
-
+ 
         });
-
-
+ 
+ 
     let html = `
-
+ 
         <div class="award-history-title">
-
+ 
             <h3>🎯 Best Bowler</h3>
-
+ 
             <p>
                 Highest wickets from each full match day
             </p>
             <button type="button" class="award-history-close" aria-label="Close daily bowling records" onclick="closeAwardHistory()">✕ Close</button>
-
+ 
         </div>
-
+ 
         <div class="daily-award-history">
-
+ 
     `;
-
-
+ 
+ 
     dates.forEach(function(date) {
-
+ 
         const dayPlayers =
             Object.entries(dailyData[date]);
-
-
+ 
+ 
         if (!dayPlayers.length) return;
-
-
+ 
+ 
         const highestWickets =
             Math.max.apply(
                 null,
@@ -3183,52 +3183,52 @@ function showBestBowlerHistory() {
                     return item[1].wickets;
                 })
             );
-
-
+ 
+ 
         /* Don't show days where
            nobody took a wicket */
-
+ 
         if (highestWickets <= 0) {
             return;
         }
-
-
+ 
+ 
         const winners =
             dayPlayers.filter(function(item) {
-
+ 
                 return item[1].wickets === highestWickets;
-
+ 
             });
-
-
+ 
+ 
         html += `
-
+ 
             <div class="daily-award-card daily-bowling-card">
-
+ 
                 <div class="daily-award-date">
                     📅 ${escapeHTML(date)}
                 </div>
-
+ 
                 <div class="daily-award-title">
                     🎯 Best Bowler
                 </div>
-
+ 
                 <div class="daily-winners">
-
+ 
         `;
-
-
+ 
+ 
         winners.forEach(function(item) {
-
+ 
             const name = item[0];
             const dayMatches = item[1].matches.size;
             const photo = playerPhotos[name] || "";
-
-
+ 
+ 
             html += `
-
+ 
                 <div class="daily-winner">
-
+ 
                     <img
                         src="${escapeHTML(photo)}"
                         class="daily-award-photo"
@@ -3236,73 +3236,73 @@ function showBestBowlerHistory() {
                         loading="lazy"
                         decoding="async"
                     >
-
+ 
                     <div class="daily-winner-name">
                         ${escapeHTML(name)}
                     </div>
-
+ 
                     <div class="daily-winner-stat">
                         🎯 ${highestWickets} Wickets
                         <small class="daily-award-match-count">Matches: ${dayMatches}</small>
                     </div>
-
+ 
                 </div>
-
+ 
             `;
-
+ 
         });
-
-
+ 
+ 
         html += `
-
+ 
                 </div>
-
+ 
             </div>
-
+ 
         `;
-
+ 
     });
-
-
+ 
+ 
     html += `</div>`;
-
-
+ 
+ 
     container.innerHTML = html;
-
+ 
     container.dataset.type = "bowler";
-
-
+ 
+ 
     requestAnimationFrame(function() {
-
+ 
         container.classList.add("award-open");
-
+ 
     });
-
+ 
 }
 /* =========================================================
    CLOSE PLAYER MODAL
    ========================================================= */
-
+ 
 function closeModal() {
-
+ 
     const modal =
         document.getElementById(
             "playerModal"
         );
-
-
+ 
+ 
     if (modal) {
-
+ 
         modal.style.display =
             "none";
-
+ 
     }
-
+ 
     stopAllProfileSongs();
     stopPlayerProfileVideo();
-
+ 
 }
-
+ 
 // Escape also closes the profile and stops its background video.
 document.addEventListener("keydown", function(event) {
     if (event.key === "Escape") {
@@ -3310,36 +3310,36 @@ document.addEventListener("keydown", function(event) {
         if (modal && modal.style.display !== "none") closeModal();
     }
 });
-
-
+ 
+ 
 /* =========================================================
    DOWNLOAD PLAYER CARD
    ========================================================= */
 function downloadPlayerCard() {
-
+ 
     const card =
         document.getElementById("downloadCard");
-
+ 
     if (!card) {
         console.error("downloadCard not found");
         alert("Player card not found");
         return;
     }
-
-
+ 
+ 
     /*
     =========================================
     SET DATE + TIME BEFORE CAPTURE
     =========================================
     */
-
+ 
     const dateTime =
         document.getElementById(
             "downloadDateTime"
         );
-
+ 
     const now = new Date();
-
+ 
     const formattedDateTime =
         now.toLocaleDateString("en-IN", {
             day: "2-digit",
@@ -3353,165 +3353,165 @@ function downloadPlayerCard() {
             second: "2-digit",
             hour12: true
         });
-
-
+ 
+ 
     if (dateTime) {
-
+ 
         dateTime.textContent =
             formattedDateTime;
-
+ 
         /*
         Make sure html2canvas sees it
         */
-
+ 
         dateTime.style.display =
             "inline";
-
+ 
         dateTime.style.visibility =
             "visible";
-
+ 
         dateTime.style.opacity =
             "1";
-
+ 
     }
-
-
+ 
+ 
     /*
     =========================================
     WAIT FOR DOM TO UPDATE
     =========================================
     */
-
+ 
     setTimeout(function() {
-
+ 
         html2canvas(card, {
-
+ 
             scale: 2,
-
+ 
             useCORS: true,
-
+ 
             allowTaint: false,
-
+ 
             backgroundColor: "#111827",
-
+ 
             logging: false,
-
+ 
             windowWidth:
                 card.scrollWidth,
-
+ 
             windowHeight:
                 card.scrollHeight
-
+ 
         }).then(function(canvas) {
-
-
+ 
+ 
             /*
             =================================
             DOWNLOAD IMAGE
             =================================
             */
-
+ 
             const playerName =
                 document.getElementById(
                     "modalName"
                 )?.textContent.trim() ||
                 "Player";
-
-
+ 
+ 
             const link =
                 document.createElement("a");
-
-
+ 
+ 
             link.download =
                 playerName +
                 "_PlayerCard.png";
-
-
+ 
+ 
             link.href =
                 canvas.toDataURL(
                     "image/png"
                 );
-
-
+ 
+ 
             document.body.appendChild(link);
-
+ 
             link.click();
-
+ 
             document.body.removeChild(link);
-
-
+ 
+ 
         }).catch(function(error) {
-
+ 
             console.error(
                 "Player card download error:",
                 error
             );
-
+ 
             alert(
                 "Unable to download player card."
             );
-
+ 
         });
-
+ 
     }, 200);
-
+ 
 }
-
-
+ 
+ 
 /* =========================================================
    FIREWORKS
    ========================================================= */
-
+ 
 function showFireworks(color) {
     const burstCount = 7;
     const burstInterval = 650;
     const particleLifetime = 3600;
     let burstNumber = 0;
-
+ 
     function createBurst() {
         const centerX = window.innerWidth / 2;
         const centerY = window.innerHeight / 2;
-
+ 
         for (let i = 0; i < 40; i++) {
             const particle = document.createElement("div");
             particle.className = "firework-particle";
             particle.style.background = color;
-
+ 
             const angle = (Math.PI * 2 * i) / 40;
             const distance = 150 + Math.random() * 100;
-
+ 
             particle.style.left = centerX + "px";
             particle.style.top = centerY + "px";
             particle.style.setProperty("--x", Math.cos(angle) * distance + "px");
             particle.style.setProperty("--y", Math.sin(angle) * distance + "px");
-
+ 
             document.body.appendChild(particle);
-
+ 
             setTimeout(() => particle.remove(), particleLifetime);
         }
-
+ 
         burstNumber++;
-
+ 
         if (burstNumber < burstCount) {
             setTimeout(createBurst, burstInterval);
         }
     }
-
+ 
     createBurst();
 }
-
-
+ 
+ 
 /* =========================================================
    LOGO HIT ANIMATION
    ========================================================= */
-
+ 
 /* =========================================================
    SPK LOGO - ONE BY ONE CRICKET BALL FORMATION
    ========================================================= */
-
+ 
 let logoHitInProgress = false;
 let spkFormationTimer = null;
-
+ 
 function setupSPKLogoSound() {
     const sound = document.getElementById("hitSound");
     if (!sound || sound.dataset.spkCustomSoundReady === "true") return;
@@ -3520,128 +3520,128 @@ function setupSPKLogoSound() {
     sound.preload = "auto";
     sound.load();
 }
-
+ 
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", setupSPKLogoSound, { once: true });
 } else {
     setupSPKLogoSound();
 }
-
+ 
 function logoHit() {
-
+ 
     if (logoHitInProgress) return;
-
+ 
     const logoArea = document.getElementById("logoArea");
     const logo = document.getElementById("mainLogo");
     const oldBall = document.getElementById("ball");
     const stage = document.getElementById("spkBallStage");
     const sound = document.getElementById("hitSound");
-
+ 
     if (!logo || !stage || !oldBall) return;
-
+ 
     logoHitInProgress = true;
-
+ 
     clearTimeout(spkFormationTimer);
-
+ 
     stage.replaceChildren();
     stage.classList.add("active");
     oldBall.style.display = "none";
-
+ 
     if (logoArea) logoArea.classList.add("logo-hit");
-
+ 
     if (sound) {
     try {
         sound.pause();
         sound.currentTime = 0;
         sound.playbackRate = 1;
         sound.defaultPlaybackRate = 1;
-
+ 
         const promise = sound.play();
         if (promise) promise.catch(function () {});
     } catch (e) {}
 }
-
+ 
     const width = stage.clientWidth;
     const height = stage.clientHeight;
-
+ 
     if (!width || !height) {
         logoHitInProgress = false;
         return;
     }
-
+ 
     // Find the exact logo position.
     const logoRect = logo.getBoundingClientRect();
     const stageRect = stage.getBoundingClientRect();
-
+ 
     const startX =
         logoRect.left + logoRect.width / 2 -
         (stageRect.left + stageRect.width / 2);
-
+ 
     const startY =
         logoRect.top + logoRect.height / 2 -
         (stageRect.top + stageRect.height / 2);
-
+ 
     // Create SPK letter positions.
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
-
+ 
     const ctx = canvas.getContext("2d");
-
+ 
     if (!ctx) {
         logoHitInProgress = false;
         return;
     }
-
+ 
     ctx.fillStyle = "#ffffff";
     ctx.font = "800 76px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("SPK", width / 2, height / 2);
-
+ 
     const pixels = ctx.getImageData(
         0, 0, width, height
     ).data;
-
+ 
     const points = [];
-
+ 
     for (let y = 8; y < height - 8; y += 5) {
         for (let x = 5; x < width - 5; x += 5) {
-
+ 
             const index = (y * width + x) * 4;
-
+ 
             if (pixels[index + 3] > 100) {
                 points.push({ x: x, y: y });
             }
         }
     }
-
+ 
     // Limit the number of balls for smooth performance.
     const maxBalls = 100;
     const step = Math.max(1, Math.ceil(points.length / maxBalls));
-
+ 
     const selectedPoints = points.filter(function (_, index) {
         return index % step === 0;
     });
-
+ 
     const balls = [];
-
+ 
     selectedPoints.forEach(function (point, index) {
-
+ 
         const ball = document.createElement("span");
         ball.className = "spk-ball";
-
+ 
         ball.style.backgroundImage =
             'url("' + oldBall.getAttribute("src") + '")';
-
+ 
         ball.style.left = "50%";
         ball.style.top = "50%";
-
+ 
         stage.appendChild(ball);
-
+ 
         const targetX = point.x - width / 2;
         const targetY = point.y - height / 2;
-
+ 
         // Every ball starts at the logo and travels separately.
         ball.animate([
             {
@@ -3662,27 +3662,27 @@ function logoHit() {
             easing: "cubic-bezier(.16,.75,.25,1)",
             fill: "forwards"
         });
-
+ 
         balls.push({
             element: ball,
             x: targetX,
             y: targetY
         });
-
+ 
     });
-
+ 
     // Wait until every ball has arrived, then hold SPK for 3 seconds.
     const formationTime =
         900 + Math.max(0, selectedPoints.length - 1) * 9;
-
+ 
     spkFormationTimer = window.setTimeout(function () {
-
+ 
         // Disperse all balls smoothly.
         balls.forEach(function (item, index) {
-
+ 
             const angle = Math.random() * Math.PI * 2;
             const distance = 60 + Math.random() * 130;
-
+ 
             item.element.animate([
                 {
                     transform:
@@ -3703,71 +3703,71 @@ function logoHit() {
                 easing: "ease-out",
                 fill: "forwards"
             });
-
+ 
         });
-
+ 
         window.setTimeout(function () {
-
+ 
             stage.replaceChildren();
             stage.classList.remove("active");
-
+ 
             if (logoArea) {
                 logoArea.classList.remove("logo-hit");
             }
-
+ 
             logoHitInProgress = false;
-
+ 
         }, 850);
-
+ 
     }, formationTime + 3000);
-
+ 
 }
-
-
-
-
+ 
+ 
+ 
+ 
 function updateTrophyCabinet() {
-
-
+ 
+ 
 const orangeWins = {};
 const purpleWins = {};
 const sixerWins = {};
-
-
+ 
+ 
 // ==========================================
 // GET DATE
 // ==========================================
-
+ 
 function getDateKey(player) {
-
+ 
     const rawDate =
         player.matchDate ||
         player.date ||
         player.Date ||
         player.MatchDate;
-
+ 
     if (!rawDate) {
         return null;
     }
-
+ 
     const date = new Date(rawDate);
-
+ 
     if (!isNaN(date.getTime())) {
-
+ 
         return date
             .toISOString()
             .split("T")[0];
-
+ 
     }
-
+ 
     return String(rawDate).trim();
 }
-
-
+ 
+ 
 // ==========================================
 // GET UNIQUE DATES
 // ==========================================
-
+ 
 const dates = [
     ...new Set(
         players
@@ -3779,225 +3779,225 @@ const dates = [
             })
     )
 ];
-
-
+ 
+ 
 // ==========================================
 // CALCULATE DAILY TROPHIES
 // ==========================================
-
+ 
 dates.forEach(function(date) {
-
+ 
     const dayTotals = {};
-
-
+ 
+ 
     players.forEach(function(player) {
-
+ 
         if (getDateKey(player) !== date) {
             return;
         }
-
+ 
         const name =
             String(player.name || "").trim();
-
+ 
         if (!name) {
             return;
         }
-
-
+ 
+ 
         if (!dayTotals[name]) {
-
+ 
             dayTotals[name] = {
                 runs: 0,
                 wickets: 0,
                 sixes: 0
             };
-
+ 
         }
-
-
+ 
+ 
         dayTotals[name].runs +=
             Number(player.runs) || 0;
-
+ 
         dayTotals[name].wickets +=
             Number(player.wickets) || 0;
-
+ 
         dayTotals[name].sixes +=
             Number(player.sixes) || 0;
-
+ 
     });
-
-
+ 
+ 
     const names =
         Object.keys(dayTotals);
-
-
+ 
+ 
     if (names.length === 0) {
         return;
     }
-
-
+ 
+ 
     // ======================================
     // ORANGE CAP
     // ======================================
-
+ 
     const highestRuns =
         Math.max(
             ...names.map(function(name) {
                 return dayTotals[name].runs;
             })
         );
-
-
+ 
+ 
     if (highestRuns > 0) {
-
+ 
         names
             .filter(function(name) {
-
+ 
                 return (
                     dayTotals[name].runs ===
                     highestRuns
                 );
-
+ 
             })
             .forEach(function(name) {
-
+ 
                 orangeWins[name] =
                     (orangeWins[name] || 0) + 1;
-
+ 
             });
-
+ 
     }
-
-
+ 
+ 
     // ======================================
     // PURPLE CAP
     // ======================================
-
+ 
     const highestWickets =
         Math.max(
             ...names.map(function(name) {
-
+ 
                 return dayTotals[name].wickets;
-
+ 
             })
         );
-
-
+ 
+ 
     if (highestWickets > 0) {
-
+ 
         names
             .filter(function(name) {
-
+ 
                 return (
                     dayTotals[name].wickets ===
                     highestWickets
                 );
-
+ 
             })
             .forEach(function(name) {
-
+ 
                 purpleWins[name] =
                     (purpleWins[name] || 0) + 1;
-
+ 
             });
-
+ 
     }
-
-
+ 
+ 
     // ======================================
     // SIXER KING
     // ======================================
-
+ 
     const highestSixes =
         Math.max(
             ...names.map(function(name) {
-
+ 
                 return dayTotals[name].sixes;
-
+ 
             })
         );
-
-
+ 
+ 
     if (highestSixes > 0) {
-
+ 
         names
             .filter(function(name) {
-
+ 
                 return (
                     dayTotals[name].sixes ===
                     highestSixes
                 );
-
+ 
             })
             .forEach(function(name) {
-
+ 
                 sixerWins[name] =
                     (sixerWins[name] || 0) + 1;
-
+ 
             });
-
+ 
     }
-
+ 
 });
-
-
+ 
+ 
 // ==========================================
 // GET ALL PLAYERS
 // ==========================================
-
+ 
 const allPlayers = [
     ...new Set(
         players
             .map(function(player) {
-
+ 
                 return String(
                     player.name || ""
                 ).trim();
-
+ 
             })
             .filter(function(name) {
                 return name;
             })
     )
 ];
-
-
+ 
+ 
 // ==========================================
 // SORT PLAYERS
 // ==========================================
-
+ 
 allPlayers.sort(function(a, b) {
-
+ 
     const totalA =
         (orangeWins[a] || 0) +
         (purpleWins[a] || 0) +
         (sixerWins[a] || 0);
-
-
+ 
+ 
     const totalB =
         (orangeWins[b] || 0) +
         (purpleWins[b] || 0) +
         (sixerWins[b] || 0);
-
-
+ 
+ 
     return totalB - totalA;
-
+ 
 });
-
-
+ 
+ 
 // ==========================================
 // CREATE TABLE
 // ==========================================
-
+ 
 const best = Math.max(0, ...allPlayers.map(n => (orangeWins[n] || 0) + (purpleWins[n] || 0) + (sixerWins[n] || 0)));
 let html = "";
-
+ 
 allPlayers.forEach(function(name, i) {
     const orange = orangeWins[name] || 0;
     const purple = purpleWins[name] || 0;
     const sixes = sixerWins[name] || 0;
     const total = orange + purple + sixes;
-
+ 
     const rank = allPlayers.filter(n => (orangeWins[n] || 0) + (purpleWins[n] || 0) + (sixerWins[n] || 0) > total).length;
     const medal = ["🥇", "🥈", "🥉"][rank] || rank + 1;
     html += `
@@ -4009,37 +4009,37 @@ allPlayers.forEach(function(name, i) {
             <td class="tt-total"><b data-count="${total}">${total}</b><i><u style="width:${best ? total / best * 100 : 0}%"></u></i></td>
         </tr>`;
 });
-
-
+ 
+ 
 // ==========================================
 // DISPLAY
 // ==========================================
-
+ 
 const table =
     document.getElementById(
         "trophyTableBody"
     );
-
-
+ 
+ 
 if (table) {
-
+ 
     table.innerHTML = html;
     spkAnimate(table);
-
+ 
 }
-
+ 
 }
-
-
-
-
+ 
+ 
+ 
+ 
 /* =========================================================
    TOP IN BOARD - BEST SINGLE-DATE PLAYER RECORDS
    ========================================================= */
 function renderTopInBoard() {
     const container = document.getElementById("topInBoardContainer");
     if (!container) return;
-
+ 
     const daily = {};
     players.forEach((p) => {
         const date = String(p.date || "").trim();
@@ -4056,7 +4056,7 @@ function renderTopInBoard() {
         d.ballsBowled += num(p.ballsBowled);
         d.matchIds.add(String(p.matchNo || date).trim());
     });
-
+ 
     const dailyRows = Object.values(daily);
     const records = [
         { key: "sixes", title: "Most Sixes in a Day", icon: "6️⃣", unit: "sixes" },
@@ -4066,7 +4066,7 @@ function renderTopInBoard() {
         { key: "catches", title: "Most Catches in a Day", icon: "🧤", unit: "catches" },
         { key: "ballsBowled", title: "Most Balls Bowled in a Day", icon: "🎳", unit: "balls bowled", color: "#21ebd3" }
     ];
-
+ 
     const cards = records.map((record) => {
         const highest = dailyRows.reduce((max, row) => Math.max(max, row[record.key]), 0);
         const winners = highest > 0 ? dailyRows.filter(row => row[record.key] === highest) : [];
@@ -4083,7 +4083,7 @@ function renderTopInBoard() {
                 <div class="top-board-winner">${winnerText}</div>
             </article>`;
     });
-
+ 
     // Use exactly the same unique-match winners and tie-breaks as Win Percentage.
     const winSummary = getSPKMatchWinSummary();
     const winsByPlayer = winSummary.wins;
@@ -4100,11 +4100,11 @@ function renderTopInBoard() {
                 return `${escapeHTML(name)}<small class="top-board-match-count">Matches: ${played}</small>`;
             }).join('<br>') : 'Awaiting match data'}</div>
         </article>`;
-
+ 
     container.innerHTML = winsCard + cards.join("");
 }
-
-
+ 
+ 
 /* =========================================================
    CONSISTENCY CHAMPION
    Uses existing Google Sheet columns A-N only:
@@ -4158,22 +4158,22 @@ function getConsistencyMatchRows() {
         .filter(row => (participantsByMatch.get(`${row.date}||${row.matchNo}`)?.size || 0) >= 3)
         .sort((a, b) => a.dateValue - b.dateValue || a.matchNo.localeCompare(b.matchNo, undefined, { numeric: true }));
 }
-
+ 
 function consistencyOvers(balls) {
     const n = num(balls);
     return `${Math.floor(n / 6)}.${n % 6}`;
 }
-
+ 
 function consistencyPct(success, total) {
     return total ? (success / total) * 100 : 0;
 }
-
+ 
 function renderConsistencyChampion() {
     const leaderboard = document.getElementById('consistencyLeaderboard');
     const latestLabel = document.getElementById('consistencyLatestDate');
     const detail = document.getElementById('consistencyPlayerDetail');
     if (!leaderboard || !latestLabel || !detail) return;
-
+ 
     const matchRows = getConsistencyMatchRows();
     if (!matchRows.length) {
         latestLabel.textContent = 'No completed three-player match records found yet.';
@@ -4181,19 +4181,19 @@ function renderConsistencyChampion() {
         detail.innerHTML = '<div class="consistency-empty">Player summaries will appear here when you select a player.</div>';
         return;
     }
-
+ 
     const latestValue = Math.max(...matchRows.map(r => r.dateValue));
     const latestDate = matchRows.find(r => r.dateValue === latestValue).date;
     const eligibleRows = matchRows.filter(r => r.dateValue <= latestValue);
     latestLabel.textContent = `Updated through latest completed match day: ${latestDate}`;
-
+ 
     const byPlayer = new Map();
     eligibleRows.forEach(row => {
         const key = row.name.toLowerCase();
         if (!byPlayer.has(key)) byPlayer.set(key, { name: row.name, matches: [] });
         byPlayer.get(key).matches.push(row);
     });
-
+ 
     const rankings = [...byPlayer.values()].map(player => {
         const rows = player.matches;
         const battingRows = rows;
@@ -4217,7 +4217,7 @@ function renderConsistencyChampion() {
             totalBallsBowled: rows.reduce((s, r) => s + r.ballsBowled, 0),
             totalConceded: rows.reduce((s, r) => s + r.runsConceded, 0) };
     }).sort((a, b) => b.overall - a.overall || a.name.localeCompare(b.name));
-
+ 
     const sameScore = (a, b) => Math.abs(a - b) < 0.000001;
     let currentRank = 0;
     let previousScore = null;
@@ -4233,7 +4233,7 @@ function renderConsistencyChampion() {
             <span class="cons-ring"><img src="${playerPhotos[p.name] || ""}" alt="" decoding="async"></span><span class="consistency-score" data-count="${p.overall.toFixed(1)}" data-decimals="1" data-suffix="%">${p.overall.toFixed(1)}%</span><span class="consistency-open">View player summary ↗</span>
         </button>`;
     }).join('');
-
+ 
     spkAnimate(leaderboard);
     leaderboard.querySelectorAll('[data-consistency-player]').forEach(button => {
         button.addEventListener('click', () => {
@@ -4246,7 +4246,7 @@ function renderConsistencyChampion() {
     });
     detail.innerHTML = '<div class="consistency-empty">Select any player above to view their overall tournament summary. All three players are scored independently.</div>';
 }
-
+ 
 function renderConsistencyPlayerDetail(player) {
     const detail = document.getElementById('consistencyPlayerDetail');
     if (!detail || !player) return;
@@ -4277,7 +4277,7 @@ function renderConsistencyPlayerDetail(player) {
             <section><h4>🧤 Fielding totals</h4><div class="consistency-stat-list"><span>Catches <b>${totalCatches}</b></span><span>Matches played <b>${rows.length}</b></span><span>Fours + Sixes <b>${totalFours + totalSixes}</b></span></div><small class="consistency-note">Catches are the dedicated fielding statistic in the current Google Sheet. No extra columns are needed.</small></section>
         </div>`;
 }
-
+ 
 // Close daily award records cleanly when another field is opened or the user leaves the award area.
 function closeAwardHistory() {
     const panel = document.getElementById('awardHistory');
@@ -4288,14 +4288,14 @@ function closeAwardHistory() {
     panel.innerHTML = '';
     panel.setAttribute('aria-hidden', 'false');
 }
-
+ 
 document.addEventListener('click', event => {
     const panel = document.getElementById('awardHistory');
     if (!panel || !panel.classList.contains('award-open')) return;
     if (event.target.closest('.award-card') || event.target.closest('#awardHistory')) return;
     closeAwardHistory();
 });
-
+ 
 // Light one-time entrance motion for the visual sections as they enter view.
 (function setupSectionEntranceEffects() {
     if (!('IntersectionObserver' in window)) return;
@@ -4309,73 +4309,73 @@ document.addEventListener('click', event => {
     }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
     sections.forEach(section => observer.observe(section));
 })();
-
-
+ 
+ 
 /* =========================================================
    START WEBSITE
    ========================================================= */
-
+ 
 loadPlayers();
-
+ 
 function loadDateSelector() {
-
+ 
     const selector =
         document.getElementById("dateSelector");
-
+ 
     if (!selector) {
         console.log("dateSelector not found");
         return;
     }
-
+ 
     const uniqueDates =
         [...new Set(
             players
                 .map(p => String(p.date || "").trim())
                 .filter(date => date)
         )];
-
+ 
     uniqueDates.sort((a, b) => dateSortValue(a) - dateSortValue(b));
-
+ 
     selector.innerHTML =
         '<option value="">Select Date</option>';
-
+ 
     uniqueDates.forEach(date => {
-
+ 
         const option =
             document.createElement("option");
-
+ 
         option.value = date;
         option.textContent = date;
-
+ 
         selector.appendChild(option);
-
+ 
     });
-
+ 
     console.log(
         "Dates Loaded:",
         uniqueDates
     );
-
+ 
 }
-
+ 
 function showDatePerformance() {
-
+ 
     const selector =
         document.getElementById("dateSelector");
-
+ 
     const container =
         document.getElementById("datePerformanceContainer");
-
+ 
     if (!selector || !container) {
         return;
     }
-
+ 
     const selectedDate =
         String(selector.value || "").trim();
     container.classList.remove("match-day-enter");
     void container.offsetWidth;
     container.classList.add("match-day-enter");
-
+ 
     /* No date selected */
     if (!selectedDate) {
         container.innerHTML = `
@@ -4385,125 +4385,125 @@ function showDatePerformance() {
         `;
         return;
     }
-
-
+ 
+ 
     /* =========================================
        GET ALL RECORDS FROM SELECTED DATE
        ========================================= */
-
+ 
     const datePlayers = players.filter(function(player) {
-
+ 
         return String(player.date || "").trim() === selectedDate;
-
+ 
     });
-
-
+ 
+ 
     if (!datePlayers.length) {
-
+ 
         container.innerHTML = `
             <div class="date-empty">
                 ❌ No performance data found for ${selectedDate}
             </div>
         `;
-
+ 
         return;
     }
-
-
+ 
+ 
     /* =========================================
        COMBINE ALL MATCHES OF THAT DATE
        PLAYER BY PLAYER
        ========================================= */
-
+ 
     const totals = {};
-
-
+ 
+ 
     datePlayers.forEach(function(player) {
-
+ 
         const name =
             String(player.name || "").trim();
-
+ 
         if (!name) {
             return;
         }
-
-
+ 
+ 
         if (!totals[name]) {
-
+ 
             totals[name] = {
-
+ 
                 name: name,
-
+ 
                 runs: 0,
-
+ 
                 wickets: 0,
-
+ 
                 matches: 0,
-
+ 
                 photo:
                     playerPhotos[name] || ""
-
+ 
             };
-
+ 
         }
-
-
+ 
+ 
         totals[name].runs +=
             Number(player.runs) || 0;
-
-
+ 
+ 
         totals[name].wickets +=
             Number(player.wickets) || 0;
-
-
+ 
+ 
         totals[name].matches++;
-
+ 
     });
-
-
+ 
+ 
     /* =========================================
        CONVERT OBJECT → ARRAY
        ========================================= */
-
+ 
     const playersForDate =
         Object.values(totals);
-
-
+ 
+ 
     /* =========================================
        DISPLAY TOTAL FOR SELECTED DATE
        ========================================= */
-
+ 
     let html = `
-
+ 
         <div class="date-performance-header">
-
+ 
             <h3>
                 📅 ${selectedDate}
             </h3>
-
+ 
             <p>
                 Match Day Total Performance
             </p>
-
+ 
         </div>
-
+ 
         <div class="date-performance-grid">
-
+ 
     `;
-
-
+ 
+ 
     playersForDate.forEach(function(player) {
-
+ 
         const photo =
             player.photo || "";
-
-
+ 
+ 
         html += `
-
+ 
             <div class="date-player-card">
-
+ 
                 <div class="date-player-photo-wrapper">
-
+ 
                     ${
                         photo
                         ?
@@ -4517,77 +4517,77 @@ function showDatePerformance() {
                             🏏
                          </div>`
                     }
-
+ 
                 </div>
-
-
+ 
+ 
                 <h3>
                     ${player.name}
                 </h3>
-
-
+ 
+ 
                 <div class="date-stat runs-stat">
-
+ 
                     <span>🏏</span>
-
+ 
                     <div>
                         <small>Total Runs</small>
-
+ 
                         <strong>
                             ${player.runs}
                         </strong>
                     </div>
-
+ 
                 </div>
-
-
+ 
+ 
                 <div class="date-stat wickets-stat">
-
+ 
                     <span>🎯</span>
-
+ 
                     <div>
                         <small>Total Wickets</small>
-
+ 
                         <strong>
                             ${player.wickets}
                         </strong>
                     </div>
-
+ 
                 </div>
-
-
+ 
+ 
                 <div class="date-match-count">
-
+ 
                     🎮 ${player.matches} match${player.matches === 1 ? "" : "es"}
-
+ 
                 </div>
-
+ 
             </div>
-
+ 
         `;
-
+ 
     });
-
-
+ 
+ 
     html += `
-
+ 
         </div>
-
+ 
     `;
-
-
+ 
+ 
     container.innerHTML = html;
-
-
+ 
+ 
     console.log(
         "Date Performance:",
         selectedDate,
         playersForDate
     );
-
+ 
 }
-
-
+ 
+ 
 /* =========================================================
    AUTO-CLOSE: comparison, match day and consistency panels
    close when you tap elsewhere or scroll past the section.
@@ -4625,7 +4625,7 @@ function showDatePerformance() {
             close: closeAwardHistory
         }
     ].filter(panel => panel.section);
-
+ 
     // Close a panel while keeping what the viewer is looking at in place.
     function closeSteady(panel, anchor, edge) {
         const root = document.documentElement;
@@ -4638,7 +4638,7 @@ function showDatePerformance() {
         }
         requestAnimationFrame(() => { root.style.overflowAnchor = ''; });
     }
-
+ 
     function closeOthers(event) {
         if (event.type === 'click' && event.target.closest('select')) return;
         panels.forEach(panel => {
@@ -4648,7 +4648,7 @@ function showDatePerformance() {
     }
     document.addEventListener('click', closeOthers, true);
     document.addEventListener('change', closeOthers, true);
-
+ 
     if (!('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
@@ -4660,7 +4660,7 @@ function showDatePerformance() {
     });
     panels.forEach(panel => observer.observe(panel.section));
 })();
-
+ 
 /* Entrance and count-up animation, played once when a card first appears on screen. */
 function spkAnimate(root) {
     if (!root) return;
@@ -4684,18 +4684,18 @@ function spkAnimate(root) {
     }), { threshold: 0.2 });
     items.forEach(el => observer.observe(el));
 }
-
+ 
 /* Speed: pause looping animations in sections that are off screen. */
 if ('IntersectionObserver' in window) {
     const pauser = new IntersectionObserver(entries => entries.forEach(e => e.target.classList.toggle('spk-offscreen', !e.isIntersecting)), { rootMargin: '100px' });
     document.querySelectorAll('body > section, body > header').forEach(el => pauser.observe(el));
 }
-
+ 
 function showPickFace(n) {
     const name = document.getElementById('player' + n).value, face = document.getElementById('face' + n);
     face.innerHTML = name ? `<img src="${playerPhotos[name] || ''}" alt="${escapeHTML(name)}">` : '?';
 }
-
+ 
 /* Slow fireworks + party paper, replayed every time these sections come into view. */
 (function setupCelebrations() {
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -4708,7 +4708,7 @@ function showPickFace(n) {
     const pick = () => colors[Math.random() * colors.length | 0];
     const DURATION = 3.5;
     let bits = [], frame = 0, age = 0, last = 0, nextBurst = 0, w = 0, h = 0;
-
+ 
     function burst() {
         const x = w * (.15 + Math.random() * .7), y = h * (.15 + Math.random() * .35), color = pick();
         for (let i = 0; i < 18; i++) {
@@ -4756,7 +4756,7 @@ function showPickFace(n) {
         logo.addEventListener('click', celebrate);
     }
 })();
-
+ 
 /* Keep the popup video running: resume unexpected pauses and quieten the page behind it. */
 (function keepProfileVideoPlaying() {
     const video = document.getElementById('playerProfileBackgroundVideo');
@@ -4771,20 +4771,54 @@ function showPickFace(n) {
     new MutationObserver(() => document.body.classList.toggle('spk-video-open', isOpen()))
         .observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
 })();
-
+ 
 /* =========================================================
    VISITOR LOG: saves visit time and typed name to your Google Sheet.
    Stays off until you paste your web app URL below.
    ========================================================= */
 const VISIT_URL = "https://script.google.com/macros/s/AKfycbyKJ7NsL9HwoUU1qqL4FGYK2HZkrlSyjv_aqxOnwsysNZjSx3JklLZD_3WZWhnfUlMK/exec";
-
+ 
 (function logVisit() {
     if (!VISIT_URL.startsWith("https://")) return;
-    let name = "";
-    try { name = localStorage.getItem("spkVisitor") || ""; } catch (e) {}
-    if (!name) {
-        name = (prompt("Enter your name. Your name and visit time are saved for the site owner. Press Cancel to stay a Guest.") || "").trim() || "Guest";
+ 
+    const send = name => fetch(VISIT_URL, { method: "POST", mode: "no-cors", body: name, keepalive: true }).catch(() => {});
+    const valid = name => /\p{L}.*\p{L}/u.test(name) && name.toLowerCase() !== "guest";
+ 
+    let saved = "";
+    try { saved = (localStorage.getItem("spkVisitor") || "").trim(); } catch (e) {}
+    if (valid(saved)) { send(saved); return; }
+ 
+    // Full-screen name screen: the site stays locked until a name is entered.
+    const behind = [...document.body.children];
+    behind.forEach(el => el.inert = true);
+    document.documentElement.style.overflow = "hidden";
+ 
+    const gate = document.createElement("form");
+    gate.id = "nameGate";
+    gate.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#0b1226;color:#fff;text-align:center;font-family:Poppins,sans-serif";
+    gate.innerHTML = `
+        <h2 style="margin:0;color:#ffd45c">SPK Premier League</h2>
+        <label for="nameGateInput">Enter your name to continue</label>
+        <input id="nameGateInput" maxlength="40" autocomplete="name" required style="width:min(320px,100%);padding:13px;border-radius:12px;border:2px solid #ffd45c;background:#17233b;color:#fff;font-size:16px;text-align:center">
+        <button type="submit" style="padding:13px 40px;border:0;border-radius:30px;background:#ffd45c;color:#1b1230;font-weight:800;font-size:16px;cursor:pointer">Enter</button>
+        <p id="nameGateError" role="alert" style="margin:0;min-height:1.4em;color:#ff9a9a"></p>
+        <small style="opacity:.7">Your name and visit time are saved</small>`;
+ 
+    gate.addEventListener("submit", event => {
+        event.preventDefault();
+        const name = gate.querySelector("input").value.trim();
+        if (!valid(name)) {
+            gate.querySelector("#nameGateError").textContent = "Please enter your real name.";
+            return;
+        }
         try { localStorage.setItem("spkVisitor", name); } catch (e) {}
-    }
-    fetch(VISIT_URL, { method: "POST", mode: "no-cors", body: name }).catch(() => {});
+        send(name);
+        gate.remove();
+        behind.forEach(el => el.inert = false);
+        document.documentElement.style.overflow = "";
+    });
+ 
+    document.body.appendChild(gate);
+    gate.querySelector("input").focus();
 })();
+ 
