@@ -16,9 +16,9 @@ const SHEET_URL =
    ========================================================= */
 
 const playerPhotos = {
-    "Sanjay": "images/WhatsApp Image 2026-08-06 at 8.35.40 PM.jpeg",
-    "Pranesh": "images/WhatsApp Image 2026-08-05 at 3.16.37 PM.jpeg",
-    "Karthick": "images/WhatsApp Image 2026-08-05 at 3.18.47 PM.jpeg"
+    "Sanjay": "images/sanjay.webp",
+    "Pranesh": "images/pranesh.webp",
+    "Karthick": "images/karthick.webp"
 };
 
 function escapeHTML(str) {
@@ -4040,7 +4040,7 @@ allPlayers.forEach(function(name, i) {
     const medal = ["🥇", "🥈", "🥉"][rank] || rank + 1;
     html += `
         <tr class="fx ${best && total === best ? "is-leader" : ""}" style="--i:${i}">
-            <th scope="row"><img src="${playerPhotos[name] || ""}" alt=""><span>${medal} ${escapeHTML(name)}</span></th>
+            <th scope="row"><span class="tt-name"><img src="${playerPhotos[name] || ""}" alt=""><span>${escapeHTML(name)}<small>${medal}</small></span></span></th>
             <td data-count="${orange}">${orange}</td>
             <td data-count="${purple}">${purple}</td>
             <td data-count="${sixes}">${sixes}</td>
@@ -4677,12 +4677,15 @@ function showDatePerformance() {
         requestAnimationFrame(() => { root.style.overflowAnchor = ''; });
     }
 
-    document.addEventListener('click', event => {
+    function closeOthers(event) {
+        if (event.type === 'click' && event.target.closest('select')) return;
         panels.forEach(panel => {
             if (panel.section.contains(event.target) || !panel.isOpen()) return;
             closeSteady(panel, event.target, 'top');
         });
-    }, true);
+    }
+    document.addEventListener('click', closeOthers, true);
+    document.addEventListener('change', closeOthers, true);
 
     if (!('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(entries => {
@@ -4741,20 +4744,20 @@ function showPickFace(n) {
     const ctx = canvas.getContext('2d');
     const colors = ['#ffd54a', '#fa57fa', '#4fd8ff', '#7dff8a', '#ff6b6b', '#fff'];
     const pick = () => colors[Math.random() * colors.length | 0];
-    const DURATION = 4.5;
+    const DURATION = 3.5;
     let bits = [], frame = 0, age = 0, last = 0, nextBurst = 0, w = 0, h = 0;
 
     function burst() {
         const x = w * (.15 + Math.random() * .7), y = h * (.15 + Math.random() * .35), color = pick();
-        for (let i = 0; i < 36; i++) {
-            const angle = i / 36 * Math.PI * 2, speed = 50 + Math.random() * 60;
+        for (let i = 0; i < 18; i++) {
+            const angle = i / 18 * Math.PI * 2, speed = 50 + Math.random() * 60;
             bits.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, color, life: 2.2, spark: true });
         }
     }
     function tick(now) {
         const dt = Math.min(.05, (now - last) / 1000 || 0);
         last = now; age += dt;
-        if (age > nextBurst && age < DURATION - 1.5) { burst(); nextBurst += .7; }
+        if (age > nextBurst && age < DURATION - 1.5) { burst(); nextBurst += .8; }
         ctx.clearRect(0, 0, w, h);
         bits = bits.filter(p => {
             p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -4763,19 +4766,20 @@ function showPickFace(n) {
             if (p.life <= 0 || p.y > h + 20) return false;
             ctx.globalAlpha = Math.min(1, p.life);
             ctx.fillStyle = p.color;
-            if (p.spark) { ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill(); }
+            if (p.spark) ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
             else ctx.fillRect(p.x + Math.sin(age * 2 + p.phase) * 14, p.y, 8 * Math.abs(Math.cos(age * 3 + p.phase)) + 1, 12);
             return true;
         });
         if (age < DURATION) frame = requestAnimationFrame(tick);
-        else { ctx.clearRect(0, 0, w, h); bits = []; frame = 0; }
+        else { ctx.clearRect(0, 0, w, h); bits = []; frame = 0; canvas.style.display = 'none'; }
     }
     function celebrate() {
-        const scale = Math.min(window.devicePixelRatio || 1, 1.5);
+        const scale = 1;
+        canvas.style.display = 'block';
         w = window.innerWidth; h = window.innerHeight;
         canvas.width = w * scale; canvas.height = h * scale;
         ctx.setTransform(scale, 0, 0, scale, 0, 0);
-        bits = Array.from({ length: w < 600 ? 60 : 110 }, () => ({ x: Math.random() * w, y: -Math.random() * h * .6,
+        bits = Array.from({ length: w < 600 ? 28 : 55 }, () => ({ x: Math.random() * w, y: -Math.random() * h * .6,
             vx: Math.random() * 20 - 10, vy: 70 + Math.random() * 60, color: pick(), life: DURATION, phase: Math.random() * 7 }));
         age = 0; nextBurst = 0; last = performance.now();
         if (!frame) frame = requestAnimationFrame(tick);
@@ -4783,5 +4787,10 @@ function showPickFace(n) {
     // Fires when a section reaches the middle of the screen; re-arms once it leaves.
     const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) celebrate(); }),
         { rootMargin: '-35% 0px -35% 0px' });
-    document.querySelectorAll('.top-in-board-section, .cap-section, .hall-of-fame, .mvp-section').forEach(s => observer.observe(s));
+    document.querySelectorAll('.top-in-board-section, .cap-section').forEach(s => observer.observe(s));
+    const logo = document.getElementById('logoArea');
+    if (logo) {
+        new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) celebrate(); }), { threshold: .6 }).observe(logo);
+        logo.addEventListener('click', celebrate);
+    }
 })();
