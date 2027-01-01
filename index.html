@@ -11,8 +11,6 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-
 
 </head>
 
@@ -39,7 +37,7 @@
 
             <!-- Main SPK Logo -->
             <img
-                src="file_00000000a0bc820bbb03e24bdf927da4.png"
+                src="logo-small.webp" onerror="this.onerror=null;this.src='file_00000000a0bc820bbb03e24bdf927da4.png'"
                 class="league-logo"
                 id="mainLogo"
                 alt="SPK Premier League Logo">
@@ -51,7 +49,7 @@
 
             <!-- Optional Hit Sound -->
             <audio id="hitSound" preload="auto">
-    <source src="logo-hit-sound.mpeg" type="audio/mpeg">
+    <source src="logo-hit-sound.mp3" type="audio/mpeg">
 </audio>
 
         </div>
@@ -239,22 +237,10 @@ class="weather-btn">
 ⚔️ Head-to-Head Comparison
 </h2>
 
-<div class="compare-select">
-
-<select id="player1">
-<option value="">Select Player 1</option>
-</select>
-
-<span class="vs">VS</span>
-
-<select id="player2">
-<option value="">Select Player 2</option>
-</select>
-<button onclick="comparePlayers()">
-Compare
-</button>
-
-</div>
+<div class="arena"><div class="pick a"><div class="pick-face" id="face1">?</div>
+<select id="player1" onchange="showPickFace(1)"><option value="">Select Player 1</option></select></div><span class="arena-vs">VS</span><div class="pick b"><div class="pick-face" id="face2">?</div>
+<select id="player2" onchange="showPickFace(2)"><option value="">Select Player 2</option></select></div>
+<button class="arena-go" onclick="comparePlayers()">⚔️ Compare</button></div>
 
 <div id="comparisonResult"></div>
 
@@ -428,49 +414,13 @@ Loading...
 🏅 Cap Holders
 </h2>
 
-<div class="caps-container">
-
-<div class="cap-card orange-card">
-
-<div class="cap-icon">
-🟠
-</div>
-
-<h3>Orange Cap</h3>
-
-<img id="orangeCapPhoto" src="">
-
-<h4 id="orangeCapName">
-Loading...
-</h4>
-
-<p id="orangeCapRuns">
-0 Runs
-</p>
-
-</div>
-
-<div class="cap-card purple-card">
-
-<div class="cap-icon">
-🟣
-</div>
-
-<h3>Purple Cap</h3>
-
-<img id="purpleCapPhoto" src="">
-
-<h4 id="purpleCapName">
-Loading...
-</h4>
-
-<p id="purpleCapWickets">
-0 Wickets
-</p>
-
-</div>
-
-</div>
+<div class="capx-row"><div class="capx orange"><h3>Orange Cap</h3><div class="capx-stage">
+<svg class="capx-hat" viewBox="0 0 100 60" aria-hidden="true"><path d="M12 45C12 2 80 2 80 45Z" fill="#ff8a1f"/><path d="M62 38q30-2 36 14-24-2-42-7Z" fill="#ff8a1f" stroke="#fff" stroke-width="2"/><circle cx="46" cy="12" r="4" fill="#fff"/></svg>
+<div class="capx-halo"><img id="orangeCapPhoto" src="" alt="Orange Cap holder"></div></div>
+<h4 id="orangeCapName">Loading...</h4><p id="orangeCapRuns">0 Runs</p></div><div class="capx purple"><h3>Purple Cap</h3><div class="capx-stage">
+<svg class="capx-hat" viewBox="0 0 100 60" aria-hidden="true"><path d="M12 45C12 2 80 2 80 45Z" fill="#9b4dff"/><path d="M62 38q30-2 36 14-24-2-42-7Z" fill="#9b4dff" stroke="#fff" stroke-width="2"/><circle cx="46" cy="12" r="4" fill="#fff"/></svg>
+<div class="capx-halo"><img id="purpleCapPhoto" src="" alt="Purple Cap holder"></div></div>
+<h4 id="purpleCapName">Loading...</h4><p id="purpleCapWickets">0 Wickets</p></div></div>
 
 </section>
 <section class="win-section">
@@ -602,26 +552,9 @@ onclick="closeModal()">&times;</span>
         🏆 Trophy Cabinet
     </h2>
 
-    <div class="trophy-table-container">
-
-        <table class="trophy-table">
-
-            <thead>
-                <tr>
-                    <th>Player</th>
-                    <th>Orange Cap</th>
-                    <th>Purple Cap</th>
-                    <th>Sixer King</th>
-                    <th>🏆 Total Trophies</th>
-                </tr>
-            </thead>
-
-            <tbody id="trophyTableBody">
-            </tbody>
-
-        </table>
-
-    </div>
+    <div class="tt-wrap"><table class="tt">
+<thead><tr><th>Player</th><th>🟠<span>Orange Cap</span></th><th>🟣<span>Purple Cap</span></th><th>💥<span>Sixer King</span></th><th>🏆<span>Total Trophies</span></th></tr></thead>
+<tbody id="trophyTableBody"></tbody></table></div>
 
 </section>
 
