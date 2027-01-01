@@ -5403,25 +5403,33 @@ body.spk-is-scrolling .award-card {
   body.spk-is-scrolling *, body.spk-is-scrolling *::before, body.spk-is-scrolling *::after { animation: none !important; }
 }
 
-/* MOST MATCH WINS OVERALL — MAGENTA GLASS (#fa57fa) */
+/* MOST MATCH WINS — GOLDEN GLASS */
 .top-in-board-section .top-board-card.top-board-overall-wins,
 .top-in-board-section #topInBoardContainer .top-board-overall-wins {
     background:
-        linear-gradient(145deg, rgba(250, 87, 250, .30), rgba(250, 87, 250, .12), rgba(20, 27, 48, .90)) padding-box,
-        linear-gradient(135deg, #fa57fa, #ffc0ff, #d936d9, #fa57fa) border-box !important;
+        linear-gradient(145deg, rgba(255, 193, 7, .30), rgba(255, 215, 0, .12), rgba(20, 27, 48, .90)) padding-box,
+        linear-gradient(135deg, #ffd700, #fff2a6, #ffb300, #ffd700) border-box !important;
 
     border: 2px solid transparent !important;
     box-shadow:
-        0 0 18px rgba(250, 87, 250, .30),
-        inset 0 0 18px rgba(250, 87, 250, .12) !important;
+        0 0 18px rgba(255, 215, 0, .30),
+        inset 0 0 18px rgba(255, 215, 0, .12) !important;
 }
 
 .top-in-board-section .top-board-card.top-board-overall-wins .top-board-value {
-    color: #fa57fa !important;
+    color: #ffdf32 !important;
+    text-shadow: 0 0 14px rgba(255, 215, 0, .8) !important;
+}
+
+
+
+/* MOST MATCH WINS — VISIBLE STAT NUMBER */
+.top-in-board-section .top-board-card.top-board-overall-wins .top-board-value {
+    color: #ffffff !important;
     font-weight: 900 !important;
     text-shadow:
         0 1px 3px rgba(0, 0, 0, .65),
-        0 0 14px rgba(250, 87, 250, .8) !important;
+        0 0 8px rgba(255, 255, 255, .25) !important;
 }
 
 
@@ -5570,4 +5578,237 @@ body.spk-is-scrolling .award-card {
     opacity: 0;
     will-change: transform, opacity;
     pointer-events: none;
+}
+
+
+/* SPK comparison metric selection and connecting difference line */
+.compare-stat[data-comparison-stat] { display:block; width:100%; text-align:left; color:inherit; font:inherit; cursor:pointer; border:1px solid rgba(255,255,255,.12); border-radius:9px; padding:8px 10px; background:rgba(255,255,255,.045); }
+.compare-stat[data-comparison-stat]:hover,.compare-stat[data-comparison-stat].is-selected { background:rgba(255,215,0,.13); border-color:rgba(255,215,0,.65); }
+.compare-stat small { opacity:.72; font-size:.78em; }
+.comparison-metric-detail { margin:20px 0 4px; padding:18px; border:1px solid rgba(255,255,255,.16); border-radius:14px; background:rgba(8,15,35,.55); text-align:center; }
+.comparison-metric-detail h3 { margin:0 0 12px; color:#ffe28b; }
+.comparison-metric-values { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:14px; }
+.comparison-connector { height:52px; margin:12px 5% 0; position:relative; display:flex; align-items:center; }
+.comparison-line { position:absolute; left:0; right:0; top:25px; height:3px; border-radius:4px; background:linear-gradient(90deg,#ffb347,#63b8ff); }
+.comparison-endpoint { position:absolute; top:17px; width:18px; height:18px; border-radius:50%; background:#ffb347; border:3px solid #fff; transform:translateX(-50%); z-index:1; }
+.comparison-endpoint.second { background:#63b8ff; }
+.comparison-difference { position:absolute; left:50%; top:-2px; transform:translateX(-50%); padding:4px 10px; border-radius:20px; background:#17213a; color:#fff; white-space:nowrap; font-size:13px; z-index:2; }
+.comparison-metric-detail p { margin:8px 0 0; font-weight:700; }
+.top-in-board-section .top-board-card:has(.top-board-value[style*="#21ebd3"]) { --spk-border-a:#21ebd3; --spk-border-b:#21ebd3; --spk-border-c:#21ebd3; --spk-border-d:#21ebd3; }
+
+
+/* Balls-bowled record: show cricket overs beside the ball total. */
+.top-board-value .top-board-overs {
+    display: inline-block;
+    font-size: .42em;
+    font-weight: 700;
+    line-height: 1.2;
+    vertical-align: middle;
+    white-space: nowrap;
+    color: inherit;
+    text-shadow: none;
+}
+
+
+/* Most Balls Bowled in a Day — show converted overs beneath balls */
+.top-in-board-section .top-board-card .top-board-overs {
+    display: block;
+    margin-top: 5px;
+    color: #21ebd3 !important;
+    font-size: .82em;
+    font-weight: 700;
+    line-height: 1.25;
+    text-shadow: 0 0 9px rgba(33, 235, 211, .35);
+}
+
+
+/* WIN PERCENTAGE — lively but lightweight number/card motion. */
+.win-section #winPercentageContainer .win-grid {
+    align-items: stretch;
+}
+.win-section #winPercentageContainer .win-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid rgba(255, 210, 105, .42) !important;
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(255,255,255,.12), rgba(12,20,42,.78)) !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.12);
+    animation: spkWinCardBounce 3.1s ease-in-out infinite;
+    animation-delay: var(--win-card-delay, 0s);
+    will-change: transform;
+}
+.win-section #winPercentageContainer .win-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -65%;
+    width: 42%;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent, rgba(255,255,255,.13), transparent);
+    transform: skewX(-18deg);
+    animation: spkWinShimmer 4.8s ease-in-out infinite;
+    animation-delay: var(--win-card-delay, 0s);
+    pointer-events: none;
+}
+.win-section #winPercentageContainer .win-percent {
+    display: inline-block;
+    color: #ffe28b !important;
+    font-weight: 900;
+    text-shadow: 0 0 10px rgba(255,205,90,.32), 0 0 24px rgba(255,175,50,.2);
+    transform-origin: center;
+    animation: spkWinNumberDance 1.65s ease-in-out infinite;
+    animation-delay: var(--win-card-delay, 0s);
+    will-change: transform;
+}
+.win-section #winPercentageContainer .win-stat-line {
+    display: block;
+    animation: spkWinStatHop 2s ease-in-out infinite;
+    animation-delay: calc(var(--win-card-delay, 0s) + .18s);
+}
+@keyframes spkWinCardBounce {
+    0%, 100% { transform: translate3d(0,0,0); }
+    50% { transform: translate3d(0,-4px,0); }
+}
+@keyframes spkWinNumberDance {
+    0%, 100% { transform: translate3d(0,0,0) scale(1) rotate(0); }
+    25% { transform: translate3d(0,-5px,0) scale(1.045) rotate(-1deg); }
+    50% { transform: translate3d(0,0,0) scale(1.02) rotate(0); }
+    75% { transform: translate3d(0,-3px,0) scale(1.04) rotate(1deg); }
+}
+@keyframes spkWinStatHop {
+    0%, 100% { transform: translate3d(0,0,0); }
+    50% { transform: translate3d(0,-2px,0); }
+}
+@keyframes spkWinShimmer {
+    0%, 68% { left: -65%; opacity: 0; }
+    76% { opacity: .8; }
+    100% { left: 130%; opacity: 0; }
+}
+
+/* Player profile: dance only while its background video is playing. */
+#playerModal.profile-video-dancing .modal-img {
+    animation: spkProfilePhotoDance 1.8s ease-in-out infinite !important;
+    will-change: transform !important;
+}
+#playerModal.profile-video-dancing .stat-row {
+    animation: spkProfileStatDance 1.55s ease-in-out infinite !important;
+    will-change: transform !important;
+}
+#playerModal.profile-video-dancing .stat-row:nth-of-type(odd) { animation-delay: .1s !important; }
+#playerModal.profile-video-dancing .stat-row:nth-of-type(even) { animation-delay: .28s !important; }
+@media (prefers-reduced-motion: reduce) {
+    .win-section #winPercentageContainer .win-card,
+    .win-section #winPercentageContainer .win-card::before,
+    .win-section #winPercentageContainer .win-percent,
+    .win-section #winPercentageContainer .win-stat-line,
+    #playerModal.profile-video-dancing .modal-img,
+    #playerModal.profile-video-dancing .stat-row { animation: none !important; }
+}
+
+
+/* Most Balls Bowled in a Day: keep converted overs on a separate line. */
+.top-in-board-section .top-board-card .top-board-overs {
+    display: block !important;
+    margin-top: 5px;
+    color: #21ebd3 !important;
+    font-size: .82em;
+    font-weight: 800;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-shadow: 0 0 9px rgba(33, 235, 211, .35);
+}
+
+/* Head-to-head comparison: compact, readable, and touch-friendly on phones. */
+@media (max-width: 640px) {
+    .head-to-head-section .compare-card {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 12px !important;
+        border-radius: 16px !important;
+        overflow: hidden;
+    }
+    .head-to-head-section .compare-grid {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 12px !important;
+        margin-top: 12px;
+    }
+    .head-to-head-section .compare-grid .compare-player {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 12px !important;
+        border-radius: 14px !important;
+    }
+    .head-to-head-section .compare-grid .compare-player img {
+        width: 76px;
+        height: 76px;
+        max-width: 30vw;
+        object-fit: cover;
+    }
+    .head-to-head-section .compare-grid .compare-player h2 {
+        font-size: clamp(16px, 4.5vw, 20px);
+        overflow-wrap: anywhere;
+        margin: 8px 0;
+    }
+    .head-to-head-section .compare-grid .compare-stat {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 10px 11px;
+        margin-top: 7px;
+        font-size: clamp(12px, 3.4vw, 14px);
+        line-height: 1.35;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: left;
+        touch-action: manipulation;
+    }
+    .head-to-head-section .compare-grid .compare-stat small {
+        display: inline-block;
+        white-space: normal;
+        font-size: .88em;
+    }
+    .head-to-head-section .h2h-vs-badge {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        transform: none !important;
+        width: 36px;
+        height: 36px;
+        margin: 0 auto;
+        grid-row: 2;
+    }
+    .head-to-head-section .comparison-metric-detail {
+        margin-top: 14px;
+        padding: 12px;
+        overflow-wrap: anywhere;
+    }
+    .head-to-head-section .comparison-metric-values {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        text-align: center;
+    }
+    .head-to-head-section .comparison-difference {
+        max-width: 82%;
+        white-space: normal;
+        text-align: center;
+        font-size: 11px;
+    }
+    .head-to-head-section .winner-box,
+    .head-to-head-section .lead-box {
+        overflow-wrap: anywhere;
+        padding: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .head-to-head-section .compare-card,
+    .head-to-head-section .compare-player {
+        animation: none !important;
+        transition: none !important;
+    }
 }
