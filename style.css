@@ -5898,3 +5898,83 @@ body.spk-is-scrolling .award-card {
  .head-to-head-section .compare-grid .compare-stat {font-size:11px;padding:7px 6px;}
  .head-to-head-section .compare-grid .h2h-vs-badge {width:27px;height:27px;font-size:9px;}
 }
+
+
+/* =========================================================
+   SPK UI REFINEMENTS — three-player horizontal layouts
+   ========================================================= */
+
+/* Win percentage: keep all three player cards in one row. */
+.win-section #winPercentageContainer .win-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: clamp(12px, 2vw, 24px) !important;
+    align-items: stretch;
+}
+.win-section #winPercentageContainer .win-card {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+.win-section #winPercentageContainer .win-card img {
+    width: clamp(76px, 8vw, 112px);
+    height: clamp(76px, 8vw, 112px);
+    object-fit: cover;
+}
+.win-section #winPercentageContainer .win-percent {
+    font-size: clamp(25px, 3vw, 42px);
+}
+
+/* Match-day total performance: three equal-width cards side by side. */
+.date-performance-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: clamp(12px, 2vw, 22px) !important;
+    align-items: stretch;
+}
+.date-performance-grid .date-player-card {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Consistency Champion: retain three readable player tiles in one row. */
+.consistency-leaderboard {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: clamp(12px, 2vw, 20px) !important;
+}
+.consistency-player {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* On narrow screens, preserve all three columns with horizontal scrolling
+   rather than shrinking the cards or stacking them vertically. */
+@media (max-width: 700px) {
+    .win-section #winPercentageContainer,
+    #datePerformanceContainer,
+    .consistency-leaderboard {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding-bottom: 10px;
+    }
+    .win-section #winPercentageContainer .win-grid,
+    .date-performance-grid,
+    .consistency-leaderboard {
+        grid-template-columns: repeat(3, minmax(220px, 1fr)) !important;
+        min-width: 700px;
+    }
+    .win-section #winPercentageContainer .win-card,
+    .date-performance-grid .date-player-card,
+    .consistency-player {
+        min-height: 250px;
+    }
+}
+
+/* Only change the Most Match Wins Overall value color. */
+.top-board-overall-wins .top-board-value {
+    color: #fa57fa !important;
+    text-shadow: 0 0 16px rgba(250, 87, 250, .32) !important;
+}
