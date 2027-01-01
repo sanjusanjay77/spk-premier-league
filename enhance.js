@@ -10,32 +10,6 @@ function spkByDate(date) {
   return Object.values(t);
 }
 
-let spkWinSort = "rate";
-generateWinPercentage = function () {
-  const s = getSPKMatchWinSummary();
-  const no = k => parseInt(k.split("||")[1].replace(/\D/g, ""), 10) || 0;
-  const keys = [...s.matches.keys()].sort((a, b) => dateSortValue(a.split("||")[0]) - dateSortValue(b.split("||")[0]) || no(a) - no(b));
-  const used = keys;
-  const list = [...s.appearances.keys()].map(name => {
-    const mine = used.filter(k => s.matches.get(k).has(name));
-    const w = mine.filter(k => s.winnerByMatch.get(k) === name).length, m = mine.length;
-    return { name, w, m, rate: m ? w / m * 100 : 0, form: mine.slice(-6).map(k => s.winnerByMatch.get(k) === name) };
-  }).sort((a, b) => b[spkWinSort] - a[spkWinSort] || b.rate - a.rate);
-  const top = Math.max(0, ...list.map(p => p[spkWinSort]));
-  const btn = (attr, v, l, on) => `<button type="button" ${attr}="${v}" aria-pressed="${on}">${l}</button>`;
-  setHTML("winPercentageContainer",
-    `<div class="wr-tabs">${[["rate", "Win %"], ["w", "Wins"], ["m", "Played"]].map(([v, l]) => btn("data-sort", v, l, v === spkWinSort)).join("")}</div>` +
-    list.map((p, i) => `<div class="wr-row ${top && p[spkWinSort] === top ? "lead" : ""}" style="--i:${i};--p:${p.rate}">
-      <div class="wr-ring"><img src="${spkPhoto(p.name)}" alt=""></div>
-      <div><h3>${top && p[spkWinSort] === top ? "👑 " : ""}${escapeHTML(p.name)}</h3><div class="wr-bar"><i></i></div>
-      <small>${p.w} wins in ${p.m} matches</small><div class="wr-form" aria-label="Recent results, oldest first">${p.form.map(w => `<em class="${w ? "w" : ""}">${w ? "W" : "L"}</em>`).join("")}</div></div>
-      <b>${p.rate.toFixed(1)}%</b></div>`).join(""));
-  document.querySelectorAll("#winPercentageContainer button").forEach(x => x.onclick = () => {
-    spkWinSort = x.dataset.sort;
-    generateWinPercentage();
-  });
-};
-
 const spkTrophy = updateTrophyCabinet;
 updateTrophyCabinet = function () {
   spkTrophy();
@@ -49,7 +23,7 @@ updateTrophyCabinet = function () {
   cab.innerHTML = spkDefs + rows.map(p => `<div class="case ${p.v[3] && p.v[3] === rows[0].v[3] ? "champ" : ""}">
     <div class="plate"><img src="${spkPhoto(p.name)}" alt=""><span>${escapeHTML(p.name)}</span><b>${p.v[3]} total</b></div>
     <div class="stands">${["Orange Cap", "Purple Cap", "Sixer King"].map((l, i) =>
-      `<figure class="${p.v[i] ? "" : "none"}">${spkCup(i)}<figcaption><strong>${p.v[i]}</strong>${l}</figcaption></figure>`).join("")}</div></div>`).join("");
+      `<figure tabindex="0" class="${p.v[i] ? "" : "none"}">${spkCup(i)}<figcaption><strong>${p.v[i]}</strong>${l}</figcaption></figure>`).join("")}</div></div>`).join("");
 };
 
 const spkGrad = (id, a, b, c) => `<linearGradient id="${id}" x1="0" x2="1"><stop stop-color="${c}"/><stop offset=".3" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
@@ -83,3 +57,19 @@ generateCapHolders = function () {
     card.onpointerleave = () => card.style.transform = "";
   });
 };
+
+/* Tap or press Enter on a trophy: it spins and throws stars. */
+function spkCelebrate(f) {
+  if (f.classList.contains("none") || f.classList.contains("spin")) return;
+  f.classList.add("spin");
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement("i"), a = i * Math.PI / 6;
+    s.className = "burst"; s.textContent = "★";
+    s.style.setProperty("--x", Math.cos(a) * 60 + "px"); s.style.setProperty("--y", Math.sin(a) * 60 + "px");
+    f.appendChild(s); setTimeout(() => s.remove(), 900);
+  }
+  setTimeout(() => f.classList.remove("spin"), 900);
+}
+const spkTap = ev => { const f = ev.target.closest("#cabinet figure"); if (f && (ev.type === "click" || ev.key === "Enter")) spkCelebrate(f); };
+document.addEventListener("click", spkTap);
+document.addEventListener("keydown", spkTap);
